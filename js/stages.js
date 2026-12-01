@@ -39,6 +39,64 @@
     g.fillStyle = '#e8d090'; g.beginPath(); g.arc(x - 12, top + 30, 6, 0, PI * 2); g.fill(); g.fillStyle = '#1a2a6a'; g.beginPath(); g.arc(x - 12, top + 30, 3.6, 0, PI * 2); g.fill();
     g.fillStyle = '#e8d090'; for (let i = 0; i < 8; i++) R.line(g, x - 2, top + 62 - i, x - 1 - i * 3, top + 68 - i * 0.4, '#d8b040', 0.8);
   }
+  // ---------- an indoor flag on its pole: gilt eagle on top, the cloth hanging in deep folds, gold fringe ----------
+  // dir: which way the cloth hangs from the pole (1 = to the right). kind: 'us' or 'pres' (the President's flag)
+  function poleFlag(g, x, top, dir, kind, o = {}) {
+    const w = o.w || 44, h = o.h || 74, ft = top + 10, foot = o.foot || FY;
+    // the pole: brass, lit from the left, on a weighted stand
+    hgf(g, x - 1.6, top, 3.2, foot - top, ['#6a5020', '#e8c868', '#8a6828']);
+    g.fillStyle = '#4a3418'; g.beginPath(); g.ellipse(x, foot - 1, 10, 3, 0, 0, PI * 2); g.fill(); g.fillStyle = '#c8a040'; g.fillRect(x - 3, foot - 8, 6, 7);
+    // the eagle finial: a gilt ball and an eagle with its wings raised
+    R.ball(g, x, top + 3, 2.6, '#d8b048');
+    g.fillStyle = '#e0bc50';
+    g.beginPath(); g.moveTo(x, top - 1); g.quadraticCurveTo(x - 6, top - 3, x - 10, top - 12); g.quadraticCurveTo(x - 5, top - 9, x - 1, top - 5); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(x, top - 1); g.quadraticCurveTo(x + 6, top - 3, x + 10, top - 12); g.quadraticCurveTo(x + 5, top - 9, x + 1, top - 5); g.closePath(); g.fill();
+    g.fillStyle = '#c8a040'; g.beginPath(); g.ellipse(x, top - 3, 1.8, 3.2, 0, 0, PI * 2); g.fill(); R.ball(g, x + dir * 0.8, top - 6.6, 1.3, '#f0d880');
+    // the cloth: each column of cloth is shifted and shaded to make folds; it hangs a little narrower at the bottom
+    const folds = 3.5, col = (u, v) => {
+      if (kind === 'pres') return '#1a2a6a';
+      const stripe = Math.min(12, Math.floor(v * 13)), canton = u < 0.42 && v < 7 / 13;
+      return canton ? '#1e2a5a' : stripe % 2 ? '#ece6da' : '#b01c28';
+    };
+    for (let i = 0; i < w; i++) {
+      const u = i / w;
+      for (let j = 0; j < h; j += 1) {
+        const v = j / h, sx = x + dir * (1.6 + i * (1 - 0.22 * v) + Math.sin(u * PI * folds * 2) * 1.2 * v);
+        const sag = Math.sin(u * PI) * 3 * v;
+        g.fillStyle = col(u, v); g.fillRect(sx, ft + j + sag, 1.3, 1.3);
+      }
+      // light and shadow down each fold
+      const l = Math.cos(u * PI * folds * 2);
+      for (let j = 0; j < h; j += 3) { const v = j / h, sx = x + dir * (1.6 + i * (1 - 0.22 * v) + Math.sin(u * PI * folds * 2) * 1.2 * v); g.fillStyle = l > 0 ? `rgba(255,250,235,${0.16 * l})` : `rgba(0,0,0,${-0.34 * l})`; g.fillRect(sx, ft + j + Math.sin(u * PI) * 3 * v, 1.3, 3.2); }
+    }
+    // stars in the canton, or the President's seal
+    if (kind === 'us') {
+      g.fillStyle = '#f4f0e6';
+      for (let r = 0; r < 9; r++) for (let c = 0; c < (r % 2 ? 5 : 6); c++) { const u = (c + 0.5 + (r % 2) * 0.5) / 6.4 * 0.42, v = (r + 0.7) / 10 * (7 / 13), sx = x + dir * (1.6 + u * w * (1 - 0.22 * v) + Math.sin(u * PI * folds * 2) * 1.2 * v); g.fillRect(sx, ft + v * h + Math.sin(u * PI) * 3 * v, 0.9, 0.9); }
+    } else {
+      const u = 0.5, v = 0.42, cx = x + dir * (1.6 + u * w * (1 - 0.22 * v)), cy = ft + v * h;
+      g.fillStyle = '#f4f0e6'; for (let i = 0; i < 50; i++) { const a = i / 50 * PI * 2; g.fillRect(cx + Math.cos(a) * 12, cy + Math.sin(a) * 14, 0.9, 0.9); }
+      // the eagle: white head, brown wings spread, the shield on its breast
+      g.fillStyle = '#6a4424'; g.beginPath(); g.moveTo(cx, cy - 2); g.quadraticCurveTo(cx - 9, cy - 10, cx - 11, cy - 2); g.quadraticCurveTo(cx - 6, cy, cx, cy + 4); g.quadraticCurveTo(cx + 6, cy, cx + 11, cy - 2); g.quadraticCurveTo(cx + 9, cy - 10, cx, cy - 2); g.fill();
+      R.ball(g, cx, cy - 6, 2.2, '#f0ece4'); g.fillStyle = '#e8c040'; g.fillRect(cx + 1.6, cy - 6.4, 1.4, 0.9);
+      g.fillStyle = '#e8e2d6'; g.fillRect(cx - 2.6, cy - 3, 5.2, 6); g.fillStyle = '#b01c28'; for (let k = 0; k < 3; k++) g.fillRect(cx - 2.2 + k * 1.8, cy - 1, 0.9, 4); g.fillStyle = '#1e2a5a'; g.fillRect(cx - 2.6, cy - 3, 5.2, 2);
+      g.fillStyle = '#6a4424'; g.beginPath(); g.moveTo(cx - 3, cy + 4); g.lineTo(cx, cy + 8); g.lineTo(cx + 3, cy + 4); g.fill();
+    }
+    // the gold fringe along the free edge and the bottom
+    for (let i = 0; i <= w; i += 1.5) { const u = i / w, v = 1, sx = x + dir * (1.6 + i * (1 - 0.22 * v) + Math.sin(u * PI * folds * 2) * 1.2 * v), sy = ft + h + Math.sin(u * PI) * 3; R.line(g, sx, sy, sx, sy + 4, i % 3 ? '#e0bc50' : '#a8862c', 0.9); }
+    for (let j = 0; j < h; j += 1.5) { const v = j / h, sx = x + dir * (1.6 + w * (1 - 0.22 * v) + Math.sin(PI * folds * 2) * 1.2 * v); R.line(g, sx, ft + j, sx + dir * 3.5, ft + j + 0.6, j % 3 ? '#e0bc50' : '#a8862c', 0.9); }
+    // the cords and tassels from the top of the pole
+    R.line(g, x, top + 8, x + dir * 6, top + 40, '#c8a040', 0.8); R.ball(g, x + dir * 6, top + 42, 1.6, '#d8b048'); R.line(g, x + dir * 6, top + 43, x + dir * 6, top + 48, '#c8a040', 1.4);
+  }
+  // a seated or standing figure as a flat silhouette against the light, for dark and televised crowds
+  function silhouette(g, x, base, hgt, c, o = {}) {
+    const sw = hgt * 0.2, hr = hgt * 0.11, sh = base - hgt * 0.62, up = o.up || 0;
+    g.fillStyle = c; g.beginPath(); g.moveTo(x - sw, base); g.lineTo(x - sw, sh + 4); g.quadraticCurveTo(x - sw, sh, x - sw * 0.5, sh - 1); g.lineTo(x + sw * 0.5, sh - 1); g.quadraticCurveTo(x + sw, sh, x + sw, sh + 4); g.lineTo(x + sw, base); g.fill();
+    g.beginPath(); g.ellipse(x, sh - hr * 1.15, hr * 0.92, hr * 1.1, 0, 0, PI * 2); g.fill();
+    if (o.hair) { g.beginPath(); g.ellipse(x, sh - hr * 1.5, hr * 1.15, hr * 0.85, 0, PI, 0); g.fill(); }
+    if (up) { for (const sd of [-1, 1]) R.line(g, x + sd * sw * 0.8, sh + 3, x + sd * (sw * 0.6 + Math.abs(Math.sin(up)) * 2), sh - hgt * 0.24, c, sw * 0.5); }
+    if (o.rim) { g.strokeStyle = o.rim; g.lineWidth = 0.6; g.beginPath(); g.ellipse(x, sh - hr * 1.15, hr * 0.92, hr * 1.1, 0, -PI * 0.9, -PI * 0.2); g.stroke(); g.beginPath(); g.moveTo(x - sw, sh + 4); g.quadraticCurveTo(x - sw, sh, x - sw * 0.5, sh - 1); g.stroke(); }
+  }
   function drape(g, x, y, w, h, c) {
     for (let i = 0; i < 6; i++) { const xx = x + i * w / 6; hgf(g, xx, y, w / 6 + 0.5, h, [shade(c, -0.45), c, shade(c, 0.2), shade(c, -0.3)]); }
     g.fillStyle = shade(c, -0.2); g.beginPath(); g.moveTo(x - 2, y); g.quadraticCurveTo(x + w / 2, y + 16, x + w + 2, y); g.lineTo(x + w + 2, y + 6); g.quadraticCurveTo(x + w / 2, y + 22, x - 2, y + 6); g.fill();
@@ -505,7 +563,8 @@
     for (let i = 0; i < 4; i++) { const x = CX + 124 + (i % 2) * 43, y = 50 + ((i / 2) | 0) * 30; vg(B, x + 1, y + 1, 41, 28, [['#3a4a5a', '#2a3440'], ['#4a3a3a', '#302424'], ['#3a4a3a', '#283428'], ['#4a4a5a', '#30303e']][i]); const sk = SKINS[i + 1]; B.fillStyle = ['#1a1c24', '#2a3a2c', '#141a2c', '#2e3240'][i]; B.beginPath(); B.ellipse(x + 21, y + 29, 12, 7, 0, PI, 0); B.fill(); B.fillStyle = sk; B.beginPath(); B.ellipse(x + 21, y + 14, 5, 6, 0, 0, PI * 2); B.fill(); B.fillStyle = ['#8a8680', '#1a1208', '#c8c4bc', '#3a2a1a'][i]; B.beginPath(); B.ellipse(x + 21, y + 10, 5.4, 3, 0, PI, 0); B.fill(); }
     // the seal and the flag
     { const x = CX - 300, y = 80; R.ball(B, x, y, 22, '#c8a040'); R.ball(B, x, y, 19, '#1e2a5a'); B.fillStyle = '#e8d090'; B.beginPath(); B.moveTo(x, y - 10); B.lineTo(x - 12, y - 2); B.lineTo(x - 4, y - 2); B.lineTo(x, y + 12); B.lineTo(x + 4, y - 2); B.lineTo(x + 12, y - 2); B.closePath(); B.fill(); for (let i = 0; i < 13; i++) { const a = -PI / 2 + (i - 6) * 0.18; B.fillStyle = '#f0ece4'; B.fillRect(x + Math.cos(a) * 15 - 0.6, y + Math.sin(a) * 15 - 0.6, 1.2, 1.2); } }
-    { const x = CX + 290; B.fillStyle = '#c8a040'; B.fillRect(x, 30, 2, 130); R.ball(B, x + 1, 29, 2.4, '#d8b048'); for (let i = 0; i < 7; i++) { B.fillStyle = i % 2 ? '#f0ece4' : '#b81c28'; B.fillRect(x - 18, 34 + i * 5, 18, 5); } B.fillStyle = '#1e2a5a'; B.fillRect(x - 18, 34, 9, 15); B.fillStyle = 'rgba(0,0,0,0.25)'; B.fillRect(x - 12, 34, 3, 35); }
+    // the flags in the corner: the national flag on its pole and the President's flag beside it
+    poleFlag(B, CX + 272, 26, 1, 'us', { w: 46, h: 76, foot: SIT_ROW.rail - 2 }); poleFlag(B, CX + 340, 30, 1, 'pres', { w: 40, h: 70, foot: SIT_ROW.rail - 2 });
     vignette(B, BW);
     // carpet
     vg(F, 0, FY, AWX, H - FY, ['#2e3444', '#1c2030']); speckle(F, 0, FY, AWX, H - FY, 2400, 0.25, 0.12);
@@ -632,7 +691,8 @@
     // the gallery: a balcony of visitors all the way round
     vg(B, 0, 16, BW, 36, ['#3a2c1c', '#4a3824']);
     const gal = prng(57);
-    for (let x = 6; x < BW; x += 9) { if (Math.abs(x - CX) < 150) continue; member(B, x + gal() * 3, 46, 30, { coat: ['#2a2a32', '#5a3a2a', '#3a4a6a', '#6a2a2a', '#2a4a3a'][(gal() * 5) | 0], shirt: '#e8e0d0', skin: SKINS[(gal() * 6) | 0], hair: ['#1a1208', '#6a4428', '#8a8680'][(gal() * 3) | 0], style: (gal() * 4) | 0, ph: 0 }, 0, 0); }
+    // the visitors up in the gallery, far back and in shadow: silhouettes against the gallery lights
+    for (let x = 6; x < BW; x += 9) { if (Math.abs(x - CX) < 150) continue; silhouette(B, x + gal() * 3, 46, 28, ['#140e08', '#1a120a', '#100c08'][(gal() * 3) | 0], { hair: gal() < 0.5, rim: 'rgba(232,200,140,0.3)' }); }
     vg(B, 0, 44, BW, 8, ['#c8a060', '#8a6030', '#4a2e14']); for (let x = 0; x < BW; x += 6) { B.fillStyle = 'rgba(40,20,8,0.5)'; B.fillRect(x, 46, 1.2, 6); }
     // cream walls with marble pilasters, doors under the gallery
     vg(B, 0, 52, BW, FY - 52, ['#a89070', '#c8b08a', '#8a7454']);
@@ -672,6 +732,70 @@
     // the well of the House: deep blue carpet with gold stars
     pfloor(F, 'stone', '#24346a', '#121a3a', { rows: 7, span: 70 });
     F.fillStyle = 'rgba(230,200,100,0.45)'; for (let i = 0; i < 70; i++) { const x = rand() * AWX, y = FY + 6 + rand() * 48; F.beginPath(); for (let j = 0; j < 5; j++) { const a = -PI / 2 + j * PI * 4 / 5; F.lineTo(x + Math.cos(a) * 2.6, y + Math.sin(a) * 1.5); } F.fill(); }
+  }
+
+  // =====================================================================================
+  // THE DEBATE STAGE: a televised presidential debate. A deep blue set with faint American symbols,
+  // two podiums, the lighting truss, cameras on the floor, and the moderators and audience in the dark
+  // =====================================================================================
+  const DEBATE = { pods: [CX - 150, CX + 150], cams: [150, 1130] };
+  function podium(g, x) {
+    vg(g, x - 22, FY - 62, 44, 62, ['#3a3e48', '#22262e']); g.fillStyle = '#4a505c'; g.fillRect(x - 25, FY - 66, 50, 6); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x - 25, FY - 66, 50, 1.4);
+    // the front panel: a navy field with the seal-like disc and a gold edge
+    g.fillStyle = '#1a2a6a'; g.fillRect(x - 18, FY - 56, 36, 44); g.strokeStyle = '#c8a040'; g.lineWidth = 1; g.strokeRect(x - 18, FY - 56, 36, 44);
+    R.ball(g, x, FY - 36, 9, '#c8a040'); R.ball(g, x, FY - 36, 7, '#1e2a5a'); g.fillStyle = '#f0ece4'; for (let i = 0; i < 13; i++) { const a = i / 13 * PI * 2; g.fillRect(x + Math.cos(a) * 5.4 - 0.4, FY - 36 + Math.sin(a) * 5.4 - 0.4, 0.8, 0.8); }
+    // microphones on goosenecks, a glass of water
+    for (const sd of [-1, 1]) { g.strokeStyle = '#141418'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x + sd * 6, FY - 66); g.quadraticCurveTo(x + sd * 8, FY - 76, x + sd * 4, FY - 82); g.stroke(); R.ball(g, x + sd * 4, FY - 83, 1.6, '#202024'); }
+    g.fillStyle = 'rgba(200,220,240,0.5)'; g.fillRect(x + 12, FY - 72, 4, 6);
+  }
+  function debate(B, F) {
+    setSeed(301);
+    // the dark studio around the set
+    vg(B, 0, 0, BW, FY, ['#04050a', '#0a0c18', '#0c1022']);
+    // the backdrop: a wide curved wall in deep blue, lit from below, with faint stars, stripes and an eagle
+    const L = CX - 330, Rr = CX + 330, top = 26;
+    vg(B, L, top, Rr - L, FY - top, ['#0c1c4a', '#16307a', '#1e3c8e', '#14286a']);
+    B.save(); B.beginPath(); B.rect(L, top, Rr - L, FY - top); B.clip();
+    B.globalAlpha = 0.09; for (let i = 0; i < 7; i++) { B.fillStyle = i % 2 ? '#ffffff' : '#c83040'; B.fillRect(L, 120 + i * 9, Rr - L, 4.5); }
+    B.globalAlpha = 0.12; B.fillStyle = '#ffffff';
+    for (let i = 0; i < 40; i++) { const x = L + 20 + rand() * (Rr - L - 40), y = top + 8 + rand() * 80, r = rr(2, 5); B.beginPath(); for (let j = 0; j < 10; j++) { const a = -PI / 2 + j * PI / 5, rad = j % 2 ? r * 0.4 : r; B.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); } B.fill(); }
+    // a big faint eagle with its wings spread across the middle
+    B.globalAlpha = 0.1; B.beginPath(); B.moveTo(CX, 60); for (let k = 0; k <= 12; k++) { const u = k / 12; B.lineTo(CX - u * 120, 60 - Math.sin(u * PI * 0.9) * 34 + u * 10); } B.lineTo(CX - 20, 84); B.lineTo(CX, 104); B.lineTo(CX + 20, 84);
+    for (let k = 12; k >= 0; k--) { const u = k / 12; B.lineTo(CX + u * 120, 60 - Math.sin(u * PI * 0.9) * 34 + u * 10); } B.closePath(); B.fill();
+    B.globalAlpha = 1; B.restore();
+    glow(B, CX, FY - 20, 360, 'rgba(90,140,255,0.16)');
+    hgf(B, L, top, 40, FY - top, ['rgba(0,0,0,0.6)', 'rgba(0,0,0,0)']); hgf(B, Rr - 40, top, 40, FY - top, ['rgba(0,0,0,0)', 'rgba(0,0,0,0.6)']);
+    // the lighting truss across the top with its fixtures
+    B.fillStyle = '#16181e'; B.fillRect(0, 10, BW, 6); B.fillRect(0, 20, BW, 2); for (let x = 0; x < BW; x += 10) R.line(B, x, 10, x + 10, 22, '#16181e', 1);
+    for (let x = 40; x < BW; x += 80) { B.fillStyle = '#0c0c10'; B.fillRect(x - 5, 22, 10, 8); R.ball(B, x, 31, 3.4, '#f4f0e0'); glow(B, x, 34, 30, 'rgba(255,245,220,0.35)'); }
+    // the podiums
+    for (const x of DEBATE.pods) podium(B, x);
+    // the audience on risers either side, in the dark, lit only at the edges
+    const crowd = prng(311);
+    for (const [x0, x1] of [[0, L - 6], [Rr + 6, BW]]) for (let row = 0; row < 4; row++) {
+      const base = FY - 4 - row * 26, hgt = 36 - row * 2;
+      B.fillStyle = '#0a0b10'; B.fillRect(x0, base, x1 - x0, 6);
+      for (let x = x0 + 8 + (row % 2) * 7; x < x1 - 6; x += 14) silhouette(B, x + crowd() * 4, base + 2, hgt, '#050508', { hair: crowd() < 0.5, rim: 'rgba(120,150,230,0.35)' });
+    }
+    // the moderators at their desk, down front in the middle, backs to us
+    B.fillStyle = '#0a0b10'; B.fillRect(CX - 70, FY - 22, 140, 22);
+    for (const dx of [-36, 0, 36]) silhouette(B, CX + dx, FY - 8, 44, '#040406', { hair: dx === 0, rim: 'rgba(160,190,255,0.5)' });
+    B.fillStyle = '#16181e'; B.fillRect(CX - 70, FY - 24, 140, 4);
+    // TV cameras on pedestals at the edge of the set
+    for (const x of DEBATE.cams) {
+      const s = x < CX ? 1 : -1;
+      B.fillStyle = '#121216'; B.fillRect(x - 3, FY - 70, 6, 70); B.fillRect(x - 16, FY - 6, 32, 6);
+      B.fillStyle = '#1e2026'; B.fillRect(x - 14, FY - 92, 28, 20); B.fillStyle = '#2a2c34'; B.fillRect(x - 14 + s * 20, FY - 88, 12 * s, 12);
+      R.ball(B, x + s * 34, FY - 82, 5, '#08080a'); R.ball(B, x + s * 34, FY - 82, 3, '#1a2a4a');
+      B.fillStyle = '#e8e8ec'; B.font = '5px Anton, Impact, sans-serif'; B.fillText('CAM ' + (s > 0 ? 1 : 2), x - 10, FY - 76);
+    }
+    vignette(B, BW);
+    // the stage floor: glossy dark blue with a ring of stars around a center seal
+    pfloor(F, 'stone', '#1a2a5a', '#0a1230', { rows: 7, span: 80, wet: true });
+    const cx = AWX / 2, cy = FY + 26;
+    F.strokeStyle = 'rgba(232,200,100,0.6)'; F.lineWidth = 2; F.beginPath(); F.ellipse(cx, cy, 200, 18, 0, 0, PI * 2); F.stroke();
+    F.fillStyle = 'rgba(240,236,228,0.7)'; for (let i = 0; i < 36; i++) { const a = i / 36 * PI * 2; F.fillRect(cx + Math.cos(a) * 180 - 1, cy + Math.sin(a) * 15 - 0.6, 2, 1.2); }
+    F.fillStyle = 'rgba(200,40,50,0.35)'; F.beginPath(); F.ellipse(cx, cy, 60, 6, 0, 0, PI * 2); F.fill();
   }
 
   // =====================================================================================
@@ -1065,28 +1189,43 @@
       R.line(g, px - 30, 0, px - 30, py - 6, 'rgba(200,200,210,0.4)', 0.6); R.line(g, px + 30, 0, px + 30, py - 6, 'rgba(200,200,210,0.4)', 0.6);
       g.save(); g.translate(px, py); g.rotate(a); g.fillStyle = '#b8bcc4'; g.beginPath(); g.ellipse(0, 0, 40, 6, 0, 0, PI * 2); g.fill(); g.fillStyle = '#9a9ea8'; g.fillRect(-14, -3, 40, 2); g.fillRect(-60, -2, 120, 3); g.fillStyle = '#1a1a22'; g.fillRect(36, -4, 3, 8); const pr = Math.sin(t * 30) * 8; R.line(g, 40, -pr, 40, pr, '#2a2a30', 1.4); g.fillStyle = '#6a6e78'; g.beginPath(); g.moveTo(-40, -1); g.lineTo(-48, -12); g.lineTo(-36, -2); g.fill(); g.restore();
     }
+    if (id === 'debate') {
+      // the cameras' red tally lights, the truss lights breathing, and the crowd stirring as the fight heats up
+      for (const x of DEBATE.cams) { const s = x < CX ? 1 : -1; if (Math.sin(t * 3 + x) > -0.2) glow(g, x - s * 10, FY - 90, 5, 'rgba(255,30,30,0.95)'); }
+      for (let x = 40; x < BW; x += 80) glow(g, x, 34, 22, `rgba(255,245,220,${0.12 + 0.08 * Math.sin(t * 2 + x)})`);
+      const hype = info.hype || 0;
+      if (hype > 0.3) for (let i = 0; i < 14; i++) { const x = i < 7 ? 20 + i * 40 : BW - 20 - (i - 7) * 40, base = FY - 4 - (i % 3) * 26; silhouette(g, x, base + 2, 34 - (i % 3) * 2, '#050508', { up: t * 8 + i, hair: i % 2 }); }
+      if (Math.random() < 0.02 + hype * 0.06) glow(g, rr(0, BW), rr(FY - 110, FY - 20), 18, 'rgba(255,255,255,0.7)');
+    }
     if (id === 'tidal') {
       for (let i = 0; i < 70; i++) { const x = (i * 83.7 + t * (16 + (i % 4) * 5) + Math.sin(t * 2 + i) * 10) % BW, y = (i * 41.3 + t * (18 + (i % 6) * 4)) % FY; g.fillStyle = ['#f8c8d8', '#f0a8c0', '#fcd8e4'][i % 3]; g.beginPath(); g.ellipse(x, y, 1.6, 0.9, t * 3 + i, 0, PI * 2); g.fill(); }
     }
   }
 
   const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
+  // tune: the arena's fight music, by its place in GAME.tunes (0 Yankee Doodle, 1 Hail to the Chief,
+  // 2 America the Beautiful, 3 Shenandoah, 4 John Brown's Body)
+  const YANKEE = 0, CHIEF = 1, BEAUTIFUL = 2, SHENANDOAH = 3, JOHNBROWN = 4;
+  // the Debate Stage is only for presidents who ran against each other: general elections and fights for the nomination
+  const RIVALS = [['adams', 'jefferson'], ['taft', 'teddy'], ['taft', 'wilson'], ['teddy', 'wilson'], ['hoover', 'fdr'], ['jfk', 'nixon'], ['jfk', 'lbj'], ['ford', 'carter'], ['ford', 'reagan'], ['carter', 'reagan'], ['reagan', 'bush']];
   const DEFS = {
-    oval: { name: 'THE OVAL OFFICE', draw: oval },
-    rushmore: { name: 'MOUNT RUSHMORE', draw: rushmore },
-    valleyforge: { name: 'VALLEY FORGE', draw: valleyforge },
-    gettysburg: { name: 'GETTYSBURG', draw: gettysburg },
-    reflecting: { name: 'THE REFLECTING POOL', draw: reflecting },
-    sitroom: { name: 'THE SITUATION ROOM', draw: situation },
-    rotunda: { name: 'THE CAPITOL ROTUNDA', draw: rotunda },
-    house: { name: 'JOINT SESSION OF CONGRESS', draw: house },
-    smithsonian: { name: 'THE SMITHSONIAN', draw: smithsonian },
-    tidal: { name: 'THE TIDAL BASIN', draw: tidal },
-    ferry: { name: 'THE STATEN ISLAND FERRY', draw: ferry },
-    yosemite: { name: 'YOSEMITE VALLEY', draw: yosemite },
+    oval: { name: 'THE OVAL OFFICE', draw: oval, tune: CHIEF },
+    rushmore: { name: 'MOUNT RUSHMORE', draw: rushmore, tune: BEAUTIFUL },
+    valleyforge: { name: 'VALLEY FORGE', draw: valleyforge, tune: YANKEE },
+    gettysburg: { name: 'GETTYSBURG', draw: gettysburg, tune: JOHNBROWN },
+    reflecting: { name: 'THE REFLECTING POOL', draw: reflecting, tune: SHENANDOAH },
+    sitroom: { name: 'THE SITUATION ROOM', draw: situation, tune: CHIEF },
+    rotunda: { name: 'THE CAPITOL ROTUNDA', draw: rotunda, tune: YANKEE },
+    house: { name: 'JOINT SESSION OF CONGRESS', draw: house, tune: CHIEF },
+    smithsonian: { name: 'THE SMITHSONIAN', draw: smithsonian, tune: BEAUTIFUL },
+    tidal: { name: 'THE TIDAL BASIN', draw: tidal, tune: SHENANDOAH },
+    ferry: { name: 'THE STATEN ISLAND FERRY', draw: ferry, tune: BEAUTIFUL },
+    yosemite: { name: 'YOSEMITE VALLEY', draw: yosemite, tune: BEAUTIFUL },
+    debate: { name: 'THE DEBATE STAGE', draw: debate, tune: CHIEF, pairs: RIVALS },
   };
   const ROTATION = ['oval', 'rushmore', 'valleyforge', 'gettysburg', 'reflecting', 'sitroom', 'rotunda', 'house', 'smithsonian', 'tidal', 'ferry', 'yosemite'];
-  STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION, live });
+  // single match offers the Debate Stage too, but only when the two picked ran against each other
+  STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION.concat('debate'), live });
   // Rushmore is sculpted and lit pixel by pixel (about a second); build it while the title screen is up, not at the bell
   setTimeout(() => STAGES.get('rushmore'), 2500);
 })();

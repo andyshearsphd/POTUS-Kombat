@@ -30,7 +30,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const NAVY = '#1c3466', BUFF = '#d6be86', SK_W = '#e8c0a2', VELV = '#201c22', STEEL = '#c8ccd6', LACE = '#f4f0e6';
   const washington = {
-    id: 'washington', name: 'GEORGE WASHINGTON', short: 'WASHINGTON', him: 'HIM', k: 1.04, term: '1789 TO 1797',
+    id: 'washington', name: 'GEORGE WASHINGTON', short: 'WASHINGTON', him: 'HIM', k: 1.068, term: '1789 TO 1797',
     bio: 'First in war, first in peace, first to put you in the ground.',
     d: dims({ shW: 16, chest: 16, belly: 12, back: 11.5, thighR: 7.6, shR: 6 }),
     col: { torso: VELV, armU: VELV, armL: VELV, cuff: LACE, hand: SK_W, legU: VELV, legL: '#ece8de', foot: BLACK, neck: SK_W },
@@ -89,7 +89,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'proj', name: 'SILVER DOLLAR SKIP', proj: { kind: 'dollar' } },
     sp2: { kind: 'swing', name: 'CHERRY TREE CHOP', mod: { dmg: 13, fx: 'launch', vy: -720, vx: 170, spin: 1, box: [0, 60, 40, 130] } },
-    fatals: [{ id: 'washington', name: 'VALLEY FORGE FREEZE' }],
+    fatals: [{ id: 'washington', name: 'CONTINENTAL VOLLEY' }],
   };
 
   // =====================================================================================
@@ -97,7 +97,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_L = '#d2a07c', LBLK = '#17171b';
   const lincoln = {
-    id: 'lincoln', name: 'ABRAHAM LINCOLN', short: 'LINCOLN', him: 'HIM', k: 1.1, term: '1861 TO 1865', throw: 'hip',
+    id: 'lincoln', name: 'ABRAHAM LINCOLN', short: 'LINCOLN', him: 'HIM', k: 1.036, term: '1861 TO 1865', throw: 'hip',
     bio: 'Rail splitter, wrestler, lawyer. A house divided cannot stand. Neither can you.',
     d: dims({ thigh: 30, shin: 30, torso: 36, upper: 22, fore: 21, hipW: 10, shW: 14, chest: 13.5, belly: 10, back: 10, thighR: 6.2, kneeR: 4.4, ankleR: 3.2, shR: 5.2 }),
     col: { torso: LBLK, armU: LBLK, armL: LBLK, cuff: SHIRT, hand: SK_L, legU: '#1e1e24', legL: '#1e1e24', foot: '#0c0c0e', neck: SK_L },
@@ -159,7 +159,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const KHAKI = '#b8a272', SK_T = '#e2ae8c';
   const teddy = {
-    id: 'teddy', name: 'TEDDY ROOSEVELT', short: 'TEDDY', him: 'HIM', k: 0.98, term: '1901 TO 1909', throw: 'shoulder',
+    id: 'teddy', name: 'TEDDY ROOSEVELT', short: 'TEDDY', him: 'HIM', k: 1.017, term: '1901 TO 1909', throw: 'shoulder',
     bio: 'Speaks softly. Carries a big stick. Has never once spoken softly.',
     d: dims({ shW: 17, chest: 18, belly: 14, back: 13, thighR: 8, kneeR: 5.4, shR: 6.6, elbowR: 4.4, upper: 19, fore: 18 }),
     col: { torso: KHAKI, armU: KHAKI, armL: KHAKI, hand: SK_T, legU: '#8a7650', legL: '#5a3a1e', foot: '#2a1a0e', neck: SK_T },
@@ -221,7 +221,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SUITN = '#28324a', SK_F = '#e2b498';
   const fdr = {
-    id: 'fdr', name: 'FRANKLIN D. ROOSEVELT', short: 'FDR', him: 'HIM', k: 1.0, term: '1933 TO 1945', throw: 'spin',
+    id: 'fdr', name: 'FRANKLIN D. ROOSEVELT', short: 'FDR', him: 'HIM', k: 1.076, term: '1933 TO 1945', throw: 'spin',
     chair: { metal: '#6a6e78', plate: '#3c4250', tire: '#18181a' },
     bio: 'Four terms, one armored chair, zero fear. The only thing you have to fear is him.',
     d: dims({ shW: 17, chest: 17, belly: 12.5, back: 12, shR: 6.6, elbowR: 4.6, wristR: 3.4, upper: 20, fore: 19, thighR: 5.8, kneeR: 4.2, ankleR: 3 }),
@@ -287,7 +287,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_J = '#e8b89a', JCOAT = '#4a3424', JVEST = '#8a2a1e', JHAIR = '#b88a6a';
   const jefferson = {
-    id: 'jefferson', name: 'THOMAS JEFFERSON', short: 'JEFFERSON', him: 'HIM', k: 1.07, term: '1801 TO 1809',
+    id: 'jefferson', name: 'THOMAS JEFFERSON', short: 'JEFFERSON', him: 'HIM', k: 1.048, term: '1801 TO 1809',
     bio: 'Wrote that all men are created equal. Then he bought half a continent to fight in.',
     d: dims({ thigh: 29, shin: 28, torso: 35, shW: 14.5, chest: 14.5, belly: 11, back: 10.5, thighR: 6.8, shR: 5.4 }),
     col: { torso: JCOAT, armU: JCOAT, armL: JCOAT, cuff: SHIRT, hand: SK_J, legU: '#5a4430', legL: '#e8e2d4', foot: BLACK, neck: SK_J },
@@ -347,7 +347,7 @@ const ROSTER = (() => {
   const SK_A = '#e0b496', JKBLK = '#1a1a20', JKHAIR = '#ece8e0', JGEN = '#1c2848';
   const cane = (g, L) => { R.line(g, -6, 0, L, 0, '#5a3a1e', 2.2); R.line(g, -6, -0.6, L, -0.6, 'rgba(255,220,170,0.18)', 0.8); for (let i = 0; i < 4; i++) R.ball(g, 2 + i * 6.5, i % 2 ? 1 : -1, 1.1, '#3a2410'); g.fillStyle = '#c8a040'; g.fillRect(-8, -1.8, 3, 3.6); };
   const jackson = {
-    id: 'jackson', name: 'ANDREW JACKSON', short: 'JACKSON', him: 'HIM', k: 1.08, term: '1829 TO 1837',
+    id: 'jackson', name: 'ANDREW JACKSON', short: 'JACKSON', him: 'HIM', k: 1.019, term: '1829 TO 1837',
     bio: 'Fought over a hundred duels, by his own count. Took a bullet to the chest and kept the bullet.',
     d: dims({ thigh: 29, shin: 29, torso: 35, shW: 14, chest: 13.5, belly: 10, back: 10, thighR: 6.2, kneeR: 4.4, shR: 5.2, elbowR: 3.6 }),
     col: { torso: JGEN, armU: JGEN, armL: JGEN, cuff: GOLD, hand: SK_A, legU: '#e8e4d8', legL: '#121214', foot: '#0c0c0e', neck: SHIRT },
@@ -493,7 +493,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_G = '#d8a684', UBLUE = '#1e2a48', GBEARD = '#5a3a22';
   const grant = {
-    id: 'grant', name: 'ULYSSES S. GRANT', short: 'GRANT', him: 'HIM', k: 1.0, term: '1869 TO 1877',
+    id: 'grant', name: 'ULYSSES S. GRANT', short: 'GRANT', him: 'HIM', k: 0.988, term: '1869 TO 1877',
     bio: 'Unconditional Surrender Grant. Twenty cigars a day and not one retreat.',
     d: dims({ shW: 16, chest: 16, belly: 13, back: 12, thighR: 7.4, shR: 6, upper: 19, fore: 18 }),
     col: { torso: UBLUE, armU: UBLUE, armL: UBLUE, cuff: '#2a3658', hand: SK_G, legU: '#2a3450', legL: '#141414', foot: '#0c0c0c', neck: SK_G },
@@ -542,7 +542,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'proj', name: 'VICKSBURG BARRAGE', proj: { kind: 'mortar' } },
     sp2: { kind: 'cloud', name: 'CIGAR CLOUD', mod: { dmg: 6 } },
-    fatals: [{ id: 'grant', name: 'UNCONDITIONAL SURRENDER' }],
+    fatals: [{ id: 'grant', name: 'LET US HAVE PEACE' }],
   };
 
   // =====================================================================================
@@ -550,7 +550,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_C = '#e8b29a', CHAIR = '#6a5a4a';
   const cleveland = {
-    id: 'cleveland', name: 'GROVER CLEVELAND', short: 'CLEVELAND', him: 'HIM', k: 1.06, term: '1885 TO 1889, 1893 TO 1897',
+    id: 'cleveland', name: 'GROVER CLEVELAND', short: 'CLEVELAND', him: 'HIM', k: 1.032, term: '1885 TO 1889, 1893 TO 1897',
     bio: 'Big Steve. Twenty-two and twenty-four. Vetoed everything, including your face.',
     d: dims({ shW: 17.5, chest: 17.5, belly: 18, back: 13.5, hipW: 12.5, thighR: 8.6, kneeR: 5.6, shR: 6.6, elbowR: 4.6, wristR: 3.5, upper: 19, fore: 18 }),
     col: { torso: '#18181e', armU: '#18181e', armL: '#18181e', cuff: SHIRT, hand: SK_C, legU: '#2a2a30', legL: '#2a2a30', foot: '#0c0c0e', neck: SK_C },
@@ -598,7 +598,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_TF = '#eab8a0', TSUIT = '#3a3a44', TVEST = '#5a5a66';
   const taft = {
-    id: 'taft', name: 'WILLIAM HOWARD TAFT', short: 'TAFT', him: 'HIM', k: 1.05, term: '1909 TO 1913',
+    id: 'taft', name: 'WILLIAM HOWARD TAFT', short: 'TAFT', him: 'HIM', k: 1.048, term: '1909 TO 1913',
     bio: 'President, then Chief Justice. Three hundred and forty pounds of settled law.',
     d: dims({ shW: 18.5, chest: 19, belly: 22, back: 15, hipW: 13.5, thighR: 9.4, kneeR: 6, ankleR: 3.8, shR: 7, elbowR: 4.8, wristR: 3.6, upper: 19, fore: 18, neck: 4 }),
     col: { torso: TSUIT, armU: TSUIT, armL: TSUIT, cuff: SHIRT, hand: SK_TF, legU: TSUIT, legL: TSUIT, foot: '#0c0c0e', neck: SK_TF },
@@ -641,7 +641,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_CC = '#ecc0a4', CSUIT = '#4a525e', CHAIRC = '#8a6040';
   const coolidge = {
-    id: 'coolidge', name: 'CALVIN COOLIDGE', short: 'COOLIDGE', him: 'HIM', k: 1.0, term: '1923 TO 1929',
+    id: 'coolidge', name: 'CALVIN COOLIDGE', short: 'COOLIDGE', him: 'HIM', k: 1.017, term: '1923 TO 1929',
     bio: 'Silent Cal. Says nothing. Does nothing. Will still beat you.',
     d: dims({ shW: 14, chest: 13.5, belly: 10.5, back: 10, thighR: 6.6, kneeR: 4.6, shR: 5.2 }),
     col: { torso: CSUIT, armU: CSUIT, armL: CSUIT, cuff: SHIRT, hand: SK_CC, legU: CSUIT, legL: CSUIT, foot: '#1a1410', neck: SK_CC },
@@ -689,7 +689,7 @@ const ROSTER = (() => {
     g.restore();
   };
   const truman = {
-    id: 'truman', name: 'HARRY S. TRUMAN', short: 'TRUMAN', him: 'HIM', k: 0.98, term: '1945 TO 1953',
+    id: 'truman', name: 'HARRY S. TRUMAN', short: 'TRUMAN', him: 'HIM', k: 1.003, term: '1945 TO 1953',
     bio: 'Haberdasher from Missouri. He did not give them hell. He told the truth and they thought it was hell.',
     d: dims({ shW: 15.5, chest: 15.5, belly: 12, back: 11.5 }),
     col: { torso: HAW, armU: HAW, armL: SK_HT, cuff: SK_HT, hand: SK_HT, legU: '#e4dcc4', legL: '#e4dcc4', foot: '#f0ece4', neck: SK_HT },
@@ -735,7 +735,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_JK = '#e2aa86', JSUIT = '#1e2638', JHAIRK = '#6a4428', OXF = '#b8cce4';
   const jfk = {
-    id: 'jfk', name: 'JOHN F. KENNEDY', short: 'JFK', him: 'HIM', k: 1.04, term: '1961 TO 1963',
+    id: 'jfk', name: 'JOHN F. KENNEDY', short: 'JFK', him: 'HIM', k: 1.043, term: '1961 TO 1963',
     bio: 'Ask not what your country can do for you. Ask what he can do to you.',
     d: dims({ thigh: 28, shin: 27, shW: 15.5, chest: 15, belly: 11, back: 11, thighR: 7, shR: 5.6 }),
     col: { torso: OXF, armU: OXF, armL: SK_JK, cuff: sh(OXF, -0.05), hand: SK_JK, legU: '#c8b890', legL: '#c8b890', foot: '#6a4428', neck: SK_JK },
@@ -781,7 +781,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_LB = '#dca88a', LSUIT = '#2c2e36', LHAIR = '#8a8680', RKH = '#b8a47a';
   const lbj = {
-    id: 'lbj', name: 'LYNDON B. JOHNSON', short: 'LBJ', him: 'HIM', k: 1.12, term: '1963 TO 1969',
+    id: 'lbj', name: 'LYNDON B. JOHNSON', short: 'LBJ', him: 'HIM', k: 1.02, term: '1963 TO 1969',
     bio: 'Gets so close you can count his fillings. By the time he lets go, you have voted for it.',
     d: dims({ thigh: 30, shin: 30, torso: 37, shW: 16.5, chest: 16, belly: 13.5, back: 12, thighR: 7.2, shR: 6, upper: 21, fore: 20 }),
     col: { torso: RKH, armU: RKH, armL: RKH, cuff: sh(RKH, -0.08), hand: SK_LB, legU: sh(RKH, -0.06), legL: sh(RKH, -0.06), foot: '#5a3418', neck: SK_LB },
@@ -832,7 +832,7 @@ const ROSTER = (() => {
     g.strokeStyle = 'rgba(200,170,120,0.4)'; g.lineWidth = 0.5; g.stroke();
   };
   const nixon = {
-    id: 'nixon', name: 'RICHARD NIXON', short: 'NIXON', him: 'HIM', k: 1.0, term: '1969 TO 1974',
+    id: 'nixon', name: 'RICHARD NIXON', short: 'NIXON', him: 'HIM', k: 1.039, term: '1969 TO 1974',
     bio: 'Recorded everything. Erased eighteen and a half minutes. Do not ask what happened in them.',
     d: dims({ shW: 15.5, chest: 15.5, belly: 12, back: 11.5 }),
     col: { torso: NSUIT, armU: NSUIT, armL: NSUIT, cuff: SHIRT, hand: SK_RN, legU: NSUIT, legL: NSUIT, foot: '#0c0c0e', neck: SK_RN },
@@ -882,7 +882,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_RR = '#e4a888', RDEN = '#6a8ab8', RJEAN = '#2a3c64', RHAIR = '#3a2414', RHAT = '#f2eee4';
   const reagan = {
-    id: 'reagan', name: 'RONALD REAGAN', short: 'REAGAN', him: 'HIM', k: 1.04, term: '1981 TO 1989',
+    id: 'reagan', name: 'RONALD REAGAN', short: 'REAGAN', him: 'HIM', k: 1.061, term: '1981 TO 1989',
     bio: 'Hollywood leading man. Took a bullet and cracked jokes in surgery. Your move.',
     d: dims({ shW: 16.5, chest: 16.5, belly: 12, back: 12, thighR: 7.4, shR: 6.2 }),
     col: { torso: RDEN, armU: RDEN, armL: RDEN, cuff: sh(RDEN, -0.1), hand: SK_RR, legU: RJEAN, legL: RJEAN, foot: '#6a3a1a', neck: SK_RR },
@@ -929,7 +929,7 @@ const ROSTER = (() => {
   const SK_JC = '#e6b090', DENIM = '#4a6a9a', KHK = '#b8a47a', JCHAIR = '#b89a6a', CARD = '#c8ac80';
   const hammer = (g, L) => { R.line(g, -4, 0, L, 0, '#8a6034', 2.2); g.fillStyle = '#5a5e66'; g.fillRect(L - 2, -6, 4, 9); g.beginPath(); g.moveTo(L - 2, -6); g.quadraticCurveTo(L - 9, -7, L - 12, -2); g.lineTo(L - 9, -3); g.quadraticCurveTo(L - 6, -5, L - 2, -4); g.fill(); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(L + 1, -6, 1, 9); };
   const carter = {
-    id: 'carter', name: 'JIMMY CARTER', short: 'CARTER', him: 'HIM', k: 0.98, term: '1977 TO 1981',
+    id: 'carter', name: 'JIMMY CARTER', short: 'CARTER', him: 'HIM', k: 1.01, term: '1977 TO 1981',
     bio: 'Peanut farmer from Plains, Georgia. Builds houses. Will also build you a coffin.',
     d: dims({ shW: 15, chest: 15, belly: 11, back: 11 }),
     col: { torso: CARD, armU: CARD, armL: CARD, cuff: SHIRT, hand: SK_JC, legU: '#5a5a62', legL: '#5a5a62', foot: '#2a1e14', neck: SK_JC },
@@ -982,7 +982,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_AD = '#e8b49a', ACOAT = '#3a2a20', AVEST = '#6a4c32', AHAIR = '#bcb6ac';
   const adams = {
-    id: 'adams', name: 'JOHN ADAMS', short: 'ADAMS', him: 'HIM', k: 0.96, term: '1797 TO 1801',
+    id: 'adams', name: 'JOHN ADAMS', short: 'ADAMS', him: 'HIM', k: 0.974, term: '1797 TO 1801',
     bio: 'He defended the redcoats of the Boston Massacre in court. He will not be defending you.',
     d: dims({ shW: 16.5, chest: 17, belly: 17, back: 12.5, hipW: 12, thighR: 8.4, shR: 6.4 }),
     col: { torso: ACOAT, armU: ACOAT, armL: ACOAT, cuff: LACE, hand: SK_AD, legU: ACOAT, legL: '#ece8de', foot: BLACK, neck: SK_AD },
@@ -1039,7 +1039,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_WH = '#e2b09a', WHCOAT = '#1c2a4c', WHHAIR = '#a8a49c';
   const harrison = {
-    id: 'harrison', name: 'WILLIAM HENRY HARRISON', short: 'HARRISON', him: 'HIM', k: 1.02, term: '1841',
+    id: 'harrison', name: 'WILLIAM HENRY HARRISON', short: 'HARRISON', him: 'HIM', k: 0.989, term: '1841',
     bio: 'The hero of Tippecanoe. Rode a giant rolling campaign ball into office, then served thirty-one days. Hits hard. Does not last long.',
     d: dims({ shW: 15.5, chest: 15, belly: 11.5, back: 11, thighR: 7, shR: 5.6 }),
     col: { torso: WHCOAT, armU: WHCOAT, armL: WHCOAT, cuff: GOLD, hand: SK_WH, legU: '#ece6d4', legL: '#141418', foot: BLACK, neck: '#f0ece4' },
@@ -1058,15 +1058,6 @@ const ROSTER = (() => {
       const h = J.hip, kn = J.LB.knee, b = d.back;
       R.poly(g, [[h[0] - b * 0.95, h[1] - 6], [h[0] - b * 0.1, h[1] - 4], [kn[0] - b * 0.2, kn[1] - 10], [kn[0] - b * 1.1, kn[1] - 8]], sh(WHCOAT, -0.1));
     },
-    frontHand(g, d, J, st) {
-      if (st.move !== 'blow') return;
-      // the speech: a scroll unrolled all the way to the floor, and still going
-      const w = J.AF.wr;
-      g.fillStyle = '#ece4c8'; g.fillRect(w[0] - 2, w[1] - 2, 12, -w[1] + 2 + 0);
-      g.fillStyle = 'rgba(60,40,20,0.5)'; for (let y = w[1] + 3; y < -4; y += 3) g.fillRect(w[0], y, 8, 0.6);
-      R.ball(g, w[0] + 4, -2, 3, '#d8ccac');
-      g.fillStyle = '#c8b890'; g.fillRect(w[0] - 3, w[1] - 3, 14, 3);
-    },
     head(g, st) {
       humanHead(g, st, {
         skin: SK_WH, chin: 2.8, nose: 1.8, eyeC: '#4a5a6a', browC: 'rgba(130,125,118,0.95)', cleanJaw: 1,
@@ -1083,7 +1074,7 @@ const ROSTER = (() => {
         },
       });
     },
-    sp1: { kind: 'blow', name: 'INAUGURAL ADDRESS', mod: { fx: 'daze', dmg: 6, t: [0.22, 0.4, 0.34] } },
+    sp1: { kind: 'proj', name: 'HARD CIDER KEG', proj: { kind: 'keg' } },
     sp2: { kind: 'proj', name: 'HARD CIDER BARREL', proj: { kind: 'cider' } },
     fatals: [{ id: 'harrison', name: 'KEEP THE BALL ROLLING' }],
   };
@@ -1096,7 +1087,7 @@ const ROSTER = (() => {
   const fiveStars = (g, x, y, r) => { for (let i = 0; i < 5; i++) { const a = -PI / 2 + i * PI * 2 / 5; star(g, x + Math.cos(a) * r, y + Math.sin(a) * r, 1.4, '#e8d070'); } };
   function star(g, x, y, r, c) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
   const ike = {
-    id: 'ike', name: 'DWIGHT D. EISENHOWER', short: 'IKE', him: 'HIM', k: 1.0, term: '1953 TO 1961',
+    id: 'ike', name: 'DWIGHT D. EISENHOWER', short: 'IKE', him: 'HIM', k: 1.025, term: '1953 TO 1961',
     bio: 'Supreme Allied Commander. Planned the largest invasion in history. Planning yours took less time.',
     d: dims({ shW: 16, chest: 15.5, belly: 12, back: 11.5, thighR: 7.4, shR: 5.8 }),
     col: { torso: OD, armU: OD, armL: OD, cuff: OD, hand: SK_IK, legU: ODK, legL: ODK, foot: '#3a2416', neck: SK_IK },
@@ -1115,14 +1106,6 @@ const ROSTER = (() => {
       fiveStars(g, -d.back * 0.2, -L * 0.95, 2.6);
     },
     frontHand(g, d, J, st) {
-      if (st.move === 'parry') {
-        // a landing craft's steel bow ramp, dropped in front of him like a wall
-        const w = J.AF.wr;
-        g.fillStyle = '#6a7070'; g.beginPath(); g.moveTo(w[0] + 4, w[1] - 30); g.lineTo(w[0] + 14, w[1] - 26); g.lineTo(w[0] + 14, 0); g.lineTo(w[0] + 4, 0); g.closePath(); g.fill();
-        g.fillStyle = '#8a9090'; g.fillRect(w[0] + 4, w[1] - 30, 3, w[1] * -1 + 30);
-        g.fillStyle = 'rgba(30,30,30,0.5)'; for (let y = w[1] - 24; y < -2; y += 6) g.fillRect(w[0] + 5, y, 9, 1.2);
-        g.fillStyle = 'rgba(120,80,40,0.5)'; g.fillRect(w[0] + 6, w[1] - 14, 6, 4);
-      }
       if (st.move === 'rush') {
         // the Interstate unrolls under him as he charges: blacktop, a dashed yellow line
         g.fillStyle = '#2a2a2e'; g.fillRect(-120, -4, 136, 7); g.fillStyle = '#c8c4b8'; g.fillRect(-120, -4, 136, 0.8); g.fillRect(-120, 2.4, 136, 0.8);
@@ -1154,23 +1137,21 @@ const ROSTER = (() => {
         },
       });
     },
-    sp1: { kind: 'parry', name: 'D-DAY RAMP', mod: { word: 'D-DAY!' } },
+    sp1: { kind: 'proj', name: 'FIVE-STAR STRIKE', proj: { kind: 'fivestar' } },
     sp2: { kind: 'rush', name: 'INTERSTATE CHARGE', mod: { dmg: 12, speed: 390 } },
     fatals: [{ id: 'ike', name: 'INTERSTATE' }],
   };
 
   // =====================================================================================
-  // GEORGE H. W. BUSH: tall and lean in a plain grey suit, white shirt, navy tie (and, below the
-  // cuffs, the loud socks); grey hair with a side part
+  // GEORGE H. W. BUSH: tall and lean in a plain grey suit, white shirt, navy tie; grey hair with a side part
   // =====================================================================================
   const SK_GB = '#e4b298', GSUIT = '#62666e', GBHAIR = '#c4c0b8', GTIE = '#1e2a5a';
   const bush = {
-    id: 'bush', name: 'GEORGE H. W. BUSH', short: 'BUSH', him: 'HIM', k: 1.1, term: '1989 TO 1993',
-    bio: 'Navy pilot at twenty, shot down and fished out of the Pacific. Skydiving at ninety. Not eating the broccoli.',
+    id: 'bush', name: 'GEORGE H. W. BUSH', short: 'BUSH', him: 'HIM', k: 1.041, term: '1989 TO 1993',
+    bio: 'Navy pilot at twenty, shot down and fished out of the Pacific. Skydiving at ninety.',
     d: dims({ thigh: 29, shin: 28, shW: 15.5, chest: 14.5, belly: 11, back: 11, thighR: 6.8, shR: 5.4 }),
     col: { torso: GSUIT, armU: GSUIT, armL: GSUIT, cuff: SHIRT, hand: SK_GB, legU: GSUIT, legL: GSUIT, foot: '#121214', neck: SK_GB },
     mat: { torso: 'suit', armU: 'suit', armL: 'suit', legU: 'suit', legL: 'suit' },
-    sock: '#e8408a', sockLow: 1,
     stats: { speed: 1.06, power: 1.0, weight: 1.0 },
     torsoDetail(g, d, st, L) {
       R.poly(g, [[d.chest * 0.12, -L * 1.03], [d.chest * 0.88, -L * 1.03], [d.chest * 0.55, -L * 0.62]], SHIRT);
@@ -1206,7 +1187,7 @@ const ROSTER = (() => {
         },
       });
     },
-    sp1: { kind: 'proj', name: 'BROCCOLI BOMB', proj: { kind: 'broccoli' } },
+    sp1: { kind: 'proj', name: 'TORPEDO RUN', proj: { kind: 'torpedo' } },
     sp2: { kind: 'blow', name: 'READ MY LIPS', mod: { fx: 'knock', dmg: 11, vy: -400, vx: 340, t: [0.16, 0.3, 0.3] } },
     fatals: [{ id: 'bush', name: 'BIRTHDAY JUMP' }],
   };
@@ -1217,7 +1198,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_MD = '#e6b49c', MBLK = '#18181c', MHAIR = '#cfcac0';
   const madison = {
-    id: 'madison', name: 'JAMES MADISON', short: 'MADISON', him: 'HIM', k: 0.86, term: '1809 TO 1817',
+    id: 'madison', name: 'JAMES MADISON', short: 'MADISON', him: 'HIM', k: 0.93, term: '1809 TO 1817',
     bio: 'Father of the Constitution, five foot four and about a hundred pounds. Your high kicks go right over his head.',
     d: dims({ shW: 14, chest: 13.5, belly: 10, back: 10.5, thighR: 6.4, shR: 5 }),
     col: { torso: MBLK, armU: MBLK, armL: MBLK, cuff: LACE, hand: SK_MD, legU: MBLK, legL: '#222228', foot: BLACK, neck: SK_MD },
@@ -1260,7 +1241,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_WW = '#e4b49c', WSUIT = '#22242c', WWHAIR = '#7a6e62';
   const wilson = {
-    id: 'wilson', name: 'WOODROW WILSON', short: 'WILSON', him: 'HIM', k: 1.04, term: '1913 TO 1921',
+    id: 'wilson', name: 'WOODROW WILSON', short: 'WILSON', him: 'HIM', k: 1.032, term: '1913 TO 1921',
     bio: 'President of Princeton, then of the country. Grazed sheep on the White House lawn. Will graze you.',
     d: dims({ shW: 15, chest: 14.5, belly: 11, back: 11, thighR: 6.8, shR: 5.4 }),
     col: { torso: WSUIT, armU: WSUIT, armL: WSUIT, cuff: SHIRT, hand: SK_WW, legU: WSUIT, legL: WSUIT, foot: BLACK, neck: SHIRT },
@@ -1301,8 +1282,8 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_HV = '#e8b8a0', HVSUIT = '#4a4e58', HVHAIR = '#3a2c20';
   const hoover = {
-    id: 'hoover', name: 'HERBERT HOOVER', short: 'HOOVER', him: 'HIM', k: 1.0, term: '1929 TO 1933',
-    bio: 'Mining engineer. Fed Belgium through a world war. Every morning, a medicine ball to the chest.',
+    id: 'hoover', name: 'HERBERT HOOVER', short: 'HOOVER', him: 'HIM', k: 1.039, term: '1929 TO 1933',
+    bio: 'Mining engineer. Fed Belgium through a world war. Promised a chicken in every pot. Delivered it to your head.',
     d: dims({ shW: 16, chest: 16, belly: 14, back: 12, thighR: 7.4, shR: 5.8 }),
     col: { torso: HVSUIT, armU: HVSUIT, armL: HVSUIT, cuff: SHIRT, hand: SK_HV, legU: HVSUIT, legL: HVSUIT, foot: BLACK, neck: SHIRT },
     mat: { torso: 'suit', armU: 'suit', armL: 'suit', legU: 'suit', legL: 'suit', neck: 'cloth' },
@@ -1338,7 +1319,7 @@ const ROSTER = (() => {
         },
       });
     },
-    sp1: { kind: 'proj', name: 'HOOVER-BALL', proj: { kind: 'hooverball' } },
+    sp1: { kind: 'proj', name: 'A CHICKEN IN EVERY POT', proj: { kind: 'pot' } },
     sp2: { kind: 'rise', name: "ENGINEER'S PICK", mod: { dmg: 13 } },
     fatals: [{ id: 'hoover', name: 'HOOVER DAM' }],
   };
@@ -1348,7 +1329,7 @@ const ROSTER = (() => {
   // =====================================================================================
   const SK_GF = '#e6b094', FSUIT = '#1e2a44', FHAIR = '#b89a72';
   const ford = {
-    id: 'ford', name: 'GERALD FORD', short: 'FORD', him: 'HIM', k: 1.06, term: '1974 TO 1977',
+    id: 'ford', name: 'GERALD FORD', short: 'FORD', him: 'HIM', k: 1.047, term: '1974 TO 1977',
     bio: 'All-star center at Michigan. Took more falls in public than any president. Gets up every time.',
     d: dims({ shW: 17, chest: 16, belly: 12, back: 12, thighR: 7.8, shR: 6.2 }),
     col: { torso: FSUIT, armU: FSUIT, armL: FSUIT, cuff: SHIRT, hand: SK_GF, legU: FSUIT, legL: FSUIT, foot: '#121214', neck: SK_GF },
@@ -1383,8 +1364,124 @@ const ROSTER = (() => {
   };
 
   // chronological, so the select grid reads in eras: founders, Civil War to WWI, the 1920s to the 60s, 1963 to 1993
+  // =====================================================================================
+  // ROBERT E. LEE (boss): Confederate grey frock coat with a general's three stars on the collar, buff sash,
+  // cavalry sabre, white hair and close white beard. Bareheaded, like the portraits.
+  // =====================================================================================
+  const SK_RL = '#dca486', CGREY = '#7c8088', LWHITE = '#e6e2dc', BUFFS = '#d8c48e';
+  const lee = {
+    id: 'lee', name: 'ROBERT E. LEE', short: 'LEE', him: 'HIM', k: 1.025, term: 'ARMY OF NORTHERN VIRGINIA', boss: true,
+    bio: 'Commanded the Army of Northern Virginia. Fought the Union for four years and lost.',
+    arena: 'gettysburg', tune: 4,
+    // beaten by Grant, he surrenders his sword (Appomattox); anyone else finishes him like a regular fighter
+    plainFinish: true, deathBy: { grant: 'appomattox' },
+    d: dims({ shW: 15.5, chest: 15.5, belly: 12, back: 11.5, thighR: 7.2, shR: 5.8 }),
+    col: { torso: CGREY, armU: CGREY, armL: CGREY, cuff: '#5a5e66', hand: SK_RL, legU: '#6c7078', legL: '#2a1a10', foot: '#1a100a', neck: SK_RL },
+    mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'suit' },
+    stats: { speed: 1.02, power: 1.1, weight: 1.06, armor: 0.85 },
+    cpuLvl: 0.62,
+    torsoDetail(g, d, st, L) {
+      // double row of brass buttons, the stand collar with three gold stars, the buff silk sash at the waist
+      buttons(g, d.chest * 0.4, -L * 0.8, 6, L * 0.12); buttons(g, d.chest * 0.82, -L * 0.76, 6, L * 0.12);
+      g.fillStyle = sh(CGREY, -0.2); g.fillRect(d.chest * 0.35, -L * 1.06, d.chest * 0.62, 5);
+      g.fillStyle = '#e8c850'; for (let i = 0; i < 3; i++) R.ball(g, d.chest * 0.48 + i * 3, -L * 1.06 + 2.5, 1.1, '#e8c850');
+      g.fillStyle = BUFFS; g.fillRect(-d.back * 1.1, -L * 0.1, d.back * 1.1 + d.chest * 1.1, 4); g.fillStyle = 'rgba(0,0,0,0.15)'; g.fillRect(-d.back * 1.1, -L * 0.1 + 2.4, d.back * 1.1 + d.chest * 1.1, 1);
+    },
+    skirt(g, d, J) {
+      const h = J.hip, kF = J.LF.knee, kB = J.LB.knee, mid = [(kF[0] + kB[0]) / 2, (kF[1] + kB[1]) / 2], w = d.hipW;
+      R.poly(g, [[h[0] - w * 1.2, h[1] - 6], [h[0] + w * 1.2, h[1] - 6], [mid[0] + w * 1.3 + (kF[0] - kB[0]) * 0.25, h[1] + (mid[1] - h[1]) * 0.7], [mid[0] - w * 1.4, h[1] + (mid[1] - h[1]) * 0.75]], sh(CGREY, -0.1));
+      // the sash ends hanging at the hip, and the empty scabbard
+      R.line(g, h[0] - w * 0.4, h[1] - 4, h[0] - w * 0.6, h[1] + 12, BUFFS, 2.2);
+      const sx = h[0] - w * 0.6, sy = h[1] - 4; R.line(g, sx, sy, sx - 20 * d.k, sy + 34 * d.k, '#2a2a2e', 2.4);
+    },
+    frontHand(g, d, J, st) {
+      if (st.move === 'swing' || st.sabre) {
+        // the cavalry sabre: curved blade, brass guard
+        const w = J.AF.wr, a = J.AF.a2;
+        g.save(); g.translate(w[0], w[1]); g.rotate(a);
+        R.line(g, -3, 0, 3, 0, '#3a2410', 2.4); g.strokeStyle = '#c8a040'; g.lineWidth = 1.1; g.beginPath(); g.arc(1, 2, 3.4, PI, PI * 2.2); g.stroke();
+        g.strokeStyle = '#d8dce4'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(3, 0); g.quadraticCurveTo(18, -2, 34, -6); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(3, -0.6); g.quadraticCurveTo(18, -2.6, 34, -6.6); g.stroke();
+        g.restore();
+      }
+    },
+    head(g, st) {
+      humanHead(g, st, {
+        skin: SK_RL, chin: 1.4, nose: 1.2, eyeC: '#3a3a44', browC: 'rgba(200,196,190,0.95)', cleanJaw: 1,
+        back(g) { g.beginPath(); g.ellipse(-3, -16, 11.5, 11, 0, 0, PI * 2); fillLit(g, LWHITE, -3, -16, 12, 0.2, -0.45); g.save(); g.clip(); strokes(g, -3, -16, 11, 10, 80, 41, PI, 4, 0.18, 0.2); g.restore(); },
+        front(g) {
+          // white hair brushed forward over a high forehead
+          g.beginPath(); g.moveTo(-7, -9); g.bezierCurveTo(-10, -20, -5, -26.5, 1, -26.8); g.bezierCurveTo(6, -26.8, 9, -25, 8.6, -23);
+          g.quadraticCurveTo(4.5, -23.6, 1.5, -22.6); g.quadraticCurveTo(-2, -20.5, -3, -15.5); g.quadraticCurveTo(-3.4, -12, -3.2, -9); g.closePath();
+          fillLit(g, LWHITE, 1, -22, 10, 0.2, -0.45);
+        },
+        beard(g) {
+          // the close-trimmed white beard and mustache
+          g.beginPath(); g.moveTo(-1.6, -10); g.quadraticCurveTo(-3, 0, 3, 3.6); g.quadraticCurveTo(9, 5.6, 12, 1); g.quadraticCurveTo(12.6, -2, 12.2, -4.2);
+          g.quadraticCurveTo(13.2, -6.4, 12.4, -7.6); g.quadraticCurveTo(10, -8.6, 7.6, -7.4); g.quadraticCurveTo(5, -7, 3, -9); g.quadraticCurveTo(1, -9.6, -1.6, -10); g.closePath();
+          fillLit(g, LWHITE, 5, -2, 9, 0.18, -0.45); g.save(); g.clip(); strokes(g, 5, -2, 9, 7, 80, 43, 1.6, 2, 0.2, 0.2); g.restore();
+          if (st.dead) { g.fillStyle = '#2a0404'; g.beginPath(); g.ellipse(10.4, -4.4, 1.4, 1.2, 0, 0, PI * 2); g.fill(); g.fillStyle = '#8a0010'; g.fillRect(9.8, -3.6, 1.2, 5); }
+        },
+        mouth() {},
+      });
+    },
+    sp1: { kind: 'proj', name: 'TRAVELLER CHARGE', proj: { kind: 'traveller' } },
+    sp2: { kind: 'proj', name: "PICKETT'S CHARGE", proj: { kind: 'pickett' } },
+    sp3: { kind: 'swing', name: 'SABRE', mod: { dmg: 12, fx: 'knock', vy: -380, vx: 260, box: [0, 64, 40, 120] } },
+    fatals: [{ id: 'lee', name: 'SABRE SALUTE' }],
+  };
+
+  // =====================================================================================
+  // JOHN WILKES BOOTH (practice opponent, single match only): an actor's black frock coat and waistcoat,
+  // white shirt and black cravat, curly black hair and a waxed mustache, a little derringer
+  // =====================================================================================
+  const SK_JB = '#ecc8b0', JBLK = '#141418';
+  const booth = {
+    id: 'booth', name: 'JOHN WILKES BOOTH', short: 'BOOTH', him: 'HIM', k: 0.988, term: 'PRACTICE OPPONENT',
+    bio: 'An actor. Not a fighter. Practice your moves and fatalities on him.',
+    d: dims({ shW: 14.5, chest: 14, belly: 10.5, back: 10.5, thighR: 6.6, shR: 5.2 }),
+    col: { torso: JBLK, armU: JBLK, armL: JBLK, cuff: SHIRT, hand: SK_JB, legU: '#22222a', legL: '#22222a', foot: '#0a0a0c', neck: SK_JB },
+    mat: { torso: 'suit', armU: 'suit', armL: 'suit', legU: 'suit', legL: 'suit' },
+    // very weak and easy: hits soft, falls apart, barely fights back and never blocks
+    stats: { speed: 0.88, power: 0.45, weight: 0.85, frail: 1.7 },
+    cpuLvl: 0.04, aiStyle: { noBlock: true },
+    torsoDetail(g, d, st, L) {
+      R.poly(g, [[d.chest * 0.3, -L * 1.03], [d.chest * 0.9, -L * 1.0], [d.chest * 0.62, -L * 0.72]], SHIRT);
+      g.fillStyle = '#0a0a0c'; g.beginPath(); g.ellipse(d.chest * 0.66, -L * 0.98, 3.4, 1.8, 0, 0, PI * 2); g.fill();
+      R.poly(g, [[d.chest * 0.45, -L * 0.8], [d.chest * 0.95, -L * 0.78], [d.chest * 0.92, -L * 0.1], [d.chest * 0.5, -L * 0.1]], '#24242c');
+      buttons(g, d.chest * 0.72, -L * 0.72, 5, L * 0.12, '#3a3a44', 0.8);
+      R.line(g, d.chest * 0.5, -L * 0.5, d.chest * 0.9, -L * 0.42, GOLD, 0.6);
+    },
+    skirt(g, d, J) { const h = J.hip, kn = J.LB.knee, b = d.back; R.poly(g, [[h[0] - b * 0.95, h[1] - 6], [h[0] - b * 0.2, h[1] - 4], [kn[0] - b * 0.4, kn[1] - 2], [kn[0] - b * 1.3, kn[1] + 2]], sh(JBLK, -0.05)); },
+    frontHand(g, d, J, st) {
+      if (st.move !== 'proj' && !st.gun) return;
+      // the derringer: a stubby barrel and a curved wooden grip
+      const w = J.AF.wr, a = J.AF.a2;
+      g.save(); g.translate(w[0], w[1]); g.rotate(a); g.fillStyle = '#5a3418'; g.fillRect(-1, -1, 3, 4); g.fillStyle = '#6a6e76'; g.fillRect(1, -2, 7, 2.2); g.restore();
+    },
+    head(g, st) {
+      humanHead(g, st, {
+        skin: SK_JB, chin: 1.2, nose: 0.8, eyeC: '#1a1210', browC: 'rgba(16,10,8,0.95)', cleanJaw: 1,
+        back(g) { g.beginPath(); g.ellipse(-3, -16, 12, 11.5, 0, 0, PI * 2); fillLit(g, '#121010', -3, -16, 12, 0.15, -0.6); g.save(); g.clip(); curls(g, -3, -16, 11, 10, 60, 51, '#0a0808', '#2a2420'); g.restore(); },
+        front(g) {
+          g.beginPath(); g.moveTo(-7, -9); g.bezierCurveTo(-11, -22, -5, -29, 3, -28.4); g.bezierCurveTo(9, -28, 11.4, -25, 10.4, -21);
+          g.quadraticCurveTo(6, -23.4, 2, -22.2); g.quadraticCurveTo(-1.6, -20.4, -2.8, -15.5); g.quadraticCurveTo(-3.4, -12, -3.2, -9); g.closePath();
+          fillLit(g, '#141010', 2, -23, 11, 0.15, -0.6); g.save(); g.clip(); curls(g, 2, -23, 10, 6, 40, 52, '#0a0808', '#2a2420'); g.restore();
+        },
+        beard(g) {
+          // the waxed mustache, curled up at the ends
+          g.fillStyle = '#100c0a'; g.beginPath(); g.moveTo(7.6, -7.2); g.quadraticCurveTo(10.4, -8.2, 12.6, -6.8); g.quadraticCurveTo(14.2, -6.6, 14.6, -8.4); g.quadraticCurveTo(14.6, -5.6, 12.2, -5.6); g.quadraticCurveTo(10, -6, 7.6, -6.4); g.closePath(); g.fill();
+        },
+      });
+    },
+    sp1: { kind: 'proj', name: 'DERRINGER', proj: { kind: 'derringer' } },
+    fatals: [],
+  };
+
   const FIGHTERS = [washington, adams, jefferson, madison, jackson, harrison, lincoln, grant, cleveland, teddy, taft, wilson, coolidge, hoover, fdr, truman, ike, jfk, lbj, nixon, ford, carter, reagan, bush];
-  const BOSSES = [];
+  // bosses in ladder order (the Liberty Bell Golem and King George III still to come: the Golem before Lee, King George last)
+  const BOSSES = [lee];
+  const EXTRAS = [booth];   // single match only: a practice opponent
 
   // ---------- front views for the victory poses ----------
   const FRONT = {
@@ -1840,6 +1937,41 @@ const ROSTER = (() => {
     buttons(g, 0, G.sY + 12, 4, 5, '#3a3a44', 0.9);
     g.strokeStyle = GOLD; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-G.shx * 0.45, G.sY + 20); g.quadraticCurveTo(0, G.sY + 27, G.shx * 0.45, G.sY + 20); g.stroke(); R.ball(g, G.shx * 0.45, G.sY + 20, 1.4, GOLD);
   }
-  const PORTRAIT = { washington: [0.5, 0.9, 0.86], jefferson: [0.5, 0.92, 0.84], jackson: [0.5, 1.0, 0.78], lincoln: [0.48, 1.05, 0.78], grant: [0.5, 0.9, 0.88], cleveland: [0.5, 0.86, 0.88], teddy: [0.5, 0.88, 0.9], taft: [0.5, 0.86, 0.86], coolidge: [0.5, 0.92, 0.86], fdr: [0.42, 0.9, 0.86], truman: [0.5, 0.9, 0.88], jfk: [0.5, 0.94, 0.84], lbj: [0.5, 0.94, 0.8], nixon: [0.5, 0.9, 0.88], carter: [0.5, 0.9, 0.88], reagan: [0.5, 0.94, 0.84], adams: [0.5, 0.86, 0.88], harrison: [0.5, 0.92, 0.84], ike: [0.5, 0.9, 0.88], bush: [0.5, 0.94, 0.82], madison: [0.5, 0.86, 0.9], wilson: [0.5, 0.94, 0.84], hoover: [0.5, 0.88, 0.88], ford: [0.5, 0.9, 0.86] };
-  return KIT.roster(FIGHTERS, BOSSES, { front: FRONT, portrait: PORTRAIT });
+  FRONT.lee = {
+    detail: (g, d, G) => {
+      buttons(g, -3.6, G.sY + 6, 6, 4.4); buttons(g, 3.6, G.sY + 6, 6, 4.4);
+      g.fillStyle = sh(CGREY, -0.2); g.fillRect(-5, G.sY - 3, 10, 4); for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) R.ball(g, sd * (2 + i * 1.4), G.sY - 1, 0.6, '#e8c850');
+      g.fillStyle = BUFFS; g.fillRect(-G.shx * 1.2, G.hipY - 4, G.shx * 2.4, 3.4); R.line(g, G.hx, G.hipY - 2, G.hx * 1.3, G.hipY + 10, BUFFS, 2);
+    },
+    skirt: (g, d, G) => R.poly(g, [[-G.hx * 2.3, G.hipY - 4], [G.hx * 2.3, G.hipY - 4], [G.hx * 2.6, G.hipY + 16 * G.k], [-G.hx * 2.6, G.hipY + 16 * G.k]], sh(CGREY, -0.1)),
+    head(g, st) {
+      humanFront(g, st, { skin: SK_RL, w: 8.6, chin: 1.4, eyeC: '#3a3a44', browC: 'rgba(200,196,190,0.95)',
+        back(g) { g.beginPath(); g.ellipse(0, -17, 11.5, 10.5, 0, 0, PI * 2); fillLit(g, LWHITE, 0, -17, 11, 0.2, -0.45); },
+        front(g, jaw) {
+          g.beginPath(); g.moveTo(-9, -15); g.quadraticCurveTo(-9.5, -26.6, 0, -27); g.quadraticCurveTo(9.5, -26.6, 9, -15); g.quadraticCurveTo(5, -22.4, -1, -22.6); g.quadraticCurveTo(-7, -22, -9, -15); g.closePath(); fillLit(g, LWHITE, 0, -22, 10, 0.2, -0.45);
+          g.beginPath(); g.moveTo(-8.4, -10); g.quadraticCurveTo(-8.8, 1, 0, 3.6); g.quadraticCurveTo(8.8, 1, 8.4, -10); g.lineTo(6.4, -9); g.quadraticCurveTo(5, -7, 0, -7.4); g.quadraticCurveTo(-5, -7, -6.4, -9); g.closePath(); fillLit(g, LWHITE, 0, -3, 9, 0.18, -0.45);
+          g.fillStyle = '#3a0a0a'; g.fillRect(-2, -4.4, 4, 1 + jaw);
+        }, mouth() {} });
+    },
+  };
+  FRONT.booth = {
+    detail: (g, d, G) => {
+      R.poly(g, [[-4, G.sY - 1], [4, G.sY - 1], [0, G.sY + 10]], SHIRT); g.fillStyle = '#0a0a0c'; g.beginPath(); g.ellipse(0, G.sY + 1.5, 4.4, 1.8, 0, 0, PI * 2); g.fill();
+      g.fillStyle = '#24242c'; g.fillRect(-G.shx * 0.4, G.sY + 8, G.shx * 0.8, G.hipY - G.sY - 8); buttons(g, 0, G.sY + 12, 4, 4.6, '#3a3a44', 0.8);
+      for (const sd of [-1, 1]) R.poly(g, [[sd * 4, G.sY], [sd * G.shx * 0.7, G.sY + 2], [sd * 2.4, G.sY + 16]], sh(JBLK, 0.16));
+    },
+    skirt: (g, d, G) => R.poly(g, [[-G.hx * 2.2, G.hipY - 4], [G.hx * 2.2, G.hipY - 4], [G.hx * 2.5, G.hipY + 16 * G.k], [-G.hx * 2.5, G.hipY + 16 * G.k]], sh(JBLK, -0.05)),
+    head(g, st) {
+      humanFront(g, st, { skin: SK_JB, w: 8, chin: 1.2, eyeC: '#1a1210', browC: 'rgba(16,10,8,0.95)',
+        back(g) { g.beginPath(); g.ellipse(0, -17, 12.4, 11.5, 0, 0, PI * 2); fillLit(g, '#121010', 0, -17, 12, 0.15, -0.6); },
+        front(g, jaw) {
+          g.beginPath(); g.moveTo(-9.6, -13); g.quadraticCurveTo(-10.4, -29, 0, -29); g.quadraticCurveTo(10.4, -29, 9.6, -13); g.quadraticCurveTo(7, -23, 2, -23); g.quadraticCurveTo(-5, -23.6, -9.6, -13); g.closePath(); fillLit(g, '#141010', 0, -23, 11, 0.15, -0.6);
+          g.save(); g.clip(); curls(g, 0, -23, 10, 6, 40, 53, '#0a0808', '#2a2420'); g.restore();
+          g.fillStyle = '#100c0a'; g.beginPath(); g.moveTo(0, -6.4); g.quadraticCurveTo(-4, -7.6, -6.4, -5.4); g.quadraticCurveTo(-7.6, -6.6, -6.8, -8); g.quadraticCurveTo(-3, -9, 0, -7.6); g.quadraticCurveTo(3, -9, 6.8, -8); g.quadraticCurveTo(7.6, -6.6, 6.4, -5.4); g.quadraticCurveTo(4, -7.6, 0, -6.4); g.fill();
+          if (!st.dead) R.line(g, -2, -3.8, 2, -3.8, 'rgba(110,40,35,0.9)', 0.8);
+        }, mouth() {} });
+    },
+  };
+  const PORTRAIT = { washington: [0.5, 0.9, 0.86], jefferson: [0.5, 0.92, 0.84], jackson: [0.5, 1.0, 0.78], lincoln: [0.48, 1.05, 0.78], grant: [0.5, 0.9, 0.88], cleveland: [0.5, 0.86, 0.88], teddy: [0.5, 0.88, 0.9], taft: [0.5, 0.86, 0.86], coolidge: [0.5, 0.92, 0.86], fdr: [0.42, 0.9, 0.86], truman: [0.5, 0.9, 0.88], jfk: [0.5, 0.94, 0.84], lbj: [0.5, 0.94, 0.8], nixon: [0.5, 0.9, 0.88], carter: [0.5, 0.9, 0.88], reagan: [0.5, 0.94, 0.84], adams: [0.5, 0.86, 0.88], harrison: [0.5, 0.92, 0.84], ike: [0.5, 0.9, 0.88], bush: [0.5, 0.94, 0.82], madison: [0.5, 0.86, 0.9], wilson: [0.5, 0.94, 0.84], hoover: [0.5, 0.88, 0.88], ford: [0.5, 0.9, 0.86], lee: [0.5, 0.92, 0.86], booth: [0.5, 0.92, 0.86] };
+  return KIT.roster(FIGHTERS, BOSSES, { front: FRONT, portrait: PORTRAIT, extras: EXTRAS });
 })();

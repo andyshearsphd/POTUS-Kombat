@@ -41,54 +41,117 @@ FATAL.add(K => {
     return def;
   }
 
-  // ---------- GEORGE WASHINGTON: Valley Forge Freeze ----------
-  // A blizzard out of the winter of 1777 freezes the loser solid. One salute and they shatter.
+  // a Continental soldier, built like a fighter: blue coat with buff facings, white waistcoat and breeches,
+  // black gaiters, a black tricorn, a Brown Bess musket with a bayonet
+  function continentalDef(i) {
+    const { dims, humanHead, fillLit } = KIT;
+    const skin = ['#e8b89a', '#d6a07e', '#c88c68', '#eabfa2', '#b07a58'][i % 5], hair = ['#3a2a1a', '#6a4428', '#1a1208', '#8a6a48', '#2a1a10'][i % 5];
+    const COAT = '#1e3266', BUFF = '#d8c48e', WHITE = '#ece6d6';
+    const def = {
+      id: 'continental' + i, k: [1.0, 0.97, 1.03, 0.99, 1.01][i % 5],
+      d: dims({ shW: 15, chest: 15, belly: 11.5, back: 11, thighR: 7, shR: 5.6 }),
+      col: { torso: COAT, armU: COAT, armL: COAT, cuff: BUFF, hand: skin, legU: WHITE, legL: '#1a1a1c', foot: '#0c0c0c', neck: skin },
+      mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'cloth' },
+      torsoDetail(g, d, st, L) {
+        R.poly(g, [[d.chest * 0.3, -L * 1.0], [d.chest * 0.95, -L * 0.96], [d.chest * 0.92, -L * 0.1], [d.chest * 0.45, -L * 0.1]], WHITE);
+        R.poly(g, [[d.chest * 0.1, -L * 1.0], [d.chest * 0.42, -L * 1.0], [d.chest * 0.4, -L * 0.35], [d.chest * 0.12, -L * 0.4]], BUFF);
+        for (let k = 0; k < 5; k++) R.ball(g, d.chest * 0.26, -L * (0.9 - k * 0.12), 0.9, '#c8ccd4');
+        R.line(g, -d.back * 0.9, -L * 0.95, d.chest * 0.8, -L * 0.2, WHITE, 1.6);
+      },
+      skirt(g, d, J) { const h = J.hip, kn = J.LB.knee, b = d.back; R.poly(g, [[h[0] - b * 0.95, h[1] - 6], [h[0] - b * 0.2, h[1] - 4], [kn[0] - b * 0.4, kn[1] - 10], [kn[0] - b * 1.2, kn[1] - 6]], '#18284e'); },
+      frontHand(g, d, J, st) {
+        // the musket lies along the forearm, butt at the wrist, the bayonet out front
+        const w = J.AF.wr, a = J.AF.a2 + (st.aim ? 0 : -0.15), c = Math.cos(a), sn = Math.sin(a);
+        g.save(); g.translate(w[0], w[1]); g.rotate(a);
+        g.fillStyle = '#5a3418'; g.fillRect(-12, -2, 16, 3.6); g.fillStyle = '#7a8088'; g.fillRect(2, -1.4, 30, 1.8); g.fillStyle = '#c8ccd4'; g.fillRect(32, -1, 10, 1);
+        if (st.flash) { g.fillStyle = 'rgba(255,220,120,0.95)'; g.beginPath(); g.moveTo(32, -0.5); g.lineTo(44, -5); g.lineTo(46, 0); g.lineTo(44, 5); g.closePath(); g.fill(); }
+        g.restore();
+      },
+      head(g, st) {
+        humanHead(g, st, {
+          skin, chin: 1.4 + (i % 3) * 0.5, nose: 0.6 + (i % 2) * 0.7, eyeC: '#3a3a3a', browC: 'rgba(40,30,20,0.9)', cleanJaw: 1,
+          back(g) { g.beginPath(); g.ellipse(-4, -15, 11, 11, 0, 0, PI * 2); fillLit(g, hair, -4, -15, 11, 0.15, -0.5); R.line(g, -11, -8, -13, 0, hair, 2.4); },
+          front(g) {
+            // the tricorn: a black felt hat cocked up on three sides, white tape on the brim edge
+            g.fillStyle = '#121214'; g.beginPath(); g.moveTo(-14, -19); g.quadraticCurveTo(-4, -33, 15, -21); g.quadraticCurveTo(13, -18, 8, -19.5); g.quadraticCurveTo(0, -23, -9, -19); g.closePath(); g.fill();
+            g.beginPath(); g.ellipse(-1, -24, 9, 6, 0, PI, 0); g.fill();
+            R.line(g, -14, -19, 15, -21, 'rgba(236,230,214,0.85)', 0.7);
+            g.fillStyle = '#141414'; g.beginPath(); g.arc(4, -26, 1.8, 0, PI * 2); g.fill();
+          },
+          mouth(g) { R.line(g, 8.4, -4.6, 11, -4.8, 'rgba(110,40,35,0.9)', 0.9); },
+        });
+      },
+    };
+    const kk = def.k * 1.14, dd = {}; for (const key in def.d) dd[key] = def.d[key] * kk; dd.k = kk; def.dk = dd;
+    return def;
+  }
+
+  // ---------- GEORGE WASHINGTON: Continental Volley ----------
+  // He draws his sword and raises it. A line of Continental soldiers marches in behind him, shoulders arms,
+  // takes aim and fires on his signal. When the smoke clears the loser is down.
   S.washington = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR;
-    let snow = 0, ice = 0, iceProp = null, gone = false;
-    const flakes = Array.from({ length: 140 }, () => ({ x: rnd(0, 1), y: rnd(0, 1), s: rnd(0.6, 1.8), v: rnd(0.5, 1.2) }));
-    prop({ layer: 'front', draw(g) {
-      if (snow <= 0) return;
-      const x0 = api.cam - 20, w = api.W + 40;
-      g.fillStyle = `rgba(220,230,255,${0.12 * snow})`; g.fillRect(x0, -200, w, F + 220);
-      for (const fl of flakes) { const x = x0 + ((fl.x * w + s.t * 120 * fl.v * snow) % w), y = ((fl.y * 260 + s.t * 90 * fl.v) % 260) - 20; g.fillStyle = `rgba(245,248,255,${0.85 * snow})`; g.fillRect(x, y, fl.s, fl.s); }
+    let sword = 0, aim = 0, flash = false, smoke = 0, hh = 120;
+    const N = 5, men = Array.from({ length: N }, (_, i) => ({ def: continentalDef(i), x: 0, in: 0, ph: i * 0.7 }));
+    // the line forms up beside him on the far side from the loser, a step back, staggered so every musket shows
+    const home = i => A.x - A.face * (48 + i * 28) * k;
+    prop({ layer: 'back', draw(g) {
+      men.forEach((m, i) => {
+        if (m.in <= 0) return;
+        const face = A.face, walk = m.in < 1 ? Math.sin(s.t * 9 + m.ph) : 0;
+        const pose = R.resolve(m.def.dk, aim > 0
+          ? P({ hy: 6, lean: 0.12, head: 0.3, aF: [1.62 - aim * 0.05, 0.02], aB: [1.2, 1.15], fF: [14, 0], fB: [-14, 0] })
+          : P({ hy: 4 - Math.abs(walk) * 1.4, lean: 0.05, head: 0.05, aF: [0.25, 2.75], aB: [0.3, 0.2], fF: [12 * walk, -Math.max(0, walk) * 4], fB: [-12 * walk, -Math.max(0, -walk) * 4] }));
+        const f = { def: m.def, d: m.def.dk, x: m.x, y: F - i * 1.5, face, t: s.t, st: { aim: aim > 0, flash } };
+        g.globalAlpha = Math.min(1, m.in);
+        R.digi(g, f.x, f.y, gg => R.draw(gg, f, pose, {}), { box: [50, 20, 280, 310] });
+        g.globalAlpha = 1;
+      });
     } });
-    s.at(0.55, () => { api.bubble('WINTER QUARTERS.', A.x, F - 160, { size: 12, fill: 'white' }); });
-    s.at(0.9, () => {
-      iceProp = prop({ layer: 'front', x: V.x, draw(g, p) {
-        if (gone || ice <= 0) return;
-        const hh = api.hurtH(V) * 1.08, top = F - hh * ice, w = 30 * V.d.k;
-        g.fillStyle = 'rgba(170,215,255,0.42)'; g.fillRect(p.x - w / 2, top, w, F - top);
-        g.strokeStyle = 'rgba(240,250,255,0.75)'; g.lineWidth = 1; g.strokeRect(p.x - w / 2, top, w, F - top);
-        g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(p.x - w / 2 + 2, top + 2, 3, F - top - 4);
-        g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 0.6; for (let i = 0; i < 4; i++) { const y = top + (F - top) * (0.2 + i * 0.2); g.beginPath(); g.moveTo(p.x - w / 2, y); g.lineTo(p.x - w / 2 + rnd(6, 14), y + 4); g.lineTo(p.x + rnd(-4, 6), y + 1); g.stroke(); }
-      } });
-      api.sfx('hiss');
+    // his sword, drawn and held high
+    prop({ layer: 'front', draw(g) {
+      if (!sword) return;
+      const h = J(A, 'handFx'), e = J(A, 'elbowF'), a = Math.atan2(h[1] - e[1], h[0] - e[0]);
+      g.save(); g.translate(h[0], h[1]); g.rotate(a);
+      R.line(g, -3, 0, 2, 0, '#c8a040', 2.6); R.line(g, 2, -3, 2, 3, '#c8a040', 1.4); R.line(g, 2, 0, 30, 0, '#d8dce4', 1.6); R.line(g, 2, -0.5, 30, -0.5, 'rgba(255,255,255,0.7)', 0.4);
+      g.restore();
+    } });
+    // the powder smoke rolling over the loser
+    prop({ layer: 'front', draw(g) {
+      if (smoke <= 0) return;
+      for (let i = 0; i < 14; i++) { const x = lerp(A.x, V.x + A.face * 30, i / 13) + Math.sin(i * 7.1 + s.t) * 6, y = F - hh * (0.55 + Math.sin(i * 3.3) * 0.18) - s.t * 4;
+        const r = 14 + (i % 4) * 5 + (1 - smoke) * 18, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(228,225,218,${0.6 * smoke})`); gr.addColorStop(1, 'rgba(228,225,218,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, PI * 2); g.fill(); }
+    } });
+    s.at(0.6, () => { sword = 1; api.sfx('slash'); });
+    s.at(0.9, () => { api.sfx('thud'); api.bubble('FORM UP!', A.x, F - 170, { size: 12, fill: 'white' }); });
+    for (let i = 0; i < 6; i++) s.at(1.0 + i * 0.24, () => api.sfx('thud'));
+    s.at(2.4, () => { aim = 0.01; api.sfx('clang'); api.bubble('MAKE READY... PRESENT...', A.x, F - 170, { size: 10, life: 1.1, fill: 'white' }); });
+    s.at(3.5, () => {
+      api.bubble('FIRE!', A.x, F - 175, { size: 16, life: 1.2, fill: 'gold' });
+      flash = true; smoke = 1; api.sfx('boom'); api.sfx('shot'); api.sfx('big'); api.shake(12); api.flash();
+      hh = api.hurtH(V);
+      for (let i = 0; i < 9; i++) { const y = F - hh * (0.3 + Math.random() * 0.6); FX.spurt(V.x, y, -A.face * 0.4 + rnd(-0.3, 0.3), 1.2); FX.blood(V.x, y, 10, A.face, 1); }
+      FX.burst(V.x, F - hh * 0.6, 8, ['chunk', 'bone', 'guts'], 1);
     });
-    s.at(1.6, () => api.sfx('creak'));
-    s.at(2.5, () => { api.sfx('clang'); api.bubble('ATTEN-HUT.', A.x, F - 160, { size: 12, fill: 'gold' }); });
-    s.at(3.0, () => {
-      gone = true; V.hidden = true; api.sfx('shatter'); api.sfx('crunch'); api.shake(9); api.flash();
-      const hh = api.hurtH(V);
-      for (let i = 0; i < 46; i++) FX.gib('shard', V.x + rnd(-14, 14), F - rnd(0, hh), rnd(-420, 420), rnd(-560, -120), { s: rnd(1, 2.4), vr: rnd(-20, 20) });
-      for (let i = 0; i < 12; i++) FX.gib(pick(['chunk', 'chunk', 'bone', 'skullfrag']), V.x + rnd(-10, 10), F - rnd(10, hh), rnd(-300, 300), rnd(-420, -100), { s: rnd(0.9, 1.5), vr: rnd(-14, 14) });
-      skullGib(V, V.x, F - hh * 0.9, rnd(-120, 120), -520);
-      FX.puff(V.x, F - hh * 0.5, 'rgba(235,245,255,0.85)', 26, 5); FX.blood(V.x, F - hh * 0.5, 16, 0, 0.8);
-    });
-    s.at(3.6, () => api.bubble('DISMISSED.', A.x, F - 160, { size: 13, fill: 'white' }));
-    s.at(4.6, () => { s.done = true; });
+    s.at(3.62, () => { flash = false; });
+    s.at(4.3, () => { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); api.shake(5); FX.blood(V.x, F - 4, 30, 0, 1.2); FX.drops(3); });
+    s.at(5.1, () => api.bubble('DISMISSED.', A.x, F - 170, { size: 13, life: 1.5, fill: 'gold' }));
+    s.at(6.6, () => { s.done = true; sword = 0; });
     s.tick = (t, dt) => {
-      snow = t < 0.6 ? 0 : t < 3.2 ? Math.min(1, (t - 0.6) / 0.6) : Math.max(0, 1 - (t - 3.2) / 0.8);
-      if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 66 * k, dt, api, 120); return; }
-      if (t < 2.5) { A.scriptPose = P({ hy: 6, lean: -0.05, head: -0.15, aF: [0.5, 1.9], aB: [0.3, 1.8], fF: [12, 0], fB: [-14, 0] }); }
-      else if (t < 3.3) A.scriptPose = P({ hy: 6, lean: -0.08, head: -0.1, aF: [2.6, 2.55], aB: [0.2, 0.2], fF: [10, 0], fB: [-10, 0] });
-      else A.scriptPose = api.PS.win(A.t);
-      if (t < 3.0) {
-        ice = t < 0.9 ? 0 : Math.min(1, (t - 0.9) / 1.4);
-        V.scriptPose = ice < 1 ? PS.dizzy(V.t * (1 - ice * 0.9)) : V.scriptPose;
-        V.ro.dx = ice > 0 && ice < 1 ? rnd(-1.2, 1.2) : 0;
-        if (iceProp) iceProp.x = V.x;
-      }
+      if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 120 * k, dt, api, 130); return; }
+      // the line marches in from offscreen behind him
+      men.forEach((m, i) => {
+        const start = A.x - A.face * (260 + i * 40), u = Math.min(1, Math.max(0, (t - 0.9 - i * 0.12) / 1.3));
+        m.x = lerp(start, home(i), ease(u)); m.in = t < 5.8 ? Math.max(0.001, u * 3) : Math.max(0, 1 - (t - 5.8) * 2);
+      });
+      if (aim > 0) aim = Math.min(1, aim + dt * 4);
+      if (smoke > 0 && t > 3.6) smoke = Math.max(0, smoke - dt * 0.45);
+      A.scriptPose = t < 3.5 ? P({ hy: 3, lean: -0.08, head: -0.12, aF: [2.85, 0.2], aB: [0.3, 0.2], fF: [10, 0], fB: [-10, 0] })
+        : t < 4.2 ? P({ hy: 6, lean: 0.2, head: 0.05, aF: [1.55, 0.05], aB: [0.3, 0.2], fF: [14, 0], fB: [-12, 0] })
+        : P({ hy: 3, lean: -0.05, head: -0.1, aF: [2.6, 2.55], aB: [0.2, 0.2], fF: [10, 0], fB: [-10, 0] });
+      if (t < 4.3) { V.scriptPose = t < 3.5 ? PS.dizzy(V.t) : P({ hy: 6, lean: -0.45, head: -0.6, aF: [2.2 + Math.sin(t * 40) * 0.3, 0.4], aB: [2.0, 0.6], fF: [8, 0], fB: [-14, 0] }); V.ro.dx = t > 3.5 ? rnd(-2, 2) : 0; }
+      else V.ro.dx = 0;
     };
   };
 
@@ -205,63 +268,123 @@ FATAL.add(K => {
     };
   };
 
-  // ---------- ULYSSES S. GRANT: Unconditional Surrender ----------
-  // He accepts the loser's sword. Then their arms, their legs and their head, stacked neatly on a table.
+  // ---------- ULYSSES S. GRANT: Let Us Have Peace ----------
+  // His campaign slogan. He offers his hand like a gentleman, shakes, crushes, and pulls the whole arm off.
   S.grant = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR, D = V.d, C = V.def.col;
-    let sword = null, tableX = 0, hh = 0;
-    const parts = [];
-    const swordDraw = (g, x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); R.line(g, -6, 0, 30, 0, '#d8dce4', 1.8); R.line(g, -6, -0.5, 30, -0.5, 'rgba(255,255,255,0.6)', 0.5); R.line(g, -6, -4, -6, 4, '#c8a040', 1.6); R.line(g, -12, 0, -6, 0, '#3a2410', 2.2); R.ball(g, -13, 0, 1.4, '#c8a040'); g.restore(); };
-    // the pile: table, torso, two legs, two arms, then the head on top
-    const piece = (g, p) => {
-      g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
-      if (p.kind === 'torso') { R.seg(g, [-16 * D.k / 1.1, 0], [16 * D.k / 1.1, 0], D.chest * 0.75, D.belly * 0.7, C.torso, (V.def.mat && V.def.mat.torso) || 'cloth', { seed: 3 }); R.ball(g, -16, 0, 4, '#8a0010'); R.ball(g, 16, 0, 3.4, '#8a0010'); }
-      else if (p.kind === 'leg') { R.seg(g, [-D.thigh * 0.5, 0], [D.thigh * 0.5, 0], D.thighR, D.kneeR, C.legU, 'cloth', { seed: 7 }); R.seg(g, [D.thigh * 0.5, 0], [D.thigh * 0.5 + D.shin * 0.9, 0], D.kneeR, D.ankleR, C.legL || C.legU, 'cloth', { seed: 8 }); R.ball(g, D.thigh * 0.5 + D.shin * 0.9 + 3, -1, D.ankleR * 1.3, C.foot || '#111'); R.ball(g, -D.thigh * 0.5, 0, D.thighR * 0.8, '#8a0010'); R.ball(g, -D.thigh * 0.5, 0, D.thighR * 0.3, '#e8e0d0'); }
-      else if (p.kind === 'arm') { R.seg(g, [-D.upper * 0.5, 0], [D.upper * 0.5, 0], D.shR * 0.9, D.elbowR, C.armU, 'cloth', { seed: 9 }); R.seg(g, [D.upper * 0.5, 0], [D.upper * 0.5 + D.fore * 0.85, 0], D.elbowR, D.wristR, C.armL || C.armU, 'cloth', { seed: 10 }); R.ball(g, D.upper * 0.5 + D.fore * 0.85 + 2, 0, D.fist * 0.9, C.hand); R.ball(g, -D.upper * 0.5, 0, D.shR * 0.7, '#8a0010'); }
-      else if (p.kind === 'head') R.drawHeadAt(g, { def: V.def, d: V.d }, 0, 0, 0, 1, { dead: true, t: 0 });
+    let arm = null, shaking = false, spurting = false;
+    const armDraw = (g, x, y, rot) => {
+      g.save(); g.translate(x, y); g.rotate(rot);
+      R.seg(g, [0, 0], [D.upper, 0], D.shR * 0.9, D.elbowR, C.armU, 'cloth', { seed: 9 });
+      R.seg(g, [D.upper, 0], [D.upper + D.fore * 0.9, 0], D.elbowR, D.wristR, C.armL || C.armU, 'cloth', { seed: 10 });
+      R.ball(g, D.upper + D.fore * 0.9 + 2.4, 0, D.fist * 0.9, C.hand); R.ball(g, -1, 0, D.shR * 0.9, '#8a0010'); R.ball(g, -1.6, 0, D.shR * 0.4, '#e8e0d0');
       g.restore();
     };
-    s.at(0.6, () => api.bubble('NO TERMS EXCEPT UNCONDITIONAL SURRENDER.', A.x, F - 160, { size: 9, life: 1.6, fill: 'white' }));
-    s.at(1.2, () => { sword = prop({ layer: 'front', st: 'held', x: 0, y: 0, a: 0, draw(g, p) { if (!p.gone) swordDraw(g, p.x, p.y, p.a); } }); api.sfx('clang'); });
-    s.at(1.9, () => { sword.st = 'fly'; api.sfx('whoosh'); });
-    s.at(2.25, () => { sword.st = 'grant'; api.sfx('ding'); api.bubble('ACCEPTED.', A.x, F - 160, { size: 11, fill: 'gold' }); });
-    for (const [i, at] of [[0, 2.7], [1, 2.85], [2, 3.0], [3, 3.15]]) s.at(at, () => { api.sfx('slash'); api.shake(3); FX.blood(V.x, F - api.hurtH(V) * (0.3 + (i % 2) * 0.35), 14, -A.face, 1); });
-    s.at(3.3, () => {
-      hh = api.hurtH(V); V.hidden = true; api.sfx('splat'); api.sfx('crunch'); api.flash(); api.shake(9);
-      tableX = V.x + A.face * 20;
-      prop({ layer: 'back', draw(g) {
-        g.fillStyle = '#4a2e16'; g.fillRect(tableX - 40, F - 28, 80, 5); g.fillStyle = '#6a4424'; g.fillRect(tableX - 40, F - 28, 80, 1.6);
-        for (const sx of [-34, 30]) { g.fillStyle = '#3a2410'; g.fillRect(tableX + sx, F - 23, 4, 23); }
-      } });
-      const T = F - 28;
-      const plan = [['torso', 0, -D.belly * 0.6, 0], ['leg', -4, -D.belly * 1.25 - D.thighR, 0.06], ['leg', 4, -D.belly * 1.25 - D.thighR * 3, -0.05], ['arm', -2, -D.belly * 1.25 - D.thighR * 4 - D.shR, 0.08], ['arm', 2, -D.belly * 1.25 - D.thighR * 4 - D.shR * 2.6, -0.06], ['head', 0, -D.belly * 1.25 - D.thighR * 4 - D.shR * 3.4 - 3 * D.k, 0]];
-      plan.forEach(([kind, dx, dy, rot], i) => {
-        const p = { kind, x: V.x, y: F - hh * (kind === 'head' ? 0.9 : kind === 'leg' ? 0.25 : 0.6), rot: rnd(-1, 1), x0: 0, y0: 0, tx: tableX + dx, ty: T + dy, trot: rot, at: 3.3 + i * 0.28, done: false };
-        p.x0 = p.x; p.y0 = p.y; parts.push(p);
-      });
-      prop({ layer: 'front', draw(g) { for (const p of parts) piece(g, p); } });
-      FX.burst(V.x, F - hh * 0.5, 8, ['guts', 'chunk', 'bone'], 1); FX.drops(3);
+    s.at(0.7, () => api.bubble('LET US HAVE PEACE.', A.x, F - 170, { size: 12, life: 1.4, fill: 'white' }));
+    s.at(1.2, () => { shaking = true; api.sfx('punch'); });
+    s.at(2.1, () => { shaking = false; api.sfx('crunch'); api.sfx('crunch'); api.shake(6); const h = J(V, 'handFx'); FX.blood(h[0], h[1], 10, 0, 0.6); FX.burst(h[0], h[1], 2, ['bone'], 0.5); });
+    s.at(2.9, () => {
+      api.sfx('splat'); api.sfx('big'); api.shake(12); api.flash(); spurting = true;
+      V.ro.noArmF = true;
+      const h = J(A, 'handFx');
+      arm = prop({ layer: 'front', x: h[0], y: h[1], rot: 0, draw(g, p) { armDraw(g, p.x, p.y, p.rot); } });
+      const sh = J(V, 'chest'); FX.burst(sh[0], sh[1] - 8, 6, ['chunk', 'bone', 'guts'], 1); FX.blood(sh[0], sh[1] - 8, 30, -A.face, 1.4);
     });
-    s.at(5.2, () => api.bubble('SURRENDER ACCEPTED.', A.x, F - 150, { size: 12, life: 1.6, fill: 'gold' }));
-    s.at(6.4, () => { sword.gone = true; });
-    s.at(6.6, () => { s.done = true; });
+    s.at(3.9, () => { spurting = false; V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); FX.blood(V.x, F - 4, 26, 0, 1); });
+    s.at(4.4, () => { api.sfx('thud'); api.bubble('PEACE.', A.x, F - 170, { size: 14, life: 1.6, fill: 'gold' }); });
+    s.at(6.0, () => { s.done = true; });
     s.tick = (t, dt) => {
-      if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 46 * k, dt, api, 110); return; }
-      if (t < 3.3) V.scriptPose = t > 1.2 && t < 2.0 ? P({ hy: 6, lean: 0.25, head: 0.35, aF: [1.5, 0.05], aB: [0.4, 0.4], fF: [10, 0], fB: [-10, 0] }) : PS.dizzy(V.t);
-      if (t < 2.25) A.scriptPose = P({ hy: 2, lean: -0.05, head: -0.1, aF: t > 1.9 ? [1.4, 0.3] : [0.3, 0.2], aB: [0.3, 1.9], fF: [10, 0], fB: [-10, 0] });
-      else if (t < 3.3) A.scriptPose = P({ hy: 6, lean: 0.3, head: 0.1, aF: [Math.floor((t - 2.6) / 0.15) % 2 ? 2.6 : 1.0, 0.1], aB: [0.6, 0.5], fF: [14, 0], fB: [-14, 0] });
-      else A.scriptPose = P({ hy: 2, lean: -0.05, head: -0.1, aF: [0.3, 0.15], aB: [0.3, 1.9], fF: [10, 0], fB: [-10, 0] });
+      if (t < 0.7) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 40 * k, dt, api, 110); return; }
+      const sk = shaking ? Math.sin(t * 22) * 0.18 : 0;
+      if (t < 2.9) {
+        // hand out, they shake; then the grip tightens and the loser buckles
+        A.scriptPose = P({ hy: 4, lean: 0.12, head: 0.05, aF: [1.45 + sk, 0.15], aB: [0.3, 0.2], fF: [12, 0], fB: [-12, 0] });
+        V.scriptPose = t < 2.1 ? P({ hy: 4, lean: 0.1, head: 0.05, aF: [1.45 + sk, 0.15], aB: [0.3, 0.3], fF: [10, 0], fB: [-10, 0] })
+          : P({ hy: 12, lean: 0.55, head: 0.5, aF: [1.35, 0.1], aB: [0.6, 1.4], fF: [8, 0], fB: [-16, 0] });
+        V.ro.dx = t > 2.1 ? rnd(-1.2, 1.2) : 0;
+        return;
+      }
+      V.ro.dx = 0;
+      if (t < 3.9) { V.scriptPose = P({ hy: 8, lean: -0.3, head: -0.5, aF: [0.4, 0.3], aB: [2.4 + Math.sin(t * 30) * 0.3, 0.6], fF: [8, 0], fB: [-14, 0] }); if (spurting) { const c = J(V, 'chest'); FX.spurt(c[0] + A.face * 2, c[1] - 10, A.face * 0.3, 1.2); } }
+      // he holds it up, then tosses it on the loser
+      if (t < 4.4) { A.scriptPose = P({ hy: 2, lean: -0.1, head: -0.2, aF: [2.7, 0.2], aB: [0.3, 0.2], fF: [10, 0], fB: [-10, 0] }); const h = J(A, 'handFx'); arm.x = h[0]; arm.y = h[1]; arm.rot = -PI / 2 + Math.sin(t * 3) * 0.1; }
+      else { A.scriptPose = PS.stance(A.t); const u = Math.min(1, (t - 4.4) / 0.4); arm.x = lerp(arm.x, V.x, u * 0.3); arm.y = lerp(arm.y, F - 6, u); arm.rot += dt * 8 * (1 - u); }
+    };
+  };
+
+  // ---------- APPOMATTOX: Lee, beaten by Grant, surrenders his sword ----------
+  // April 9, 1865. No blood. Lee straightens his uniform, offers the sword hilt first; Grant takes it.
+  S.appomattox = (s, A, V, api) => {
+    const PS = api.PS, F = api.FLOOR;
+    let sword = null, sepia = 0;
+    prop({ layer: 'back', draw(g) { if (sepia <= 0) return; g.fillStyle = `rgba(90,60,30,${0.32 * sepia})`; g.fillRect(api.cam - 40, -300, api.W + 80, F + 360); } });
+    const swordDraw = (g, x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); R.line(g, -6, 0, 34, 0, '#d8dce4', 1.8); R.line(g, -6, -0.5, 34, -0.5, 'rgba(255,255,255,0.6)', 0.5); R.line(g, -6, -4, -6, 4, '#c8a040', 1.6); R.line(g, -13, 0, -6, 0, '#3a2410', 2.4); R.ball(g, -14, 0, 1.5, '#c8a040'); g.restore(); };
+    s.at(0.4, () => { api.sfx('gong'); });
+    s.at(1.2, () => { sword = prop({ layer: 'front', st: 'held', x: 0, y: 0, a: 0, draw(g, p) { if (!p.gone) swordDraw(g, p.x, p.y, p.a); } }); api.sfx('clang'); api.bubble('APPOMATTOX COURT HOUSE. APRIL 9, 1865.', (A.x + V.x) / 2, 40, { size: 9, life: 2.6, fill: 'white' }); });
+    s.at(2.6, () => { sword.st = 'grant'; api.sfx('ding'); });
+    s.at(3.0, () => api.bubble('SURRENDER ACCEPTED.', A.x, F - 170, { size: 12, life: 1.8, fill: 'gold' }));
+    s.at(5.2, () => { sword.gone = true; s.done = true; });
+    s.tick = (t, dt) => {
+      sepia = Math.min(1, t / 0.6);
+      if (t < 0.9) { V.scriptPose = PS.stance(V.t); walkTo(A, V.x - A.face * 48 * A.d.k, dt, api, 90); return; }
+      A.scriptPose = P({ hy: 2, lean: -0.04, head: -0.05, aF: t > 2.3 ? [1.4, 0.25] : [0.3, 0.15], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] });
+      // Lee holds the sword out flat across both hands, bows his head, then walks away
+      if (t < 3.3) V.scriptPose = P({ hy: 4, lean: 0.12, head: 0.35, aF: t > 1.2 ? [1.45, 0.2] : [0.3, 0.2], aB: [1.3, 0.4], fF: [8, 0], fB: [-8, 0] });
+      else { V.face = A.face; walkTo(V, V.x + A.face * 300, dt, api, 70); }
       if (sword) {
         const hv = J(V, 'handFx'), ha = J(A, 'handFx'), e = J(A, 'elbowF');
         if (sword.st === 'held') { sword.x = hv[0]; sword.y = hv[1]; sword.a = A.face > 0 ? PI : 0; }
-        else if (sword.st === 'fly') { const u = ease((t - 1.9) / 0.35); sword.x = lerp(hv[0], ha[0], u); sword.y = lerp(hv[1], ha[1], u) - Math.sin(u * PI) * 20; sword.a += dt * 14; }
-        else { sword.x = ha[0]; sword.y = ha[1]; sword.a = Math.atan2(ha[1] - e[1], ha[0] - e[0]); }
+        else { const u = Math.min(1, (t - 2.6) / 0.3); sword.x = lerp(hv[0], ha[0], u); sword.y = lerp(hv[1], ha[1], u); sword.a = Math.atan2(ha[1] - e[1], ha[0] - e[0]) * u + (A.face > 0 ? PI : 0) * (1 - u); }
       }
-      for (const p of parts) {
-        if (t < p.at) { p.x += (p.x - V.x) * dt * 0.5; continue; }
-        const u = ease((t - p.at) / 0.5); p.x = lerp(p.x0, p.tx, u); p.y = lerp(p.y0, p.ty, u) - Math.sin(u * PI) * 60; p.rot = lerp(p.rot, p.trot, u);
-        if (u >= 1 && !p.done) { p.done = true; api.sfx('thud'); FX.blood(p.tx, p.ty + 4, 6, 0, 0.4); }
-      }
+    };
+  };
+
+  // ---------- ROBERT E. LEE (boss): Sabre Salute ----------
+  // Lightning cuts with the cavalry sabre, too fast to follow. A beat; then the loser falls apart in pieces
+  // and Lee raises the blade in salute.
+  S.lee = (s, A, V, api) => {
+    const PS = api.PS, k = A.d.k, F = api.FLOOR;
+    let pieces = null, hh = 120, slash = [];
+    A.st2.sabre = 1;
+    // the cuts hang in the air as white streaks for a moment
+    prop({ layer: 'front', draw(g) {
+      for (const c of slash) { const a = Math.max(0, 1 - (s.t - c.t) / 0.5); if (a <= 0) continue; g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 1.6 * a + 0.4; g.beginPath(); g.moveTo(c.x0, c.y0); g.lineTo(c.x1, c.y1); g.stroke(); }
+    } });
+    const CUTS = 6;
+    for (let i = 0; i < CUTS; i++) s.at(1.0 + i * 0.09, () => {
+      hh = api.hurtH(V); api.sfx('slash'); api.shake(2);
+      const y = F - hh * (0.15 + Math.random() * 0.8);
+      slash.push({ t: s.t, x0: V.x - 26, y0: y + rnd(-14, 14), x1: V.x + 26, y1: y + rnd(-14, 14) });
+    });
+    s.at(1.7, () => api.bubble('...', V.x, F - 165, { size: 12, life: 0.8, fill: 'white' }));
+    s.at(2.4, () => {
+      // now the pieces let go: horizontal slices sliding apart and tumbling to the floor
+      hh = api.hurtH(V); api.sfx('splat'); api.sfx('crunch'); api.shake(10); api.flash();
+      const f = still(V), pose = R.resolve(V.d, PS.dizzy(0)); V.hidden = true;
+      const cuts = [0, 0.22, 0.45, 0.63, 0.8, 1.15];
+      pieces = cuts.slice(0, -1).map((c, i) => ({ y0: F - hh * cuts[i + 1], y1: F - hh * c, dx: 0, dy: 0, rot: 0, vx: rnd(-70, 70) * (i ? 1 : 0.2), vy: -rnd(20, 120) * (i ? 1 : 0), vr: rnd(-3, 3) * (i ? 1 : 0.2), rest: (i ? 0 : 1) }));
+      prop({ layer: 'back', draw(g) {
+        for (const p of pieces) {
+          g.save(); const cy = (p.y0 + p.y1) / 2;
+          g.translate(V.x + p.dx, cy + p.dy); g.rotate(p.rot); g.translate(-V.x, -cy);
+          g.beginPath(); g.rect(V.x - 140, p.y0, 280, p.y1 - p.y0 + 0.5); g.clip();
+          drawStill(g, f, pose);
+          g.fillStyle = '#8a0010'; g.fillRect(V.x - 22, p.y1 - 1.4, 44, 2); g.fillRect(V.x - 22, p.y0 - 0.6, 44, 2);
+          g.restore();
+        }
+      } });
+      for (let i = 0; i < 5; i++) FX.spurt(V.x, F - hh * (0.2 + i * 0.17), rnd(-1, 1), 1.4);
+      FX.burst(V.x, F - hh * 0.5, 10, ['guts', 'chunk', 'bone', 'kidney'], 1.1); FX.drops(4);
+    });
+    s.at(3.4, () => { api.sfx('clang'); api.bubble('THE SOUTH SALUTES YOU.', A.x, F - 175, { size: 10, life: 1.8, fill: 'gold' }); });
+    s.at(5.2, () => { A.st2.sabre = 0; s.done = true; });
+    s.tick = (t, dt) => {
+      if (t < 0.9) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 58 * k, dt, api, 120); return; }
+      if (t < 1.6) { const n = Math.floor((t - 1.0) / 0.09); A.scriptPose = n % 2 ? PS.chopUp : PS.chopDn; if (t < 1.0) A.scriptPose = PS.windup; V.scriptPose = PS.dizzy(V.t); return; }
+      if (t < 2.4) { A.scriptPose = P({ hy: 6, lean: 0.25, head: 0.1, aF: [1.3, 0.1], aB: [0.4, 0.3], fF: [16, 0], fB: [-14, 0] }); V.scriptPose = P({ hy: 6, lean: 0, head: 0, aF: [0.4, 0.3], aB: [0.3, 0.3], fF: [8, 0], fB: [-8, 0] }); return; }
+      if (pieces) for (const p of pieces) { if (p.rest) continue; p.vy += 900 * dt; p.dx += p.vx * dt; p.dy += p.vy * dt; p.rot += p.vr * dt; const bottom = (p.y1 - p.y0) / 2; if ((p.y0 + p.y1) / 2 + p.dy + bottom > F) { p.dy = F - bottom - (p.y0 + p.y1) / 2; p.rest = 1; FX.blood(V.x + p.dx, F - 2, 6, 0, 0.5); api.sfx('thud'); } }
+      // the sabre up in salute, hilt at the chin
+      A.scriptPose = t < 3.3 ? PS.stance(A.t) : P({ hy: 2, lean: -0.06, head: -0.08, aF: [2.6, 2.4], aB: [0.3, 0.2], fF: [10, 0], fB: [-10, 0] });
     };
   };
 
@@ -489,59 +612,64 @@ FATAL.add(K => {
   const glowAt = (g, x, y, r, c) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, PI * 2); g.fill(); };
 
   // ---------- HARRY S. TRUMAN: Dewey Defeats Truman ----------
-  // Rolled up in the early edition, stomped flat, and held up high with that famous grin.
+  // The early edition calls it for the loser: "<LOSER> DEFEATS TRUMAN." He reads it, crumples it, throws it away,
+  // and beats the loser to a pulp. "That's not how I heard it."
   S.truman = (s, A, V, api) => {
-    const PS = api.PS, k = A.d.k, F = api.FLOOR;
-    let paper = 0, roll = null, flat = null, hh = 0;
-    const page = (g, x, y, w, h, blood) => {
+    const PS = api.PS, k = A.d.k, F = api.FLOOR, who = (V.def.short || V.def.name || '').toUpperCase();
+    let paper = 0, ball = null, n = 0, pulp = null, hh = 120;
+    const page = (g, x, y, w, h) => {
       g.fillStyle = '#ece6d4'; g.fillRect(x - w / 2, y - h / 2, w, h); g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 0.5; g.strokeRect(x - w / 2, y - h / 2, w, h);
-      g.fillStyle = '#141414'; g.font = `${Math.max(3, h * 0.09)}px Anton, Impact, sans-serif`; g.textAlign = 'center'; g.fillText('CHICAGO DAILY TRIBUNE', x, y - h * 0.36);
-      g.font = `${Math.max(4, h * 0.2)}px Anton, Impact, sans-serif`; g.fillText('DEWEY DEFEATS', x, y - h * 0.1); g.fillText('TRUMAN', x, y + h * 0.12); g.textAlign = 'left';
+      g.fillStyle = '#141414'; g.textAlign = 'center';
+      g.font = `${Math.max(3, h * 0.08)}px Anton, Impact, sans-serif`; g.fillText('CHICAGO DAILY TRIBUNE', x, y - h * 0.36);
+      const big = Math.max(4, Math.min(h * 0.19, w * 1.6 / Math.max(6, who.length + 8)));
+      g.font = `${big}px Anton, Impact, sans-serif`; g.fillText(who + ' DEFEATS', x, y - h * 0.1); g.fillText('TRUMAN', x, y + h * 0.12); g.textAlign = 'left';
       g.fillStyle = 'rgba(40,40,40,0.5)'; for (let i = 0; i < 5; i++) g.fillRect(x - w * 0.42, y + h * 0.2 + i * h * 0.05, w * 0.84, h * 0.02);
-      if (blood) { g.fillStyle = 'rgba(140,0,14,0.85)'; g.beginPath(); g.ellipse(x + w * 0.1, y + h * 0.15, w * 0.3, h * 0.2, 0.3, 0, PI * 2); g.fill(); g.fillRect(x - w / 2, y + h * 0.3, 3, 8); g.fillRect(x + w / 2 - 3, y - h * 0.2, 3, 10); }
     };
-    s.at(0.6, () => { paper = 1; api.sfx('slash'); api.bubble('EXTRA! EXTRA!', A.x, F - 165, { size: 11, fill: 'white' }); });
-    s.at(1.4, () => {
-      paper = 0; hh = api.hurtH(V); V.hidden = true; api.sfx('slash'); api.sfx('crunch'); api.shake(5);
-      roll = prop({ layer: 'back', x: V.x, h: hh * 1.02, rot: 0, squash: 1, draw(g, p) {
-        g.save(); g.translate(p.x, F); g.rotate(p.rot); const H = p.h, w = 30 * V.d.k * (2 - p.squash);
-        const gr = g.createLinearGradient(-w / 2, 0, w / 2, 0); gr.addColorStop(0, '#a8a290'); gr.addColorStop(0.5, '#f0ead8'); gr.addColorStop(1, '#a09a88'); g.fillStyle = gr; g.fillRect(-w / 2, -H, w, H);
-        g.fillStyle = '#141414'; g.font = '7px Anton, Impact, sans-serif'; g.save(); g.translate(2, -H * 0.5); g.rotate(-PI / 2); g.textAlign = 'center'; g.fillText('DEWEY DEFEATS TRUMAN', 0, 0); g.restore();
-        g.fillStyle = 'rgba(40,40,40,0.35)'; for (let i = 0; i < 8; i++) g.fillRect(-w / 2 + 2, -H + 8 + i * H / 9, w - 4, 0.8);
-        if (p.squash < 0.9) { g.fillStyle = 'rgba(140,0,14,0.85)'; g.fillRect(-w / 2 - 3, -H, w + 6, 4); g.fillRect(-w / 2 - 3, -4, w + 6, 4); }
-        g.restore();
-      } });
-    });
-    s.at(1.9, () => { api.sfx('thud'); api.shake(4); });
-    for (const at of [2.5, 2.95, 3.4]) s.at(at, () => { api.sfx('splat'); api.sfx('crunch'); api.shake(8); roll.squash -= 0.28; FX.blood(roll.x - A.face * 4, F - 4, 14, -1, 1); FX.blood(roll.x + A.face * roll.h, F - 4, 14, 1, 1); FX.burst(roll.x + A.face * roll.h * 0.5, F - 6, 3, ['chunk', 'tooth'], 0.6); });
-    s.at(3.9, () => { roll.gone = true; roll.draw = () => {}; flat = 1; api.sfx('slash'); });
-    s.at(4.4, () => api.bubble("THAT AIN'T THE WAY I HEARD IT!", A.x, F - 175, { size: 10, life: 1.8, fill: 'gold' }));
-    s.at(6.1, () => { flat = 0; });
-    s.at(6.2, () => { s.done = true; });
+    // the paper, open in both hands
     prop({ layer: 'front', draw(g) {
-      if (!paper && !flat) return;
-      const a = J(A, 'handFx'), b = J(A, 'handBx'), x = (a[0] + b[0]) / 2, y = Math.min(a[1], b[1]) - (flat ? 18 : 0);
-      page(g, x, y, flat ? 52 : 40, flat ? 40 : 30, !!flat);
+      if (!paper) return;
+      const a = J(A, 'handFx'), b = J(A, 'handBx'), x = (a[0] + b[0]) / 2, y = Math.min(a[1], b[1]) - 6;
+      if (paper === 1) page(g, x, y, 54, 40);
+      else { const r = 7; g.fillStyle = '#e2dccb'; g.beginPath(); for (let i = 0; i < 9; i++) { const ang = i * PI * 2 / 9, rr2 = r * (0.75 + (i % 2) * 0.3); g.lineTo(x + Math.cos(ang) * rr2, y + Math.sin(ang) * rr2); } g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 0.5; g.stroke(); }
     } });
+    s.at(0.6, () => { paper = 1; api.sfx('slash'); api.bubble('EXTRA! EXTRA!', A.x, F - 175, { size: 11, fill: 'white' }); });
+    s.at(1.9, () => { paper = 2; api.sfx('crunch'); });
+    s.at(2.3, () => {
+      paper = 0; api.sfx('whoosh');
+      const h = J(A, 'handFx');
+      ball = prop({ layer: 'front', x: h[0], y: h[1], vx: -A.face * 160, vy: -260, draw(g, p) { g.fillStyle = '#e2dccb'; g.beginPath(); g.arc(p.x, p.y, 6, 0, PI * 2); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 0.5; g.stroke(); } });
+    });
+    // the beating: a flurry, faster and harder as it goes
+    const HITS = 14;
+    for (let i = 0; i < HITS; i++) s.at(2.8 + i * 0.13, () => {
+      n = i + 1; hh = api.hurtH(V);
+      api.sfx(i % 3 === 2 ? 'big' : 'punch'); if (i % 2) api.sfx('crunch'); api.shake(3 + i * 0.4);
+      const y = F - hh * (0.55 + (i % 3) * 0.13); FX.blood(V.x - A.face * 4, y, 8 + i, A.face, 0.9); if (i % 3 === 2) FX.burst(V.x, y, 2, ['tooth', 'chunk'], 0.7);
+    });
+    s.at(2.8 + HITS * 0.13 + 0.1, () => {
+      api.sfx('splat'); api.sfx('big'); api.shake(12); api.flash(); hh = api.hurtH(V);
+      V.scriptPose = PS.down(V); V.snapPose = true;
+      FX.burst(V.x, F - 10, 12, ['guts', 'chunk', 'bone', 'brain', 'tooth'], 1.2); FX.blood(V.x, F - 4, 40, 0, 1.4); FX.drops(4);
+      pulp = prop({ layer: 'back', draw(g) { g.fillStyle = 'rgba(130,0,12,0.9)'; g.beginPath(); g.ellipse(V.x, F, 44, 5, 0, 0, PI * 2); g.fill(); g.beginPath(); g.ellipse(V.x + 26, F - 1, 10, 2.6, 0.2, 0, PI * 2); g.fill(); } });
+    });
+    s.at(5.3, () => api.bubble("THAT'S NOT HOW I HEARD IT.", A.x, F - 175, { size: 11, life: 2.0, fill: 'gold' }));
+    s.at(7.0, () => { s.done = true; });
     s.tick = (t, dt) => {
-      if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 50 * k, dt, api, 110); return; }
-      if (t < 1.4) { V.scriptPose = PS.dizzy(V.t); A.scriptPose = P({ hy: 4, lean: 0.1, head: 0.05, aF: [1.6, 0.2], aB: [1.5, 0.3], fF: [12, 0], fB: [-12, 0] }); return; }
-      if (roll && !roll.gone) {
-        roll.rot = t < 1.9 ? A.face * ease((t - 1.4) / 0.5) * PI / 2 : A.face * PI / 2;
-        if (t > 1.9) { roll.squash = Math.max(0.2, roll.squash); }
-        // walk up onto it and stomp
-        if (t > 2.0) {
-          const ph = ((t - 2.05) % 0.45) / 0.45, up = Math.sin(ph * PI);
-          A.y = F - up * 26; A.scriptPose = P({ hy: 6, lean: 0.1, head: 0.2, aF: [1.2, 0.8], aB: [1.0, 0.8], fF: [10, -up * 8], fB: [-10, 0] });
-          A.x = lerp(A.x, roll.x + A.face * 26, dt * 4);
-        } else A.scriptPose = PS.stance(A.t);
+      if (ball) { ball.vy += 700 * dt; ball.x += ball.vx * dt; ball.y = Math.min(F - 6, ball.y + ball.vy * dt); if (ball.y >= F - 6) ball.vx *= 0.9; }
+      if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 34 * k, dt, api, 110); return; }
+      if (t < 2.3) { V.scriptPose = PS.dizzy(V.t); A.scriptPose = P({ hy: 4, lean: 0.05, head: t < 1.9 ? 0.25 : 0.05, aF: [1.5, 0.5], aB: [1.4, 0.6], fF: [12, 0], fB: [-12, 0] }); return; }
+      if (t < 2.75) { A.scriptPose = P({ hy: 4, lean: -0.2, head: -0.1, aF: [2.6, 0.4], aB: [0.4, 0.3], fF: [12, 0], fB: [-12, 0] }); return; }
+      if (V.state === 'script' && t < 2.8 + HITS * 0.13 + 0.1) {
+        const ph = ((t - 2.8) % 0.13) / 0.13;
+        A.scriptPose = (n % 2 ? PS.jab : PS.jab2); if (ph > 0.6) A.scriptPose = PS.stance(A.t);
+        V.scriptPose = n % 2 ? PS.hitHigh : PS.hitLow; V.ro.dx = rnd(-1.5, 1.5);
+        A.x = lerp(A.x, V.x - A.face * 30 * k, dt * 3);
         return;
       }
-      A.y = F;
-      A.scriptPose = P({ hy: 3, lean: -0.08, head: -0.2, aF: [2.75, 0.3], aB: [2.65, 0.35], fF: [12, 0], fB: [-12, 0], jaw: 0.3 });
+      V.ro.dx = 0;
+      A.scriptPose = t < 5.2 ? PS.stance(A.t) : P({ hy: 3, lean: -0.05, head: -0.1, aF: [0.9, 2.5], aB: [0.9, 2.5], fF: [10, 0], fB: [-10, 0], jaw: 0.1 });
     };
   };
-
   // ---------- JOHN F. KENNEDY: Ask Not ----------
   S.jfk_heart = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR;
@@ -925,6 +1053,8 @@ FATAL.add(K => {
     });
     s.at(2.3, () => api.bubble('...CANNOT STAND.', A.x, F - 175, { size: 12, life: 1.9, fill: 'gold' }));
     s.at(2.8, () => { api.sfx('thud'); FX.blood(cutX, F - 6, 30, 0, 1); api.shake(4); });
+    // he lets the maul drop out of sight before the fatality ends, so it never hangs in the air after
+    s.at(4.2, () => { maul = false; api.sfx('thud'); });
     s.at(4.6, () => { s.done = true; });
     s.tick = (t, dt) => {
       T = t;
@@ -1132,7 +1262,7 @@ FATAL.add(K => {
     // the parachute: a round canopy of red and white gores with a blue crown, scalloped hem, lines to the risers
     prop({ layer: 'back', draw(g) {
       if (chute <= 0) return;
-      const sc = A.ro.scale || 1, H0 = api.hurtH(A) * sc, x = A.x, w = 48 * sc, hgt = 36 * sc, yb = A.y - H0 - 30 * sc, shY = A.y - H0 * 0.74;
+      const sc = A.ro.scale || 1, H0 = api.hurtH(A) * sc, x = A.x, w = 48 * sc, hgt = 36 * sc, yb = A.y - H0 - 12 * sc, shY = A.y - H0 * 0.74;
       if (landed) {
         // collapsed on the ground behind him
         const u = chute, cx = x - A.face * 50, ww = 52 * (1.2 - u * 0.2);
@@ -1159,8 +1289,9 @@ FATAL.add(K => {
     s.at(0.9, () => { api.sfx('whoosh'); api.sfx('big'); api.shake(6); FX.dust(A.x, F, 20); hh = api.hurtH(V); A.ro.noShadow = true; V.ro.noShadow = true; });
     s.at(1.6, () => { plane = 0; api.sfx('horn'); });
     s.at(2.6, () => { V.y = -260; vy = 200; api.sfx('whoosh'); });
-    s.at(3.5, () => { A.y = 126; A.ro.scale = 0.5; chute = 1; api.sfx('whoosh'); });
-    s.at(8.0, () => { s.done = true; });
+    // then Bush, full size, drifting down out of the sky right on top of what's left
+    s.at(3.3, () => { A.y = 20; A.x = V.x - A.face * 22 * k; chute = 1; api.sfx('whoosh'); });
+    s.at(6.6, () => { s.done = true; });
     s.tick = (t, dt) => {
       if (t < 0.5) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 34 * k, dt, api, 110); return; }
       if (plane >= 0 && plane <= 1) plane += dt / 1.4;
@@ -1183,10 +1314,10 @@ FATAL.add(K => {
         }
       }
       // and Bush floats down under the canopy, waving
-      if (t >= 3.5 && !landed) {
-        A.y = Math.min(F, A.y + 38 * dt); A.ro.scale = lerp(0.5, 1, (A.y - 126) / (F - 126));
+      if (t >= 3.3 && !landed) {
+        A.y = Math.min(F, A.y + Math.max(55, 150 * (F - A.y) / 200) * dt);   // drifting, slowing as he comes in
         A.scriptPose = P({ hy: 0, lean: 0, head: -0.1, aF: [2.9, 0.2], aB: [2.4 + Math.sin(t * 6) * 0.3, 0.3], fF: [4, -2], fB: [-4, -2] });
-        if (A.y >= F) { landed = true; A.ro.scale = null; A.ro.noShadow = false; api.sfx('thud'); FX.dust(A.x, F, 12); }
+        if (A.y >= F) { landed = true; A.ro.noShadow = false; api.sfx('thud'); api.sfx('squish'); api.shake(5); FX.dust(A.x, F, 12); FX.blood(A.x, F - 2, 14, 0, 0.8); }
       }
       if (landed) {
         A.y = F; const lt = t;
@@ -1376,8 +1507,8 @@ FATAL.add(K => {
   };
 
   // ---------- GERALD FORD: Airstair Tumble ----------
-  // At the top of Air Force One's stairs he waves, slips, and rides the whole flight down onto the
-  // loser. He's fine. Against Nixon, he pardons him instead.
+  // At the top of Air Force One's stairs he waves, slips, and drops like a sack of potatoes, belly flopping
+  // flat onto the loser. He's fine. Against Nixon, he pardons him instead.
   S.ford = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR, sd = A.face;
     if (V.def.id === 'nixon') {
@@ -1392,7 +1523,8 @@ FATAL.add(K => {
       s.at(0.6, () => { paper = 1; api.sfx('slash'); });
       s.at(2.0, () => { paper = 2; api.sfx('ding'); });
       s.at(2.4, () => api.bubble('I AM NOT A CROOK!', V.x, F - 175, { size: 11, life: 1.4, fill: 'gold' }));
-      s.at(5.8, () => { V.hidden = true; s.done = true; });
+      // the call goes up in quotes: it's a "fatality"
+      s.at(5.8, () => { V.hidden = true; s.call = '"FATALITY"'; s.done = true; });
       s.tick = (t, dt) => {
         if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - sd * 46 * k, dt, api, 110); return; }
         A.scriptPose = t < 2.0 ? P({ hy: 0, lean: 0.05, head: 0, aF: [1.5, 0.2], aB: [0.3, 0.2], fF: [6, 0], fB: [-6, 0] }) : PS.stance(A.t);
@@ -1422,7 +1554,7 @@ FATAL.add(K => {
     } });
     s.at(0.3, () => { api.sfx('whoosh'); api.flash(); stairs = 0.01; A.x = tx() - sd * 18; A.y = F - H0; A.face = sd; A.ro.noShadow = true; });
     s.at(1.6, () => { api.sfx('squeak'); });
-    s.at(2.75, () => {
+    s.at(2.35, () => {
       tumbling = false; api.sfx('splat'); api.sfx('crunch'); api.sfx('big'); api.shake(14); api.flash();
       const f = still(V), pose = R.resolve(V.d, PS.dizzy(V.t)); V.hidden = true;
       FX.burst(V.x, F - 10, 12, ['guts', 'chunk', 'bone', 'brain'], 1.2); FX.drops(4); FX.blood(V.x, F - 2, 40, 0, 1.4);
@@ -1435,15 +1567,16 @@ FATAL.add(K => {
       stairs = Math.min(1, stairs + dt * 4);
       V.scriptPose = PS.dizzy(V.t);
       if (t < 1.6) { A.y = F - H0; A.scriptPose = P({ hy: 0, lean: -0.05, head: -0.1, aF: [2.7, 0.2 + Math.sin(t * 10) * 0.35], aB: [0.3, 0.2], fF: [6, 0], fB: [-6, 0] }); return; }
-      if (t < 2.75) {
-        // one step forward, then head over heels all the way down
-        const u = Math.min(1, Math.max(0, (t - 1.75) / 1.0));
-        A.x = lerp(tx() - sd * 18, bx() + sd * 6, u); A.y = F - H0 * (1 - u) - Math.abs(Math.sin(u * PI * 8)) * 8 + (u > 0 ? 20 : 0) * Math.min(1, u * 8);
-        A.scriptPose = u <= 0 ? P({ hy: 0, lean: 0.4, head: 0.3, aF: [2.2, 0.4], aB: [2.4, 0.4], fF: [14, -6], fB: [-4, 0] }) : P({ rot: sd * u * PI * 5, hy: 0, aF: [2.6, 0.6], aB: [2.4, 0.5], fF: [6, -10], fB: [-6, -8] });
-        if (u > 0 && Math.floor(u * 8) !== s.step) { s.step = Math.floor(u * 8); api.sfx('thud'); api.shake(3); }
+      if (t < 1.75) { A.y = F - H0; A.scriptPose = P({ hy: 0, lean: 0.4, head: 0.3, aF: [2.2, 0.4], aB: [2.4, 0.4], fF: [14, -6], fB: [-4, 0] }); return; }
+      if (t < 2.35) {
+        // off the edge, stiff as a board, tipping face first, straight down onto the loser
+        const u = Math.min(1, (t - 1.75) / 0.6);
+        A.x = lerp(tx() - sd * 18, V.x, ease(u)); A.y = lerp(F - H0 - 10, F - 26, u * u) - Math.sin(u * PI) * 24;
+        A.scriptPose = P({ rot: u * PI / 2, piv: 2, hy: 0, lean: 0, head: 0.2, aF: [0.4, 0.2], aB: [0.3, 0.2], fF: [6, -2], fB: [-6, -2] });
         return;
       }
-      if (t < 3.5) { A.x = V.x; A.y = F - 26 + (A.d.thigh + A.d.shin) * 0.9; A.scriptPose = P({ rot: -PI / 2, hyA: 4, aF: [0.2, 1.6], aB: [0.1, 0.3], lF: [0.05, 0.05], lB: [0.0, 0.05], head: -0.2 }); return; }
+      // spread flat on top of what's left, a moment of stillness, then up he gets
+      if (t < 3.5) { A.x = V.x; A.y = F - 4; A.scriptPose = Object.assign({}, PS.downFace(A), { aF: [2.9, 0.1], aB: [2.7, 0.2] }); return; }
       A.y = F; A.scriptPose = t > 3.8 ? P({ hy: 0, lean: 0, head: 0.05, aF: [1.35, 2.6], aB: [0.3, 0.2], fF: [6, 0], fB: [-6, 0] }) : PS.stance(A.t);
     };
   };
