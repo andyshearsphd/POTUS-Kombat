@@ -283,7 +283,6 @@ const BOSSKIT = (() => {
     mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'cloth' },
     stats: { speed: 1, power: 1, weight: 1 },
     torsoDetail(g, d, st, L) { buttons(g, d.chest * 0.6, -L * 0.8, 4, L * 0.16, '#2a2018', 0.9); R.poly(g, [[d.chest * 0.4, -L * 1.0], [d.chest * 0.9, -L * 0.98], [d.chest * 0.6, -L * 0.75]], '#d8d0b8'); },
-    frontHand(g, d, J) { const w = J.AF.wr; R.line(g, w[0], w[1] - 6, w[0] + 4, w[1] + 46, '#6a4a28', 2); },
     head(g, st) {
       humanHead(g, st, {
         skin: SK_JM, chin: 1, nose: 1.6, eyeC: '#4a6a8a', browC: 'rgba(200,196,190,0.95)', cleanJaw: 1,

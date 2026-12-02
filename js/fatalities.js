@@ -313,13 +313,16 @@ FATAL.add(K => {
     s.at(6.1, () => { api.sfx('thud'); api.bubble('PEACE.', A.x, F - 170, { size: 14, life: 1.6, fill: 'gold' }); });
     s.at(7.4, () => { s.done = true; arm.gone = true; });
     s.tick = (t, dt) => {
-      if (t < 0.7) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 40 * k, dt, api, 110); return; }
-      const sk = shaking ? Math.sin(t * 22) * 0.18 : 0;
+      if (t < 0.7) { V.scriptPose = PS.stance(V.t); walkTo(A, V.x - A.face * 62 * k, dt, api, 110); return; }
+      const pump = shaking ? Math.sin(t * 16) * 0.16 : 0;
       if (t < 2.9) {
-        // hand out, they shake; then the grip tightens and the loser buckles
-        A.scriptPose = P({ hy: 4, lean: 0.12, head: 0.05, aF: [1.45 + sk, 0.15], aB: [0.3, 0.2], fF: [12, 0], fB: [-12, 0] });
-        V.scriptPose = t < 2.1 ? P({ hy: 4, lean: 0.1, head: 0.05, aF: [1.45 + sk, 0.15], aB: [0.3, 0.3], fF: [10, 0], fB: [-10, 0] })
-          : P({ hy: 12, lean: 0.55, head: 0.5, aF: [1.35, 0.1], aB: [0.6, 1.4], fF: [8, 0], fB: [-16, 0] });
+        // a proper handshake: right hands out low between them, the other arm down at the side, a firm pump;
+        // then the grip tightens and the loser buckles
+        A.scriptPose = P({ hy: 3, lean: 0.06, head: 0.05, aF: [1.0 + pump, 0.55 - pump], aB: [0.12, 0.08], fF: [10, 0], fB: [-10, 0] });
+        V.scriptPose = t < 2.1 ? P({ hy: 3, lean: 0.06, head: 0.05, aF: [1.0 + pump, 0.55 - pump], aB: [0.12, 0.08], fF: [10, 0], fB: [-10, 0] })
+          : P({ hy: 12, lean: 0.55, head: 0.5, aF: [1.0, 0.5], aB: [0.6, 1.4], fF: [8, 0], fB: [-16, 0] });
+        // the loser stands where the two hands meet
+        const ha = J(A, 'handFx'), hv = J(V, 'handFx'); V.x += (ha[0] - hv[0]) * Math.min(1, dt * 10);
         V.ro.dx = t > 2.1 ? rnd(-1.2, 1.2) : 0;
         return;
       }
@@ -1558,8 +1561,8 @@ FATAL.add(K => {
     } });
     // the valve wheel and the flood
     prop({ layer: 'front', draw(g) {
-      if (rise > 0.5) {
-        const wx = A.x + sd * 26 * k, wy = F - 54 * k;
+      if (s.wheelAt) {
+        const wx = s.wheelAt ? s.wheelAt[0] : A.x + sd * 30 * k, wy = s.wheelAt ? s.wheelAt[1] : F - 60 * k;
         g.fillStyle = '#4a4a52'; g.fillRect(wx - 3, wy, 6, F - wy); g.fillStyle = '#6a6a72'; g.fillRect(wx - 1, wy, 2, F - wy);
         g.save(); g.translate(wx, wy); g.rotate(wheel); g.strokeStyle = '#b82020'; g.lineWidth = 2.6; g.beginPath(); g.arc(0, 0, 11, 0, PI * 2); g.stroke();
         for (let i = 0; i < 4; i++) { g.rotate(PI / 4); R.line(g, -11, 0, 11, 0, '#b82020', 1.6); } R.ball(g, 0, 0, 2.6, '#8a1a1a'); g.restore();
@@ -1586,7 +1589,13 @@ FATAL.add(K => {
     s.tick = (t, dt) => {
       if (t < 0.5) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - sd * 120 * k, dt, api, 110); return; }
       rise = ease(Math.min(1, (t - 0.5) / 0.8));
-      if (t > 1.4 && t < 2.2) { wheel += dt * 9; A.scriptPose = P({ hy: 4, lean: 0.15, head: 0.05, aF: [1.6 + Math.sin(t * 9) * 0.5, 0.4], aB: [1.4 - Math.sin(t * 9) * 0.5, 0.4], fF: [10, 0], fB: [-10, 0] }); }
+      // both hands on the rim of the wheel, turning it
+      if (t > 1.2 && t < 2.4) {
+        if (t > 1.4) wheel += dt * 5;
+        A.scriptPose = P({ hy: 4, lean: 0.12, head: 0.1, aF: [1.3 + Math.sin(wheel * 3) * 0.04, 0.35], aB: [1.27 - Math.sin(wheel * 3) * 0.04, 0.38], fF: [10, 0], fB: [-10, 0] });
+        // hands on the top of the rim, working it round
+        const hf = J(A, 'handFx'), hb = J(A, 'handBx'); if (!s.wheelAt && t > 1.3) s.wheelAt = [hf[0] - sd * 3, hf[1] + 10.5];   // the hub just under his hands: both grip the top of the rim
+      }
       else A.scriptPose = PS.stance(A.t);
       flood = t < 2.2 ? 0 : t < 3.6 ? Math.min(1, (t - 2.2) / 0.25) : Math.max(0, 1 - (t - 3.6) / 0.8);
       if (!swept) V.scriptPose = PS.dizzy(V.t);
@@ -1619,10 +1628,11 @@ FATAL.add(K => {
       s.at(3.4, () => api.bubble('I AM NOT A CROOK!', V.x, F - 175, { size: 11, life: 1.6, fill: 'gold' }));
       s.at(6.4, () => { V.hidden = true; s.call = 'PARDONALITY'; s.done = true; });
       s.tick = (t, dt) => {
-        if (t < 0.7) { V.scriptPose = PS.stance(V.t); walkTo(A, V.x - sd * 40 * k, dt, api, 110); return; }
-        const shake = t > 0.8 && t < 2.0 ? Math.sin(t * 16) * 0.15 : 0;
-        // the handshake, then Ford holds out the pardon and Nixon takes it
-        if (t < 2.0) { A.scriptPose = P({ hy: 2, lean: 0.1, head: 0.05, aF: [1.45 + shake, 0.15], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] }); V.scriptPose = P({ hy: 2, lean: 0.1, head: 0.05, aF: [1.45 + shake, 0.15], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] }); return; }
+        if (t < 0.7) { V.scriptPose = PS.stance(V.t); walkTo(A, V.x - sd * 62 * k, dt, api, 110); return; }
+        const shake = t > 0.8 && t < 2.0 ? Math.sin(t * 16) * 0.16 : 0;
+        // the handshake (right hands low between them, a firm pump), then Ford holds out the pardon and Nixon takes it
+        if (t < 2.0) { A.scriptPose = P({ hy: 2, lean: 0.06, head: 0.05, aF: [1.0 + shake, 0.55 - shake], aB: [0.12, 0.08], fF: [9, 0], fB: [-9, 0] }); V.scriptPose = P({ hy: 2, lean: 0.06, head: 0.05, aF: [1.0 + shake, 0.55 - shake], aB: [0.12, 0.08], fF: [9, 0], fB: [-9, 0] });
+          const ha = J(A, 'handFx'), hv = J(V, 'handFx'); V.x += (ha[0] - hv[0]) * Math.min(1, dt * 10); return; }
         A.scriptPose = t < 3.0 ? P({ hy: 2, lean: 0.12, head: 0.05, aF: [1.5, 0.1], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] }) : PS.stance(A.t);
         if (t < 3.0) V.scriptPose = P({ hy: 2, lean: 0.05, head: 0.1, aF: [lerp(0.3, 1.4, Math.min(1, (t - 2.4) / 0.5)), 0.15], aB: [0.3, 0.2], fF: [8, 0], fB: [-8, 0] });
         else if (t < 4.4) V.scriptPose = P({ hy: 0, lean: 0, head: -0.05, aF: [2.55, 0.12], aB: [2.55, 0.12], fF: [5, 0], fB: [-5, 0] });

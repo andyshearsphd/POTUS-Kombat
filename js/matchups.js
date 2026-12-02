@@ -523,16 +523,31 @@ FATAL.add(K => {
     prop({ layer: 'front', draw(g) {
       if (bomb) { g.save(); g.translate(bomb.x, bomb.y); g.fillStyle = '#4a4e44'; g.beginPath(); g.ellipse(0, 0, 4, 9, 0, 0, PI * 2); g.fill(); g.fillRect(-4, -12, 8, 3); g.restore(); }
       if (cloud > 0) {
-        // the little mushroom: a column of smoke and a rolling cap, orange underneath, going grey
-        const u = Math.min(1, cloud), x = V.x, top = F - 30 - u * 120, c1 = `rgba(${lerp(255, 120, u)},${lerp(160, 110, u)},${lerp(60, 100, u)},0.95)`;
-        g.fillStyle = c1; g.beginPath(); g.moveTo(x - 8, F); g.quadraticCurveTo(x - 4, (F + top) / 2, x - 6, top); g.lineTo(x + 6, top); g.quadraticCurveTo(x + 4, (F + top) / 2, x + 8, F); g.closePath(); g.fill();
-        for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2 + s.t * 2; g.beginPath(); g.arc(x + Math.cos(a) * 16 * u, top - 4 + Math.sin(a) * 6 * u, 10 * u + 4, 0, PI * 2); g.fill(); }
-        g.fillStyle = 'rgba(255,220,140,0.5)'; g.beginPath(); g.ellipse(x, top + 6, 20 * u, 5 * u, 0, 0, PI * 2); g.fill();
-        g.fillStyle = `rgba(160,150,140,${0.5 * u})`; g.beginPath(); g.ellipse(x, F - 4, 40 * u + 10, 6, 0, 0, PI * 2); g.fill();
+        // the mushroom: a fireball, then a column climbing into a rolling cap (glowing orange underneath, lit
+        // from above), a ring of dust racing out along the floor; then it spreads, thins and blows away
+        const age = cloud, x = V.x, rise = Math.min(1, age / 1.2), fade = Math.max(0, Math.min(1, (age - 2.0) / 1.6)), A0 = 1 - fade;
+        const top = F - 40 - rise * 100 - fade * 16, capR = 20 + rise * 14 + fade * 16, drift = fade * 26;
+        if (age < 0.5) { const r = 10 + age * 60, gr = g.createRadialGradient(x, F - r * 0.6, 0, x, F - r * 0.6, r); gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(0.5, 'rgba(255,190,80,0.95)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, F - r * 0.6, r, 0, PI * 2); g.fill(); }
+        // the dust ring along the ground
+        const ring = 20 + age * 70; g.fillStyle = `rgba(170,150,120,${0.55 * A0})`; g.beginPath(); g.ellipse(x, F - 4, ring, 7 + age * 2, 0, 0, PI * 2); g.fill();
+        for (const sd of [-1, 1]) { const gx = x + sd * ring * 0.7, gr2 = g.createRadialGradient(gx, F - 8, 0, gx, F - 8, ring * 0.45); gr2.addColorStop(0, `rgba(200,185,160,${0.45 * A0})`); gr2.addColorStop(1, 'rgba(200,185,160,0)'); g.fillStyle = gr2; g.beginPath(); g.ellipse(gx, F - 8, ring * 0.45, 12 + age * 3, 0, 0, PI * 2); g.fill(); }
+        // the stem: narrow, twisting, thinning out as it fades
+        for (let i = 0; i < 12; i++) { const u = i / 11, y = lerp(F - 6, top + capR * 0.4, u), w = lerp(12, 7, u) * (1 + fade * 0.6), sx = x + Math.sin(s.t * 3 + i) * 1.5 + drift * u;
+          g.fillStyle = `rgba(${lerp(120, 170, u)},${lerp(95, 140, u)},${lerp(80, 120, u)},${0.85 * A0})`; g.beginPath(); g.arc(sx, y, w, 0, PI * 2); g.fill(); }
+        // the cap: a ring of billows rolling over and down, dark grey below, bright above
+        const cx = x + drift;
+        for (let i = 0; i < 16; i++) {
+          const a = i / 16 * PI * 2 + s.t * 1.6, bx = cx + Math.cos(a) * capR, by = top + Math.sin(a) * capR * 0.42, r = capR * 0.42 * (1 + fade * 0.5);
+          const lit = 0.5 - Math.sin(a) * 0.5, c = [lerp(110, 230, lit), lerp(90, 215, lit), lerp(80, 195, lit)];
+          g.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${0.9 * A0})`; g.beginPath(); g.arc(bx, by, r, 0, PI * 2); g.fill();
+        }
+        g.fillStyle = `rgba(220,205,185,${0.9 * A0})`; g.beginPath(); g.ellipse(cx, top - capR * 0.18, capR * 0.9, capR * 0.5, 0, 0, PI * 2); g.fill();
+        // the fire still glowing under the cap early on
+        const glowA = Math.max(0, 1 - age / 1.8) * A0; g.fillStyle = `rgba(255,140,40,${0.75 * glowA})`; g.beginPath(); g.ellipse(cx, top + capR * 0.3, capR * 0.9, capR * 0.3, 0, 0, PI * 2); g.fill();
+        g.fillStyle = `rgba(255,220,140,${0.6 * glowA})`; g.beginPath(); g.ellipse(cx, top + capR * 0.32, capR * 0.5, capR * 0.14, 0, 0, PI * 2); g.fill();
       }
       if (white > 0) { g.fillStyle = `rgba(255,255,250,${white})`; g.fillRect(api.cam - 40, -400, api.W + 80, 900); }
     } });
-    s.at(0.4, () => say(api, 'THE BUCK STOPS HERE.', A.x, 11));
     s.at(1.0, () => { plane = 0; api.sfx('horn'); });
     s.at(1.6, () => { bomb = { x: V.x, y: 30, vy: 60 }; api.sfx('whoosh'); });
     s.tick = (t, dt) => {
@@ -541,9 +556,9 @@ FATAL.add(K => {
       if (bomb) { bomb.vy += 600 * dt; bomb.y += bomb.vy * dt;
         if (bomb.y >= F - api.hurtH(V)) { bomb = null; white = 1; cloud = 0.01; api.sfx('boom'); api.sfx('big'); api.shake(20); f = still(V); pose = R.resolve(V.d, PS.dizzy(V.t)); V.hidden = true; FX.burst(V.x, F - 30, 10, ['bone', 'chunk'], 1.4); s.boomT = t; } }
       if (white > 0) white = Math.max(0, white - dt * 1.4);
-      if (cloud > 0) cloud = Math.min(1.6, cloud + dt * 0.7);
+      if (cloud > 0) cloud += dt;   // seconds since the bomb went off
       if (s.boomT && !s.said && t > s.boomT + 1.4) { s.said = 1; say(api, "IT'S A LANDSLIDE.", A.x, 13, 'gold', 1.8); }
-      if (s.boomT && t > s.boomT + 3.4) s.done = true;
+      if (s.boomT && t > s.boomT + 3.9) { cloud = 0; s.done = true; }
       // he shields his eyes from the flash
       A.scriptPose = !s.boomT || t < s.boomT + 1.2 ? P({ hy: 4, lean: -0.1, head: -0.2, aF: [2.3, 2.3], aB: [0.4, 0.3], fF: [10, 0], fB: [-12, 0] }) : P({ hy: 3, lean: -0.05, head: -0.1, aF: [0.9, 2.5], aB: [0.9, 2.5], fF: [10, 0], fB: [-10, 0], jaw: 0.1 });
       if (!s.boomT) V.scriptPose = P({ hy: 4, lean: -0.1, head: -0.5, aF: [0.3, 0.2], aB: [0.3, 0.2], fF: [8, 0], fB: [-8, 0] });
@@ -554,10 +569,10 @@ FATAL.add(K => {
   // JOHN MUIR in YOSEMITE. After Truman's bomb or Hoover's dam, Muir walks on, kicks the winner where it
   // hurts, and gets the last word.
   // =====================================================================================
-  function withMuir(base, line) {
+  function withMuir(base, line, when) {
     return (s, A, V, api) => {
       base(s, A, V, api);
-      if (api.stage !== 'yosemite') return;
+      if (api.stage !== 'yosemite' || (when && !when(A))) return;
       const muir = ROSTER.ALL.muir; if (!muir) return;
       let realDone = false, m0 = null, mx = 0, mface = 1, kicked = false, fell = false;
       const baseTick = s.tick;
@@ -577,12 +592,13 @@ FATAL.add(K => {
         if (kicked && !fell) A.scriptPose = P({ hy: 14, lean: 0.9, head: 0.6, aF: [0.6, 1.4], aB: [0.5, 1.5], fF: [6, 0], fB: [-6, 0], jaw: 0.4 });
         if (u > 2.6 && !fell) { fell = true; A.scriptPose = api.PS.down(A); A.snapPose = true; api.sfx('thud'); FX.dust(A.x, api.FLOOR, 10); }
         if (u > 2.9 && !s.muirSaid) { s.muirSaid = 1; api.bubble(line, mx, api.FLOOR - 160, { size: 11, life: 2.2, fill: 'gold' }); }
-        if (u > 3.6) mx -= mface * 90 * dt;
-        if (u > 5.4) { realDone = true; A.face = mface; }
+        // he walks back the way he came, and the celebration waits until he's off the screen
+        if (u > 3.6) mx -= mface * 140 * dt;
+        if (u > 3.6 && (mx < api.cam - 40 || mx > api.cam + api.W + 40)) { realDone = true; A.face = mface; }
       };
     };
   }
-  S.truman_nuke = withMuir(S.truman_nuke, 'NOT IN YOSEMITE, HARRY.');
+  S.truman_nuke = withMuir(S.truman_nuke, 'NOT IN YOSEMITE, HARRY.', A => A.dmgTaken <= 0);   // only after the bomb, not Dewey
   const hoover = FATAL.get('hoover');
   if (hoover) S.hoover = withMuir(hoover, "THAT'S FOR HETCH HETCHY.");
 

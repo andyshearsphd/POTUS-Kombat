@@ -418,20 +418,8 @@ window.GAME = {
       wilson: { fp: t => ({ aR: t < 1.0 ? [2.2, 2.6] : [0.3, 0.2], aL: [0.3, 0.2], head: -0.05 }),
         fx(f, t) { if (once(f, 'b', t, 1.2)) SFX.chirp(); },
         draw(g, f, t) { const u = Math.min(1, t / 1.4), x = f.x - f.face * lerp(100, 40, u), y = FLOOR - 21; g.save(); g.translate(x, y); g.scale(f.face * 1.6, 1.6); g.fillStyle = '#2a2420'; for (const lx of [-8, -4, 4, 8]) g.fillRect(lx, 4, 2, 9); g.fillStyle = '#eeeae0'; for (const [cx, cy, r] of [[-8, -1, 6], [-2, -3, 7], [5, -1, 6], [-4, 3, 6], [3, 3, 6]]) { g.beginPath(); g.arc(cx, cy, r, 0, PI * 2); g.fill(); } g.fillStyle = '#2a2420'; g.beginPath(); g.ellipse(13, -2 + Math.sin(t * 3) * 1, 4.4, 3.4, 0.2, 0, PI * 2); g.fill(); g.restore(); } },
-      // Engineer's nod: unrolls a blueprint, checks it over, nods, rolls it up and tucks it under his arm
-      hoover: { fp: t => t < 2.4 ? { aR: [1.25, 1.5], aL: [1.15, 1.55], head: 0.22 + (t > 1.5 && t < 2.2 ? Math.abs(Math.sin((t - 1.5) * 9)) * 0.14 : 0), spread: 5 } : { aR: [0.3, 0.2], aL: [0.5, 2.2], head: -0.06, spread: 5 },
-        fx(f, t) { if (once(f, 'u', t, 0.2)) SFX.whoosh(); if (once(f, 'r', t, 2.4)) SFX.whoosh(); },
-        draw(g, f, t) {
-          const a = fj(f, 'handL'), b = fj(f, 'handR');
-          if (t < 2.4) {
-            // the sheet, unrolling between his hands: blue paper, white lines, a dam in section
-            const u = Math.min(1, t / 0.5), x = (a[0] + b[0]) / 2, y = Math.min(a[1], b[1]) - 4, w = 34 * u, h = 22;
-            g.fillStyle = '#1e4a8a'; g.fillRect(x - w / 2, y - h / 2, w, h); g.strokeStyle = 'rgba(230,240,255,0.85)'; g.lineWidth = 0.6;
-            if (u > 0.6) { g.beginPath(); g.moveTo(x - 12, y + 7); g.lineTo(x - 4, y + 7); g.lineTo(x - 2, y - 7); g.lineTo(x + 2, y - 7); g.lineTo(x + 8, y + 7); g.lineTo(x + 14, y + 7); g.stroke();
-              for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(x - 15, y - 8 + i * 3); g.lineTo(x - 9, y - 8 + i * 3); g.stroke(); } g.strokeRect(x - w / 2 + 1.5, y - h / 2 + 1.5, w - 3, h - 3); }
-            for (const sd of [-1, 1]) R.ball(g, x + sd * w / 2, y, 2.6, '#c8d8f0');
-          } else { const c = fj(f, 'chest'); R.line(g, c[0] - 18, c[1] + 8, c[0] + 2, c[1] + 3, '#1e4a8a', 5); R.ball(g, c[0] - 18, c[1] + 8, 2.6, '#c8d8f0'); R.ball(g, c[0] + 2, c[1] + 3, 2.6, '#c8d8f0'); }
-        } },
+      // the engineer's nod: hands on his hips, a satisfied look at the job, two slow nods
+      hoover: { fp: t => ({ aR: [0.55, 2.1], aL: [0.55, 2.1], head: -0.04 + (t > 0.6 && t < 1.6 ? Math.abs(Math.sin((t - 0.6) * 6)) * 0.12 : 0), spread: 6 }) },
       // lights the pipe and puffs on it
       ford: { fp: t => ({ aR: t < 0.9 ? [1.6, 2.4] : [0.3, 0.2], aL: [0.3, 0.2], head: 0.05 }),
         fx(f, t) { f.st2.pipe = 1; if (once(f, 'l', t, 0.5)) SFX.fire(); if (t > 0.8 && Math.random() < 0.2) { const h = fj(f, 'head'); FX.puff(h[0] + 8, h[1] - 4, 'rgba(220,220,225,0.55)', 1, 1); } } },
