@@ -335,8 +335,12 @@ FATAL.add(K => {
       let up = 1;
       if (t >= 3.6 && t < 5.4) { const ph = ((t - 3.6) % 0.42) / 0.42; up = ph < 0.55 ? ph / 0.55 : 1 - (ph - 0.55) / 0.45; up = 1 - up; }
       if (t >= 5.4) up = 0.6;
-      A.scriptPose = P({ hy: 2 + (1 - up) * 6, lean: lerp(0.45, -0.1, up), head: lerp(0.3, -0.2, up), aF: [lerp(1.2, 2.9, up), 0.15], aB: [0.3, 0.2], fF: [12, 0], fB: [-10, 0] });
-      const h = J(A, 'handFx'); arm.x = h[0]; arm.y = h[1]; arm.rot = Math.atan2(h[1] - J(A, 'elbowF')[1], h[0] - J(A, 'elbowF')[0]) + PI;
+      // once the loser is down, the swings come down to the floor
+      const low = blows >= 3 ? 1 : 0;
+      A.scriptPose = P({ hy: 2 + (1 - up) * (6 + low * 8), lean: lerp(0.45 + low * 0.35, -0.1, up), head: lerp(0.3 + low * 0.3, -0.2, up), aF: [lerp(1.2 - low * 0.5, 2.9, up), 0.15], aB: [0.3, 0.2], fF: [12, 0], fB: [-10, 0] });
+      // gripped by the wrist like a club: the loser's hand in Grant's fist, the bloody shoulder end out front
+      const h = J(A, 'handFx'), e = J(A, 'elbowF'), dir = Math.atan2(h[1] - e[1], h[0] - e[0]), L = D.upper + D.fore * 0.9 + 2.4;
+      arm.x = h[0] + Math.cos(dir) * L; arm.y = h[1] + Math.sin(dir) * L; arm.rot = dir + PI;
     };
   };
 
