@@ -574,20 +574,23 @@ FATAL.add(K => {
       base(s, A, V, api);
       if (api.stage !== 'yosemite' || (when && !when(A))) return;
       const muir = ROSTER.ALL.muir; if (!muir) return;
+      // a low front kick, straight to the crotch (the stock kick lands chest high)
+      const LOWKICK0 = P({ hy: 2, lean: -0.15, aF: [0.9, 1.9], aB: [0.3, 2.4], lF: [0.9, 1.6], fB: [-5, 0] });
+      const LOWKICK1 = P({ hy: 2, lean: -0.1, head: 0.2, aF: [1.0, 1.7], aB: [-0.6, 1.1], lF: [1.8, 0.05], fB: [-4, 0] });
       let realDone = false, m0 = null, mx = 0, mface = 1, kicked = false, fell = false;
       const baseTick = s.tick;
       Object.defineProperty(s, 'done', { get: () => realDone, set: v => { if (v && m0 == null) { m0 = s.t; mface = A.face; mx = A.x - A.face * (api.W * 0.6); } else if (v) realDone = true; } });
       prop({ layer: 'front', draw(g) {
-        if (m0 == null) return;
+        if (m0 == null || realDone) return;   // gone for good once he's walked off
         const u = s.t - m0, ph = u * 9;
-        const pose = u < 1.6 || (u > 3.6) ? api.PS.walk(ph) : u < 1.9 ? api.PS.kick0 : u < 2.3 ? api.PS.kick1 : api.PS.stance(u);
+        const pose = u < 1.6 || (u > 3.6) ? api.PS.walk(ph) : u < 1.85 ? LOWKICK0 : u < 2.3 ? LOWKICK1 : api.PS.stance(u);
         person(g, muir, mx, api.FLOOR, u > 3.6 ? -mface : mface, pose, u);
       } });
       s.tick = (t, dt) => {
         if (m0 == null) { if (baseTick) baseTick(t, dt); return; }
         const u = t - m0;
         // Muir strides in from behind the winner, who turns to see who it is
-        if (u < 1.6) { mx = lerp(mx, A.x - mface * 38, Math.min(1, dt * 2.4)); if (u > 0.8) A.face = -mface; A.scriptPose = api.PS.stance(A.t); return; }
+        if (u < 1.6) { mx = lerp(mx, A.x - mface * 60, Math.min(1, dt * 2.4)); if (u > 0.8) A.face = -mface; A.scriptPose = api.PS.stance(A.t); return; }
         if (u > 1.95 && !kicked) { kicked = true; api.sfx('punch'); api.sfx('big'); api.shake(8); api.bubble('OOF!', A.x, api.FLOOR - 150, { size: 12, life: 0.9, fill: 'white' }); }
         if (kicked && !fell) A.scriptPose = P({ hy: 14, lean: 0.9, head: 0.6, aF: [0.6, 1.4], aB: [0.5, 1.5], fF: [6, 0], fB: [-6, 0], jaw: 0.4 });
         if (u > 2.6 && !fell) { fell = true; A.scriptPose = api.PS.down(A); A.snapPose = true; api.sfx('thud'); FX.dust(A.x, api.FLOOR, 10); }
