@@ -15,14 +15,16 @@ def slug(t): return re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', t.lower())
 # every line the announcer speaks, as the engine passes it to say() (fighter names are added below).
 # Only the announcer talks: the presidents' own lines stay as text bubbles.
 FIXED = ['fight', 'fatality', 'landslide victory', 'choose your president', 'finish him', 'finish it',
-         'round one', 'round two', 'round three', 'round four', 'round five']
+         'round one', 'round two', 'round three', 'round four', 'round five', 'formality', 'pardonality', 'turncoat']
 # names espeak gets wrong, spelled the way they should sound
-PRONOUNCE = {'woodrow': 'wood roe'}
+PRONOUNCE = {'woodrow': 'wood roe', 'iii': 'the third'}
 # shouted lines are slower and deeper
-SHOUT = {'fight': (100, 12), 'fatality': (88, 8), 'finish him': (98, 10), 'finish it': (98, 10)}
+SHOUT = {'fight': (100, 12), 'fatality': (88, 8), 'finish him': (98, 10), 'finish it': (98, 10), 'formality': (88, 8), 'pardonality': (88, 8), 'turncoat': (96, 10)}
 
-src = open(os.path.join(ROOT, 'js', 'fighters.js')).read()
-names = re.findall(r"id: '\w+', name: '([^']+)', short:", src)   # presidents, bosses and the practice opponent
+src = open(os.path.join(ROOT, 'js', 'fighters.js')).read() + open(os.path.join(ROOT, 'js', 'bosses.js')).read()
+CAMEOS = {'muir', 'obama', 'harding'}   # walk-ons and pop-ins: the announcer never says their names
+names = list(dict.fromkeys(n for i, n in re.findall(r"id: '(\w+)', name: '([^']+)', short:", src) if i not in CAMEOS))   # presidents, bosses, practice opponent
+if 'BENEDICT ARNOLD' not in names: names.append('BENEDICT ARNOLD')   # defined for both coats in js/bosses.js
 lines = FIXED + [n.lower() for n in names] + [n.lower() + ' wins' for n in names]
 
 os.makedirs(OUT, exist_ok=True)

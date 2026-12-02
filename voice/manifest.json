@@ -10,6 +10,9 @@
 "round-three",
 "round-four",
 "round-five",
+"formality",
+"pardonality",
+"turncoat",
 "george-washington",
 "abraham-lincoln",
 "teddy-roosevelt",
@@ -36,6 +39,9 @@
 "gerald-ford",
 "robert-e-lee",
 "john-wilkes-booth",
+"liberty-bell-golem",
+"king-george-iii",
+"benedict-arnold",
 "george-washington-wins",
 "abraham-lincoln-wins",
 "teddy-roosevelt-wins",
@@ -61,5 +67,8 @@
 "herbert-hoover-wins",
 "gerald-ford-wins",
 "robert-e-lee-wins",
-"john-wilkes-booth-wins"
+"john-wilkes-booth-wins",
+"liberty-bell-golem-wins",
+"king-george-iii-wins",
+"benedict-arnold-wins"
 ]

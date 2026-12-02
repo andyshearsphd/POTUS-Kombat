@@ -60,11 +60,19 @@ FATAL.add(K => {
       },
       skirt(g, d, J) { const h = J.hip, kn = J.LB.knee, b = d.back; R.poly(g, [[h[0] - b * 0.95, h[1] - 6], [h[0] - b * 0.2, h[1] - 4], [kn[0] - b * 0.4, kn[1] - 10], [kn[0] - b * 1.2, kn[1] - 6]], '#18284e'); },
       frontHand(g, d, J, st) {
-        // the musket lies along the forearm, butt at the wrist, the bayonet out front
-        const w = J.AF.wr, a = J.AF.a2 + (st.aim ? 0 : -0.15), c = Math.cos(a), sn = Math.sin(a);
+        // the Brown Bess: a long walnut stock with a dropped butt, a brass butt plate and trigger guard, the iron
+        // barrel held by three bands, and the socket bayonet. Shouldered when marching, at the cheek when aiming.
+        const w = J.AF.wr, a = PI / 2 - J.AF.a2 + (st.aim ? 0 : 0.15);
         g.save(); g.translate(w[0], w[1]); g.rotate(a);
-        g.fillStyle = '#5a3418'; g.fillRect(-12, -2, 16, 3.6); g.fillStyle = '#7a8088'; g.fillRect(2, -1.4, 30, 1.8); g.fillStyle = '#c8ccd4'; g.fillRect(32, -1, 10, 1);
-        if (st.flash) { g.fillStyle = 'rgba(255,220,120,0.95)'; g.beginPath(); g.moveTo(32, -0.5); g.lineTo(44, -5); g.lineTo(46, 0); g.lineTo(44, 5); g.closePath(); g.fill(); }
+        const wood = '#6a3c1a', dark = '#4a2810', iron = '#6e737c', brass = '#c8a040';
+        g.fillStyle = wood; g.beginPath(); g.moveTo(-22, -1.6); g.lineTo(-4, -2.2); g.lineTo(30, -1.8); g.lineTo(30, 1.2); g.lineTo(-2, 2.4); g.lineTo(-10, 5.6); g.lineTo(-22, 6.4); g.closePath(); g.fill();
+        g.fillStyle = dark; g.fillRect(-22, 3.8, 12, 1.2);
+        g.fillStyle = brass; g.fillRect(-23.4, -1.6, 1.6, 8); g.fillRect(-4, 2.4, 6, 1);
+        g.fillStyle = iron; g.fillRect(-6, -3.2, 50, 2.2); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(-6, -3.2, 50, 0.6);
+        for (const bx of [12, 24, 36]) { g.fillStyle = brass; g.fillRect(bx, -3.6, 1.2, 3.4); }
+        g.fillStyle = '#3a3a40'; g.fillRect(-6, -4.4, 4, 1.6);
+        g.fillStyle = '#d8dce4'; g.beginPath(); g.moveTo(44, -3); g.lineTo(46, -4.2); g.lineTo(62, -3.2); g.lineTo(46, -2.2); g.closePath(); g.fill();
+        if (st.flash) { g.fillStyle = 'rgba(255,220,120,0.95)'; g.beginPath(); g.moveTo(44, -2.2); g.lineTo(58, -9); g.lineTo(62, -2); g.lineTo(58, 5); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,230,1)'; g.beginPath(); g.arc(46, -2, 3, 0, PI * 2); g.fill(); }
         g.restore();
       },
       head(g, st) {
@@ -93,16 +101,20 @@ FATAL.add(K => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR;
     let sword = 0, aim = 0, flash = false, smoke = 0, hh = 120;
     const N = 5, men = Array.from({ length: N }, (_, i) => ({ def: continentalDef(i), x: 0, in: 0, ph: i * 0.7 }));
-    // the line forms up beside him on the far side from the loser, a step back, staggered so every musket shows
-    const home = i => A.x - A.face * (48 + i * 28) * k;
-    prop({ layer: 'back', draw(g) {
+    // the line forms up in front of him, between him and the loser, so he gives the order from behind his men.
+    // Two ranks: the front rank kneels, the rear rank stands, so every musket shows.
+    const home = i => A.x + A.face * (40 + i * 26) * k;
+    const kneel = i => i % 2 === 1;
+    prop({ layer: 'front', draw(g) {
       men.forEach((m, i) => {
         if (m.in <= 0) return;
         const face = A.face, walk = m.in < 1 ? Math.sin(s.t * 9 + m.ph) : 0;
+        const kn = aim > 0 && kneel(i);
         const pose = R.resolve(m.def.dk, aim > 0
-          ? P({ hy: 6, lean: 0.12, head: 0.3, aF: [1.62 - aim * 0.05, 0.02], aB: [1.2, 1.15], fF: [14, 0], fB: [-14, 0] })
+          ? (kn ? P({ hyL: 0.3, lean: 0.1, head: 0.3, aF: [1.62 - aim * 0.05, 0.02], aB: [1.3, 0.9], fF: [16, 0], fB: [-10, 0] })
+            : P({ hy: 6, lean: 0.12, head: 0.3, aF: [1.62 - aim * 0.05, 0.02], aB: [1.3, 0.9], fF: [14, 0], fB: [-14, 0] }))
           : P({ hy: 4 - Math.abs(walk) * 1.4, lean: 0.05, head: 0.05, aF: [0.25, 2.75], aB: [0.3, 0.2], fF: [12 * walk, -Math.max(0, walk) * 4], fB: [-12 * walk, -Math.max(0, -walk) * 4] }));
-        const f = { def: m.def, d: m.def.dk, x: m.x, y: F - i * 1.5, face, t: s.t, st: { aim: aim > 0, flash } };
+        const f = { def: m.def, d: m.def.dk, x: m.x, y: F, face, t: s.t, st: { aim: aim > 0, flash } };
         g.globalAlpha = Math.min(1, m.in);
         R.digi(g, f.x, f.y, gg => R.draw(gg, f, pose, {}), { box: [50, 20, 280, 310] });
         g.globalAlpha = 1;
@@ -119,16 +131,16 @@ FATAL.add(K => {
     // the powder smoke rolling over the loser
     prop({ layer: 'front', draw(g) {
       if (smoke <= 0) return;
-      for (let i = 0; i < 14; i++) { const x = lerp(A.x, V.x + A.face * 30, i / 13) + Math.sin(i * 7.1 + s.t) * 6, y = F - hh * (0.55 + Math.sin(i * 3.3) * 0.18) - s.t * 4;
+      for (let i = 0; i < 14; i++) { const x = lerp(home(0) + A.face * 50, V.x + A.face * 30, i / 13) + Math.sin(i * 7.1 + s.t) * 6, y = F - hh * (0.55 + Math.sin(i * 3.3) * 0.18) - s.t * 4;
         const r = 14 + (i % 4) * 5 + (1 - smoke) * 18, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(228,225,218,${0.6 * smoke})`); gr.addColorStop(1, 'rgba(228,225,218,0)');
         g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, PI * 2); g.fill(); }
     } });
     s.at(0.6, () => { sword = 1; api.sfx('slash'); });
-    s.at(0.9, () => { api.sfx('thud'); api.bubble('FORM UP!', A.x, F - 170, { size: 12, fill: 'white' }); });
+    s.at(0.9, () => { api.sfx('thud'); api.bubble('FORM UP!', A.x + A.face * 50, F - 170, { size: 12, fill: 'white' }); });
     for (let i = 0; i < 6; i++) s.at(1.0 + i * 0.24, () => api.sfx('thud'));
-    s.at(2.4, () => { aim = 0.01; api.sfx('clang'); api.bubble('MAKE READY... PRESENT...', A.x, F - 170, { size: 10, life: 1.1, fill: 'white' }); });
+    s.at(2.4, () => { aim = 0.01; api.sfx('clang'); api.bubble('MAKE READY... PRESENT...', A.x + A.face * 50, F - 170, { size: 10, life: 1.1, fill: 'white' }); });
     s.at(3.5, () => {
-      api.bubble('FIRE!', A.x, F - 175, { size: 16, life: 1.2, fill: 'gold' });
+      api.bubble('FIRE!', A.x + A.face * 50, F - 175, { size: 16, life: 1.2, fill: 'gold' });
       flash = true; smoke = 1; api.sfx('boom'); api.sfx('shot'); api.sfx('big'); api.shake(12); api.flash();
       hh = api.hurtH(V);
       for (let i = 0; i < 9; i++) { const y = F - hh * (0.3 + Math.random() * 0.6); FX.spurt(V.x, y, -A.face * 0.4 + rnd(-0.3, 0.3), 1.2); FX.blood(V.x, y, 10, A.face, 1); }
@@ -136,13 +148,13 @@ FATAL.add(K => {
     });
     s.at(3.62, () => { flash = false; });
     s.at(4.3, () => { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); api.shake(5); FX.blood(V.x, F - 4, 30, 0, 1.2); FX.drops(3); });
-    s.at(5.1, () => api.bubble('DISMISSED.', A.x, F - 170, { size: 13, life: 1.5, fill: 'gold' }));
+    s.at(5.1, () => api.bubble('DISMISSED.', A.x + A.face * 50, F - 170, { size: 13, life: 1.5, fill: 'gold' }));
     s.at(6.6, () => { s.done = true; sword = 0; });
     s.tick = (t, dt) => {
-      if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 120 * k, dt, api, 130); return; }
-      // the line marches in from offscreen behind him
+      if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 250 * k, dt, api, 260); return; }
+      // the line marches in from offscreen behind him and takes its place in front of him
       men.forEach((m, i) => {
-        const start = A.x - A.face * (260 + i * 40), u = Math.min(1, Math.max(0, (t - 0.9 - i * 0.12) / 1.3));
+        const start = A.x - A.face * (200 + (N - i) * 40), u = Math.min(1, Math.max(0, (t - 0.9 - i * 0.12) / 1.3));
         m.x = lerp(start, home(i), ease(u)); m.in = t < 5.8 ? Math.max(0.001, u * 3) : Math.max(0, 1 - (t - 5.8) * 2);
       });
       if (aim > 0) aim = Math.min(1, aim + dt * 4);
@@ -195,7 +207,7 @@ FATAL.add(K => {
     s.at(1.95, () => { api.sfx('thud'); FX.blood(cutX + A.face * 100, F - 6, 24, 0, 0.9); api.shake(5); });
     s.at(2.4, () => { wall.falling = true; });
     s.at(2.9, () => api.sfx('thud'));
-    s.at(3.2, () => api.bubble('CHURCH AND STATE. TOP AND BOTTOM.', A.x, F - 160, { size: 10, life: 1.8, fill: 'gold' }));
+    s.at(3.2, () => api.bubble('SEPARATED LIKE CHURCH AND STATE.', A.x, F - 160, { size: 10, life: 1.8, fill: 'gold' }));
     s.at(5.0, () => { s.done = true; });
     s.tick = (t, dt) => {
       if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 70 * k, dt, api, 120); return; }
@@ -287,12 +299,19 @@ FATAL.add(K => {
       api.sfx('splat'); api.sfx('big'); api.shake(12); api.flash(); spurting = true;
       V.ro.noArmF = true;
       const h = J(A, 'handFx');
-      arm = prop({ layer: 'front', x: h[0], y: h[1], rot: 0, draw(g, p) { armDraw(g, p.x, p.y, p.rot); } });
+      arm = prop({ layer: 'front', x: h[0], y: h[1], rot: 0, draw(g, p) { if (!p.gone) armDraw(g, p.x, p.y, p.rot); } });
       const sh = J(V, 'chest'); FX.burst(sh[0], sh[1] - 8, 6, ['chunk', 'bone', 'guts'], 1); FX.blood(sh[0], sh[1] - 8, 30, -A.face, 1.4);
     });
-    s.at(3.9, () => { spurting = false; V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); FX.blood(V.x, F - 4, 26, 0, 1); });
-    s.at(4.4, () => { api.sfx('thud'); api.bubble('PEACE.', A.x, F - 170, { size: 14, life: 1.6, fill: 'gold' }); });
-    s.at(6.0, () => { s.done = true; });
+    // then he beats the loser to a pulp with it, four overhead swings, and tosses it away
+    let blows = 0;
+    for (let i = 0; i < 4; i++) s.at(3.75 + i * 0.42, () => {
+      blows++; api.sfx('punch'); api.sfx('splat'); api.shake(5 + i * 2); const c = J(V, 'head');
+      FX.blood(c[0], c[1], 18, A.face, 1.1); if (i > 0) FX.burst(c[0], c[1], 3, ['chunk', 'tooth', 'bone'], 0.9);
+      if (i === 2) { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); FX.blood(V.x, F - 4, 26, 0, 1); }
+    });
+    s.at(5.5, () => { api.sfx('whoosh'); arm.toss = true; arm.vx = A.face * 260; arm.vy = -360; });
+    s.at(6.1, () => { api.sfx('thud'); api.bubble('PEACE.', A.x, F - 170, { size: 14, life: 1.6, fill: 'gold' }); });
+    s.at(7.4, () => { s.done = true; arm.gone = true; });
     s.tick = (t, dt) => {
       if (t < 0.7) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 40 * k, dt, api, 110); return; }
       const sk = shaking ? Math.sin(t * 22) * 0.18 : 0;
@@ -305,10 +324,16 @@ FATAL.add(K => {
         return;
       }
       V.ro.dx = 0;
-      if (t < 3.9) { V.scriptPose = P({ hy: 8, lean: -0.3, head: -0.5, aF: [0.4, 0.3], aB: [2.4 + Math.sin(t * 30) * 0.3, 0.6], fF: [8, 0], fB: [-14, 0] }); if (spurting) { const c = J(V, 'chest'); FX.spurt(c[0] + A.face * 2, c[1] - 10, A.face * 0.3, 1.2); } }
-      // he holds it up, then tosses it on the loser
-      if (t < 4.4) { A.scriptPose = P({ hy: 2, lean: -0.1, head: -0.2, aF: [2.7, 0.2], aB: [0.3, 0.2], fF: [10, 0], fB: [-10, 0] }); const h = J(A, 'handFx'); arm.x = h[0]; arm.y = h[1]; arm.rot = -PI / 2 + Math.sin(t * 3) * 0.1; }
-      else { A.scriptPose = PS.stance(A.t); const u = Math.min(1, (t - 4.4) / 0.4); arm.x = lerp(arm.x, V.x, u * 0.3); arm.y = lerp(arm.y, F - 6, u); arm.rot += dt * 8 * (1 - u); }
+      if (t < 3.6) { V.scriptPose = P({ hy: 8, lean: -0.3, head: -0.5, aF: [0.4, 0.3], aB: [2.4 + Math.sin(t * 30) * 0.3, 0.6], fF: [8, 0], fB: [-14, 0] }); if (spurting) { const c = J(V, 'chest'); FX.spurt(c[0] + A.face * 2, c[1] - 10, A.face * 0.3, 1.2); } }
+      else if (blows < 3) { spurting = false; V.scriptPose = P({ hyL: 0.4 + blows * 0.08, lean: 0.4 + blows * 0.15, head: 0.6, aF: [0.5, 0.4], aB: [2.4, 0.6], fF: [10, 0], fB: [-12, 0] }); V.ro.dx = rnd(-1, 1); }
+      else V.ro.dx = 0;
+      if (arm.toss) { arm.vy += 1400 * dt; arm.x += arm.vx * dt; arm.y = Math.min(F - 4, arm.y + arm.vy * dt); arm.rot += dt * 14; if (arm.y >= F - 4) { arm.vx *= 0.9; arm.rot = 0.3; } A.scriptPose = PS.stance(A.t); return; }
+      // he holds it up; then swings it down onto the loser, again and again
+      let up = 1;
+      if (t >= 3.6 && t < 5.4) { const ph = ((t - 3.6) % 0.42) / 0.42; up = ph < 0.55 ? ph / 0.55 : 1 - (ph - 0.55) / 0.45; up = 1 - up; }
+      if (t >= 5.4) up = 0.6;
+      A.scriptPose = P({ hy: 2 + (1 - up) * 6, lean: lerp(0.45, -0.1, up), head: lerp(0.3, -0.2, up), aF: [lerp(1.2, 2.9, up), 0.15], aB: [0.3, 0.2], fF: [12, 0], fB: [-10, 0] });
+      const h = J(A, 'handFx'); arm.x = h[0]; arm.y = h[1]; arm.rot = Math.atan2(h[1] - J(A, 'elbowF')[1], h[0] - J(A, 'elbowF')[0]) + PI;
     };
   };
 
@@ -318,23 +343,40 @@ FATAL.add(K => {
     const PS = api.PS, F = api.FLOOR;
     let sword = null, sepia = 0;
     prop({ layer: 'back', draw(g) { if (sepia <= 0) return; g.fillStyle = `rgba(90,60,30,${0.32 * sepia})`; g.fillRect(api.cam - 40, -300, api.W + 80, F + 360); } });
+    // the sword in its own frame: blade toward +x, guard at -6, grip from -6 to -13, pommel at -14
     const swordDraw = (g, x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); R.line(g, -6, 0, 34, 0, '#d8dce4', 1.8); R.line(g, -6, -0.5, 34, -0.5, 'rgba(255,255,255,0.6)', 0.5); R.line(g, -6, -4, -6, 4, '#c8a040', 1.6); R.line(g, -13, 0, -6, 0, '#3a2410', 2.4); R.ball(g, -14, 0, 1.5, '#c8a040'); g.restore(); };
-    s.at(0.4, () => { api.sfx('gong'); });
-    s.at(1.2, () => { sword = prop({ layer: 'front', st: 'held', x: 0, y: 0, a: 0, draw(g, p) { if (!p.gone) swordDraw(g, p.x, p.y, p.a); } }); api.sfx('clang'); api.bubble('APPOMATTOX COURT HOUSE. APRIL 9, 1865.', (A.x + V.x) / 2, 40, { size: 9, life: 2.6, fill: 'white' }); });
-    s.at(2.6, () => { sword.st = 'grant'; api.sfx('ding'); });
-    s.at(3.0, () => api.bubble('SURRENDER ACCEPTED.', A.x, F - 170, { size: 12, life: 1.8, fill: 'gold' }));
-    s.at(5.2, () => { sword.gone = true; s.done = true; });
+    // put the point lx (along the blade) of the sword in a hand, at angle a
+    const grip = (h, lx, a) => { sword.x = h[0] - Math.cos(a) * lx; sword.y = h[1] - Math.sin(a) * lx; sword.a = a; };
+    const toLee = A.face > 0 ? 0 : PI;            // blade pointing from Grant toward Lee: so the hilt faces Grant
+    s.at(0.4, () => { api.sfx('gong'); api.bubble('APPOMATTOX COURT HOUSE. APRIL 9, 1865.', (A.x + V.x) / 2, 40, { size: 9, life: 2.6, fill: 'white' }); });
+    // Lee draws his own sword from the scabbard at his hip
+    s.at(1.3, () => { sword = prop({ layer: 'front', x: 0, y: 0, a: 0, draw(g, p) { if (!p.gone) swordDraw(g, p.x, p.y, p.a); } }); api.sfx('slash'); });
+    s.at(3.3, () => api.sfx('clang'));
+    s.at(3.6, () => { api.sfx('ding'); });
+    s.at(4.0, () => api.bubble('SURRENDER ACCEPTED.', A.x, F - 170, { size: 12, life: 1.8, fill: 'gold' }));
+    s.at(6.4, () => { sword.gone = true; s.call = 'FORMALITY'; s.done = true; });
     s.tick = (t, dt) => {
       sepia = Math.min(1, t / 0.6);
-      if (t < 0.9) { V.scriptPose = PS.stance(V.t); walkTo(A, V.x - A.face * 48 * A.d.k, dt, api, 90); return; }
-      A.scriptPose = P({ hy: 2, lean: -0.04, head: -0.05, aF: t > 2.3 ? [1.4, 0.25] : [0.3, 0.15], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] });
-      // Lee holds the sword out flat across both hands, bows his head, then walks away
-      if (t < 3.3) V.scriptPose = P({ hy: 4, lean: 0.12, head: 0.35, aF: t > 1.2 ? [1.45, 0.2] : [0.3, 0.2], aB: [1.3, 0.4], fF: [8, 0], fB: [-8, 0] });
+      if (t < 0.9) { V.scriptPose = PS.stance(V.t); walkTo(A, V.x - A.face * 52 * A.d.k, dt, api, 90); return; }
+      // Grant waits, reaches for the hilt, takes it and lowers it to his side
+      const reach = t < 3.0 ? 0 : t < 3.5 ? (t - 3.0) / 0.5 : t < 4.2 ? 1 : Math.max(0, 1 - (t - 4.2) / 0.6);
+      A.scriptPose = P({ hy: 2, lean: -0.04 + reach * 0.08, head: -0.05, aF: [lerp(0.3, 1.45, reach), lerp(0.15, 0.1, reach)], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] });
+      // Lee: hand to the hip, draws, turns the blade and offers it across both hands, hilt first, head bowed
+      if (t < 1.3) V.scriptPose = P({ hy: 4, lean: 0.05, head: 0.15, aF: [lerp(0.3, -0.25, (t - 0.9) / 0.4), lerp(0.2, 1.4, (t - 0.9) / 0.4)], aB: [0.3, 0.2], fF: [8, 0], fB: [-8, 0] });
+      else if (t < 2.2) { const u = ease((t - 1.3) / 0.9); V.scriptPose = P({ hy: 4, lean: 0.05 + u * 0.08, head: 0.15 + u * 0.2, aF: [lerp(-0.25, 1.45, u), lerp(1.4, 0.2, u)], aB: [lerp(0.3, 1.3, u), lerp(0.2, 0.4, u)], fF: [8, 0], fB: [-8, 0] }); }
+      else if (t < 4.6) V.scriptPose = P({ hy: 4, lean: 0.13, head: 0.38, aF: t < 3.6 ? [1.45, 0.2] : [lerp(1.45, 0.3, Math.min(1, (t - 3.6) / 0.4)), 0.2], aB: t < 3.6 ? [1.3, 0.4] : [0.3, 0.2], fF: [8, 0], fB: [-8, 0] });
       else { V.face = A.face; walkTo(V, V.x + A.face * 300, dt, api, 70); }
-      if (sword) {
-        const hv = J(V, 'handFx'), ha = J(A, 'handFx'), e = J(A, 'elbowF');
-        if (sword.st === 'held') { sword.x = hv[0]; sword.y = hv[1]; sword.a = A.face > 0 ? PI : 0; }
-        else { const u = Math.min(1, (t - 2.6) / 0.3); sword.x = lerp(hv[0], ha[0], u); sword.y = lerp(hv[1], ha[1], u); sword.a = Math.atan2(ha[1] - e[1], ha[0] - e[0]) * u + (A.face > 0 ? PI : 0) * (1 - u); }
+      if (!sword) return;
+      const hv = J(V, 'handFx'), ha = J(A, 'handFx');
+      if (t < 2.2) {
+        // out of the scabbard point first, then swung round so the hilt faces Grant
+        const u = ease(Math.max(0, (t - 1.5) / 0.7)), a0 = Math.atan2(hv[1] - J(V, 'elbowF')[1], hv[0] - J(V, 'elbowF')[0]);
+        grip(hv, -9, lerp(a0, toLee, u));
+      } else if (t < 3.6) grip(hv, 6, toLee);              // Lee holds it by the blade near the guard; the grip sticks out toward Grant
+      else {
+        // in Grant's hand by the grip, then lowered point down at his side
+        const u = ease(Math.max(0, Math.min(1, (t - 4.2) / 0.6)));
+        grip(ha, -10, lerp(toLee, PI / 2, u));
       }
     };
   };
@@ -818,7 +860,7 @@ FATAL.add(K => {
     s.at(3.2, () => api.bubble('ALL THE WAY WITH LBJ.', A.x, F - 175, { size: 12, life: 1.8, fill: 'gold' }));
     // he tosses the spine over his shoulder; it lands on the floor and stays there
     s.at(4.3, () => { const h = J(A, 'handFx'); out = { x: h[0], y: h[1] - 4, vx: -A.face * 110, vy: -240, rot: A.face * 0.15 + PI, landed: false }; stage = 3; api.sfx('whoosh'); });
-    s.at(5.0, () => { s.done = true; });
+    s.at(5.7, () => { if (out && !out.landed) { out.y = F - 4; out.rot = -PI / 2; out.landed = true; } s.done = true; });
     prop({ layer: 'front', draw(g) {
       const vk = V.d.k;
       if (stage === 1) {
@@ -848,43 +890,79 @@ FATAL.add(K => {
     };
   };
 
-  // ---------- RICHARD NIXON: I Am Not a Crook ----------
-  // He sweeps the loser's organs into his briefcase, snaps it shut, and throws up the double V.
+  // ---------- RICHARD NIXON: The 18 1/2-Minute Gap ----------
+  // The White House taping system rolls in behind the loser. Tape lashes out and wraps them up, the take-up
+  // reel winds them in, round and round, and he presses ERASE. The counter stops at 18:30. Nothing left on the tape.
   S.nixon = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR;
-    let open = 0, shut = false;
-    const organs = [], BR = '#d8b048';
-    const ORG = [['#8a0a14', 4, 3.4], ['#a83a3a', 3.4, 2.4], ['#6a2a1a', 5, 3], ['#c87a80', 5.4, 3.6], ['#d89a8a', 6, 2.4], ['#7a1a2a', 3, 2.6], ['#c86070', 4.4, 3]];
-    const caseXY = () => { const h = J(A, 'handBx'); return [h[0] + A.face * 2, h[1] + 4]; };
-    prop({ layer: 'front', draw(g) {
-      const [x, y] = caseXY();
-      // briefcase: brown leather, brass clasps, lid swings open
-      g.fillStyle = '#4a2e18'; g.fillRect(x - 13, y, 26, 16); g.fillStyle = '#5a3a20'; g.fillRect(x - 13, y, 26, 2.4);
-      g.fillStyle = BR; g.fillRect(x - 8, y + 1, 3, 2.4); g.fillRect(x + 5, y + 1, 3, 2.4);
-      R.line(g, x - 4, y - 0.4, x - 4, y - 4, '#2a1a0a', 1.4); R.line(g, x + 4, y - 0.4, x + 4, y - 4, '#2a1a0a', 1.4); R.line(g, x - 4, y - 4, x + 4, y - 4, '#2a1a0a', 1.4);
-      if (open > 0 && !shut) { g.save(); g.translate(x - 13, y); g.rotate(-open * 1.6); g.fillStyle = '#5a3a20'; g.fillRect(0, -3, 26, 3); g.restore(); g.fillStyle = '#2a1408'; g.fillRect(x - 12, y - 0.6, 24, 2); }
-      for (const o of organs) { if (o.in) continue; g.fillStyle = o.c; g.beginPath(); g.ellipse(o.x, o.y, o.w, o.h, o.r, 0, PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.ellipse(o.x - o.w * 0.3, o.y - o.h * 0.3, o.w * 0.3, o.h * 0.25, o.r, 0, PI * 2); g.fill(); }
+    let mx = 0, my = 0, rolled = 0, wraps = 0, pull = 0, spin = 0, wound = 0, erase = 0, f = null, pose = null, hh = 120, count = 0;
+    const MW = 92, MH = 66, RR = 17;
+    // the machine: a grey Sony console on a rolling stand, two reels up top, VU meters, the counter
+    const reel = (g, x, y, r, a, fill) => {
+      g.fillStyle = '#1a1a1e'; g.beginPath(); g.arc(x, y, r, 0, PI * 2); g.fill();
+      if (fill > 0) { g.fillStyle = `rgb(${60 + fill * 80},${30 - fill * 10},${20})`; g.beginPath(); g.arc(x, y, r * (0.4 + 0.55 * Math.min(1, fill)), 0, PI * 2); g.fill(); }
+      g.strokeStyle = '#b8bcc6'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, PI * 2); g.stroke();
+      for (let i = 0; i < 3; i++) { const q = a + i * PI * 2 / 3; g.fillStyle = '#c8ccd6'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, r * 0.85, q, q + 0.55); g.closePath(); g.fill(); }
+      R.ball(g, x, y, 3, '#3a3a40');
+    };
+    prop({ layer: 'back', draw(g) {
+      if (rolled <= 0) return;
+      const x = mx, y = my, top = y - MH;
+      g.fillStyle = '#2a2a2e'; g.fillRect(x - MW / 2 + 6, y - 6, 4, 6); g.fillRect(x + MW / 2 - 10, y - 6, 4, 6);
+      R.ball(g, x - MW / 2 + 8, F - 3, 3, '#141416'); R.ball(g, x + MW / 2 - 8, F - 3, 3, '#141416');
+      g.fillStyle = '#7e828c'; g.fillRect(x - MW / 2, top, MW, MH - 6); g.fillStyle = '#9a9ea8'; g.fillRect(x - MW / 2, top, MW, 3);
+      g.fillStyle = '#5a5e66'; g.fillRect(x - MW / 2 + 4, top + 44, MW - 8, 14);
+      // VU meters, the counter, the buttons
+      for (const sd of [-1, 1]) { g.fillStyle = '#e8dca8'; g.fillRect(x + sd * 14 - 8, top + 46, 16, 9); R.line(g, x + sd * 14, top + 54, x + sd * 14 + Math.sin(s.t * (pull > 0 ? 20 : 2) + sd) * 6, top + 48, '#c01010', 0.8); }
+      g.fillStyle = '#101010'; g.fillRect(x - 6, top + 46, 12, 7);
+      const mm = Math.floor(count), ss = Math.floor((count % 1) * 60);
+      g.fillStyle = '#ff5a3a'; g.font = '5px monospace'; g.textAlign = 'center'; g.fillText(mm + ':' + String(ss).padStart(2, '0'), x, top + 51.5); g.textAlign = 'left';
+      ['#202020', '#202020', '#202020', erase > 0 ? '#ff2020' : '#802020'].forEach((c, i) => { g.fillStyle = c; g.fillRect(x - 30 + i * 18 - 3, top + 59, 9, 4); });
+      g.fillStyle = '#e8e4d8'; g.font = '3.2px sans-serif'; g.textAlign = 'center'; ['REW', 'PLAY', 'REC', 'ERASE'].forEach((w, i) => g.fillText(w, x - 30 + i * 18 + 1.5, top + 66)); g.textAlign = 'left';
+      // the reels: supply on the loser's side, take-up on the far side
+      reel(g, x - A.face * 22, top + 20, RR, -spin * 0.7, 0.6 - wound * 0.4);
+      reel(g, x + A.face * 22, top + 20, RR, -spin, wound);
+      R.line(g, x - A.face * 22, top + 20 + RR, x + A.face * 22, top + 20 + RR, '#3a2010', 1.2);
     } });
-    s.at(0.6, () => { api.bubble('LET ME MAKE ONE THING PERFECTLY CLEAR.', A.x, F - 170, { size: 9, life: 1.5, fill: 'white' }); });
-    s.at(1.2, () => { open = 1; api.sfx('clang'); });
-    ORG.forEach((o, i) => s.at(1.5 + i * 0.17, () => {
-      const c = J(V, 'chest'); api.sfx('squish'); FX.blood(c[0], c[1] + rnd(-6, 12), 8, -A.face, 0.9);
-      organs.push({ c: o[0], w: o[1] * V.d.k, h: o[2] * V.d.k, x: c[0], y: c[1] + rnd(-6, 14), x0: c[0], y0: c[1] + rnd(-6, 14), t0: s.t, r: rnd(-1, 1), in: false });
-    }));
-    s.at(2.9, () => { shut = true; api.sfx('clang'); api.sfx('thud'); });
-    s.at(3.0, () => { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); FX.blood(V.x, F - 6, 26, 0, 1); });
-    s.at(3.4, () => { api.bubble('I AM NOT A CROOK.', A.x, F - 175, { size: 14, life: 2, fill: 'gold' }); });
-    s.at(5.4, () => { s.done = true; });
+    // the tape from the supply reel out to the loser, wrapping them round
+    prop({ layer: 'front', draw(g) {
+      if (wraps <= 0 || !f) return;
+      const rx = mx - A.face * 22, ry = my - MH + 20 - RR;
+      if (pull <= 0) {
+        R.line(g, rx, ry, V.x, F - hh * 0.6, '#4a2a12', 1.6);
+        g.strokeStyle = '#4a2a12'; g.lineWidth = 2.2;
+        for (let i = 0; i < Math.floor(wraps); i++) { const y = F - hh * (0.12 + i * 0.1); g.beginPath(); g.moveTo(V.x - 13 * V.d.k, y + 3); g.lineTo(V.x + 13 * V.d.k, y - 3); g.stroke(); }
+      }
+    } });
+    // the loser, being wound in: shrinks and spins down into the take-up reel
+    prop({ layer: 'front', draw(g) {
+      if (pull <= 0 || pull >= 1 || !f) return;
+      const tx = mx + A.face * 22, ty = my - MH + 20, x = lerp(V.x, tx, ease(pull)), y = lerp(F - hh * 0.5, ty, ease(pull)), sc = lerp(1, 0.12, pull);
+      g.save(); g.translate(x, y); g.rotate(spin * 0.8); g.scale(sc, sc); g.translate(-f.x, -(F - hh * 0.5)); drawStill(g, f, pose); g.restore();
+      R.line(g, tx, ty, x, y, '#4a2a12', 1.4);
+    } });
+    s.at(0.5, () => { api.bubble('LET ME MAKE ONE THING PERFECTLY CLEAR.', A.x, F - 170, { size: 9, life: 1.4, fill: 'white' }); });
+    s.at(0.9, () => { api.sfx('whoosh'); hh = api.hurtH(V); mx = V.x + A.face * 92; my = F; });
+    s.at(1.6, () => { api.sfx('clang'); api.bubble('RECORD.', mx, F - 100, { size: 10, life: 1, fill: 'white' }); });
+    for (let i = 0; i < 6; i++) s.at(1.9 + i * 0.14, () => { wraps = i + 1; api.sfx('whoosh'); });
+    s.at(1.85, () => { f = still(V); pose = R.resolve(V.d, P({ hy: 2, lean: 0, head: 0.2, aF: [0.15, 0.1], aB: [0.15, 0.1], fF: [5, 0], fB: [-5, 0] })); });
+    s.at(3.0, () => { V.hidden = true; pull = 0.001; api.sfx('crunch'); api.shake(6); });
+    for (let i = 0; i < 6; i++) s.at(3.2 + i * 0.22, () => { api.sfx('splat'); const x = mx + A.face * 22, y = my - MH + 20; FX.blood(x, y, 14, A.face, 1.2); if (i % 2) FX.burst(x, y, 2, ['chunk', 'bone'], 0.8); });
+    s.at(4.6, () => { api.sfx('clang'); erase = 1; api.bubble('ERASE.', mx, F - 100, { size: 12, life: 1.2, fill: 'blood' }); api.flash(); });
+    s.at(5.3, () => api.bubble('AN 18 1/2-MINUTE GAP.', A.x, F - 170, { size: 12, life: 2, fill: 'gold' }));
+    s.at(7.2, () => { s.done = true; });
     s.tick = (t, dt) => {
-      if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 34 * k, dt, api, 110); return; }
-      if (t < 3.0) V.scriptPose = t < 1.5 ? PS.dizzy(V.t) : P({ hy: 6, lean: 0.35, head: 0.5, aF: [0.6, 0.4], aB: [0.4, 0.4], fF: [8, 0], fB: [-8, 0] });
-      if (t < 2.9) {
-        const swipe = Math.sin(t * 26);
-        A.scriptPose = P({ hy: 6, lean: 0.3, head: 0.15, aF: [1.5 + swipe * 0.35, 0.2 + swipe * 0.3], aB: [0.7, 1.0], fF: [14, 0], fB: [-14, 0] });
-        if (t > 1.5 && Math.random() < 0.4) { const c = J(V, 'chest'); FX.spurt(c[0], c[1], -A.face * 0.4, 1); }
-      } else A.scriptPose = P({ hy: 3, lean: -0.1, head: -0.2, aF: [2.7, 0.1], aB: [2.6, 0.12], fF: [12, 0], fB: [-12, 0], jaw: 0.2 });
-      const [cx, cy] = caseXY();
-      for (const o of organs) { const u = ease((t - o.t0) / 0.4); o.x = lerp(o.x0, cx, u); o.y = lerp(o.y0, cy + 2, u) - Math.sin(u * PI) * 26; o.r += dt * 8; if (u >= 1) o.in = true; }
+      if (t < 0.5) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 60 * k, dt, api, 110); return; }
+      rolled = t > 0.9 ? 1 : 0;
+      if (t < 1.85) V.scriptPose = PS.dizzy(V.t); else if (t < 3.0) { V.scriptPose = pose; V.ro.dx = rnd(-1, 1); }
+      if (pull > 0) { pull = Math.min(1, (t - 3.0) / 1.4); wound = pull; }
+      if (t > 1.6 && t < 4.6) { spin += dt * (pull > 0 ? 22 : 8); count = Math.min(18.5, count + dt * 7); }
+      if (t >= 4.6) count = 18.5;
+      // he points at the machine for RECORD, the hands go behind the back while it winds, a finger on ERASE, then the double V
+      A.scriptPose = t < 1.9 ? P({ hy: 4, lean: 0.15, head: 0.05, aF: [1.55, 0.1], aB: [0.4, 0.3], fF: [12, 0], fB: [-12, 0] })
+        : t < 4.4 ? P({ hy: 3, lean: -0.05, head: -0.05, aF: [-0.4, 1.6], aB: [-0.3, 1.5], fF: [10, 0], fB: [-10, 0], jaw: 0.1 })
+        : t < 5.2 ? P({ hy: 4, lean: 0.15, head: 0.05, aF: [1.55, 0.1], aB: [0.4, 0.3], fF: [12, 0], fB: [-12, 0] })
+        : P({ hy: 3, lean: -0.1, head: -0.2, aF: [2.7, 0.1], aB: [2.6, 0.12], fF: [12, 0], fB: [-12, 0], jaw: 0.2 });
     };
   };
 
@@ -945,13 +1023,22 @@ FATAL.add(K => {
       if (jar) { const jx = sx - A.face * 6; g.fillStyle = 'rgba(220,235,240,0.5)'; g.fillRect(jx - 7, F - 14, 14, 14); g.fillStyle = '#8a1a14'; g.fillRect(jx - 6, F - 1 - 12 * Math.min(1, jar), 12, 12 * Math.min(1, jar)); g.fillStyle = '#c8a040'; g.fillRect(jx - 7.5, F - 15, 15, 2.4); }
       g.restore();
     } });
+    // the toast: in his hand while he spreads it, then up at his mouth for three big bites
+    let eat = 0;
     prop({ layer: 'front', draw(g) {
       if (!toast) return;
-      const h = J(A, 'handFx'), x = h[0] + A.face * 2, y = h[1] - 6;
+      const h = J(A, 'handFx'), hd = J(A, 'head'), mouth = [hd[0] + A.face * 13 * k, hd[1] + 8 * k], u = Math.min(1, eat);
+      const x = lerp(h[0] + A.face * 2, mouth[0] + A.face * 6, u), y = lerp(h[1] - 6, mouth[1], u);
+      const sc = 1 + u * 0.6; g.save(); g.translate(x, y); g.scale(sc, sc); g.translate(-x, -y); g.beginPath(); g.rect(x - 20, y - 20, 40, 40);
+      // each bite takes a round bite out of the side toward his mouth
+      for (let i = 0; i < bite; i++) g.arc(x - A.face * (8 - i * 4.4), y - 3 + (i % 2) * 3, 4.4, 0, PI * 2, true);
+      g.clip('evenodd');
       g.fillStyle = '#c88a40'; g.beginPath(); g.moveTo(x - 7, y + 6); g.lineTo(x + 7, y + 6); g.lineTo(x + 7, y - 4); g.quadraticCurveTo(x + 7, y - 9, x, y - 8); g.quadraticCurveTo(x - 7, y - 9, x - 7, y - 4); g.closePath(); g.fill();
       g.fillStyle = '#e8b870'; g.fillRect(x - 5.6, y - 5, 11.2, 9.6);
-      if (toast > 1) { g.fillStyle = '#8a1a14'; g.fillRect(x - 5, y - 4.4, 10 * Math.min(1, toast - 1), 8.4); }
-      if (bite) { g.fillStyle = '#1a1014'; g.beginPath(); g.arc(x + A.face * 6, y - 6, 3.6, 0, PI * 2); g.fill(); }
+      if (toast > 1) { g.fillStyle = '#8a1a14'; g.fillRect(x - 5, y - 4.4, 10 * Math.min(1, toast - 1), 8.4); g.fillStyle = '#a82a1e'; for (let i = 0; i < 3; i++) g.fillRect(x - 4 + i * 3, y - 3 + (i % 2) * 2, 2, 1); }
+      g.restore();
+      // a smear of it on his lips once he starts eating
+      if (bite) { g.fillStyle = 'rgba(138,26,20,0.9)'; g.beginPath(); g.ellipse(mouth[0] - A.face * 2, mouth[1] - 1, 2.6, 1.2, 0, 0, PI * 2); g.fill(); }
     } });
     s.at(0.6, () => api.bubble('PLAINS, GEORGIA. FINEST PEANUTS IN THE WORLD.', A.x, F - 170, { size: 9, life: 1.5, fill: 'white' }));
     s.at(0.9, () => { mx = V.x + A.face * 50; api.sfx('creak'); api.shake(4); });
@@ -962,10 +1049,10 @@ FATAL.add(K => {
     s.at(4.0, () => { paste = 0; });
     s.at(4.2, () => { toast = 1; api.sfx('blip'); });
     s.at(4.6, () => api.sfx('squish'));
-    s.at(5.3, () => { bite = 1; api.sfx('chomp'); });
-    s.at(5.5, () => api.bubble('MMM. CRUNCHY.', A.x, F - 170, { size: 13, life: 1.8, fill: 'gold' }));
-    s.at(6.9, () => { toast = 0; mill = -1; });
-    s.at(7.0, () => { s.done = true; });
+    for (let i = 0; i < 3; i++) s.at(5.5 + i * 0.6, () => { bite = i + 1; api.sfx('chomp'); api.sfx('crunch'); FX.blood(J(A, 'head')[0] + A.face * 14, J(A, 'head')[1] + 8, 3, A.face, 0.3); });
+    s.at(6.0, () => api.bubble('MMM. CRUNCHY.', A.x, F - 170, { size: 13, life: 1.8, fill: 'gold' }));
+    s.at(7.8, () => { toast = 0; mill = -1; });
+    s.at(7.9, () => { s.done = true; });
     s.tick = (t, dt) => {
       if (mill < 0) return;
       mill = t < 0.9 ? 0 : ease((t - 0.9) / 0.7);
@@ -988,7 +1075,10 @@ FATAL.add(K => {
         return;
       }
       if (t < 5.2) { toast = t > 4.6 ? 1 + (t - 4.6) / 0.5 : 1; A.scriptPose = P({ hy: 4, lean: 0, head: 0.2, aF: [1.6, 1.0], aB: [1.4, 1.2], fF: [12, 0], fB: [-12, 0] }); return; }
-      A.scriptPose = P({ hy: 3, lean: -0.05, head: 0, aF: [2.0, 1.6], aB: [0.3, 0.2], fF: [12, 0], fB: [-12, 0], jaw: 0.3 });
+      // up to the mouth, then he eats it, chewing between bites
+      eat = Math.min(1, (t - 5.2) / 0.3);
+      const chew = t > 5.5 ? Math.abs(Math.sin(t * 14)) * 0.5 : 0;
+      A.scriptPose = P({ hy: 3, lean: -0.05, head: 0.08, aF: [1.2, 2.6], aB: [0.3, 0.2], fF: [12, 0], fB: [-12, 0], jaw: chew });
     };
   };
 
@@ -1247,8 +1337,8 @@ FATAL.add(K => {
     };
   };
 
-  // ---------- GEORGE H. W. BUSH: Birthday Jump ----------
-  // He grabs the loser and they rocket out of sight. Only one parachute opens.
+  // ---------- GEORGE H. W. BUSH: No New Chutes ----------
+  // Read my lips. He grabs the loser and they rocket out of sight. Only one parachute opens.
   S.bush = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR;
     let chute = 0, hh = 120, vy = 0, splat = null, plane = -1, landed = false;
@@ -1285,13 +1375,13 @@ FATAL.add(K => {
       g.restore();
       g.fillStyle = 'rgba(0,0,0,0.3)'; for (let i = 0; i < 8; i++) { const xm = x - w + (i + 0.5) * w / 4; g.beginPath(); g.ellipse(xm, yb - 1.5 * sc, w / 8, 2 * sc, 0, 0, PI); g.fill(); }
     } });
-    s.at(0.5, () => { api.bubble('HAPPY BIRTHDAY TO ME!', A.x, F - 175, { size: 11, fill: 'white' }); });
+    s.at(0.5, () => { A.st2.young = 1; api.bubble('READ MY LIPS...', A.x, F - 175, { size: 11, fill: 'white' }); });
     s.at(0.9, () => { api.sfx('whoosh'); api.sfx('big'); api.shake(6); FX.dust(A.x, F, 20); hh = api.hurtH(V); A.ro.noShadow = true; V.ro.noShadow = true; });
     s.at(1.6, () => { plane = 0; api.sfx('horn'); });
     s.at(2.6, () => { V.y = -260; vy = 200; api.sfx('whoosh'); });
     // then Bush, full size, drifting down out of the sky right on top of what's left
     s.at(3.3, () => { A.y = 20; A.x = V.x - A.face * 22 * k; chute = 1; api.sfx('whoosh'); });
-    s.at(6.6, () => { s.done = true; });
+    s.at(6.6, () => { A.st2.young = 0; s.done = true; });
     s.tick = (t, dt) => {
       if (t < 0.5) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 34 * k, dt, api, 110); return; }
       if (plane >= 0 && plane <= 1) plane += dt / 1.4;
@@ -1322,7 +1412,7 @@ FATAL.add(K => {
       if (landed) {
         A.y = F; const lt = t;
         A.scriptPose = P({ hy: 0, lean: 0, head: 0.08, aF: [1.35, 2.6], aB: [0.25, 0.8], fF: [6, 0], fB: [-6, -7], jaw: 0.1 });
-        if (!s.said) { s.said = 1; api.bubble('NOT BAD FOR NINETY.', A.x, F - 175, { size: 11, life: 1.8, fill: 'gold' }); }
+        if (!s.said) { s.said = 1; api.bubble('NO NEW CHUTES.', A.x, F - 175, { size: 13, life: 1.8, fill: 'gold' }); }
         chute = Math.max(0.15, chute - dt * 1.2);
       }
     };
@@ -1336,7 +1426,7 @@ FATAL.add(K => {
     const PA = () => V.x0, PB = () => V.x0 - sd * 64, PV = () => V.x0 - sd * 32;
     prop({ layer: 'back', draw(g) {
       if (drop <= -259) return;
-      const px = PV(), py = F - 104 + drop, L = 32, ax = px + sd * L * Math.cos(tilt), ay = py + L * Math.sin(tilt) * sd * -1, bx = px - sd * L * Math.cos(tilt), by = py - L * Math.sin(tilt) * sd * -1;
+      const px = PV(), py = F - 124 + drop, L = 32, ax = px + sd * L * Math.cos(tilt), ay = py + L * Math.sin(tilt) * sd * -1, bx = px - sd * L * Math.cos(tilt), by = py - L * Math.sin(tilt) * sd * -1;
       // the post and the base
       g.fillStyle = '#b8902c'; g.fillRect(px - 3, py, 6, F - py); g.fillStyle = '#e8c860'; g.fillRect(px - 1, py, 2, F - py); g.fillStyle = '#b8902c'; g.fillRect(px - 16, F - 6, 32, 6); R.ball(g, px, py - 6, 5, '#e8c860');
       R.line(g, ax, ay, bx, by, '#c8a040', 4); R.line(g, ax, ay - 1.4, bx, by - 1.4, '#f0d880', 1);
@@ -1349,7 +1439,7 @@ FATAL.add(K => {
       if (!doc) return;
       g.save(); g.translate(docX, docY); g.rotate(PI / 2); g.fillStyle = '#ecdfba'; g.fillRect(-24, -8, 48, 16); g.fillStyle = '#c8b890'; g.fillRect(-24, -8, 4, 16); g.fillRect(20, -8, 4, 16); g.fillStyle = '#8a1a1a'; g.fillRect(-2, -8.6, 4, 17.2); g.restore();
     } });
-    s.at(0.5, () => { V.x0 = V.x; api.sfx('whoosh'); api.bubble('CHECKS...', A.x, F - 150, { size: 12, fill: 'white' }); });
+    s.at(0.5, () => { V.x0 = V.x; api.sfx('whoosh'); api.bubble('CHECKS...', A.x + sd * 20, F - 150, { size: 12, fill: 'white' }); });
     s.at(1.15, () => { api.sfx('clang'); api.shake(5); });
     s.at(1.4, () => { doc = 1; api.sfx('whoosh'); });
     s.at(2.2, () => { api.sfx('thud'); api.sfx('clang'); api.shake(10); });
@@ -1358,14 +1448,17 @@ FATAL.add(K => {
     s.at(4.4, () => api.bubble('...AND BALANCES.', A.x, F - 150, { size: 12, life: 1.6, fill: 'gold' }));
     s.at(6.0, () => { s.done = true; });
     s.tick = (t, dt) => {
-      if (t < 0.5) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - sd * 112 * k, dt, api, 110); return; }
+      if (t < 0.5) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - sd * 175, dt, api, 260); return; }
       drop = Math.min(0, -260 + ease(Math.min(1, (t - 0.5) / 0.65)) * 260);
       // the loser rides in pan A once it's down
       if (!flown) { V.scriptPose = PS.dizzy(V.t); if (t > 1.15) { V.y = Math.min(F, (s.panA || F) - 2); V.ro.noShadow = true; } }
       // Madison lifts the scroll and drops it in pan B
-      if (t >= 1.4 && t < 2.2) { const h = J(A, 'handFx'); docX = lerp(h[0], s.panBx || PB(), Math.max(0, (t - 1.8) / 0.4)); docY = lerp(h[1] - 26, (s.panB || F) - 24, Math.max(0, (t - 1.8) / 0.4) ** 2); A.scriptPose = P({ hy: 2, lean: -0.1, head: -0.15, aF: [2.7, 0.3], aB: [2.6, 0.4], fF: [8, 0], fB: [-8, 0] }); }
+      // Madison, well back from the scale, heaves the scroll up and over in an arc into pan B
+      if (t >= 1.4 && t < 2.2) { const h = J(A, 'handFx'), u = Math.max(0, (t - 1.75) / 0.45), tx = s.panBx || PB(), ty = (s.panB || F) - 24;
+        docX = lerp(h[0], tx, u); docY = lerp(h[1] - 26, ty, u) - Math.sin(u * PI) * 60;
+        A.scriptPose = u <= 0 ? P({ hy: 2, lean: -0.15, head: -0.15, aF: [2.9, 0.3], aB: [2.8, 0.4], fF: [8, 0], fB: [-8, 0] }) : P({ hy: 4, lean: 0.25, head: 0, aF: [1.9, 0.2], aB: [1.8, 0.3], fF: [12, 0], fB: [-8, 0] }); }
       else if (t >= 2.2) { docX = s.panBx || PB(); docY = (s.panB || F) - 24; A.scriptPose = PS.stance(A.t); }
-      tilt = t < 2.2 ? 0 : -ease(Math.min(1, (t - 2.2) / 0.12)) * 0.55;
+      tilt = t < 2.2 ? 0 : ease(Math.min(1, (t - 2.2) / 0.12)) * 0.55;   // pan B (the Constitution) drops, pan A (the loser) flies up
       if (flown && !landed) {
         vy += 1500 * dt; V.y += vy * dt; V.scriptPose = P({ hy: 0, lean: -0.3, head: -0.4, aF: [2.8 + Math.sin(t * 30) * 0.4, 0.3], aB: [2.6, 0.3], fF: [8, -10], fB: [-8, -6] });
         if (t > 3.5 && V.y >= F) {
@@ -1512,7 +1605,7 @@ FATAL.add(K => {
   S.ford = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR, sd = A.face;
     if (V.def.id === 'nixon') {
-      // a full, free and absolute pardon
+      // a full, free and absolute pardon: a handshake, then the paper. The banner calls it a PARDONALITY.
       let paper = 0;
       prop({ layer: 'front', draw(g) {
         if (!paper) return;
@@ -1520,16 +1613,19 @@ FATAL.add(K => {
         g.fillStyle = '#f2ead2'; g.fillRect(h[0] - 8, h[1] - 14, 16, 20); g.fillStyle = '#2a1a0a'; g.font = '4px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('PARDON', h[0], h[1] - 8); g.textAlign = 'left';
         g.fillStyle = 'rgba(40,40,40,0.4)'; for (let i = 0; i < 3; i++) g.fillRect(h[0] - 6, h[1] - 5 + i * 3, 12, 0.6); g.fillStyle = '#c8a040'; g.beginPath(); g.arc(h[0] + 4, h[1] + 3, 2, 0, PI * 2); g.fill();
       } });
-      s.at(0.6, () => { paper = 1; api.sfx('slash'); });
-      s.at(2.0, () => { paper = 2; api.sfx('ding'); });
-      s.at(2.4, () => api.bubble('I AM NOT A CROOK!', V.x, F - 175, { size: 11, life: 1.4, fill: 'gold' }));
-      // the call goes up in quotes: it's a "fatality"
-      s.at(5.8, () => { V.hidden = true; s.call = '"FATALITY"'; s.done = true; });
+      s.at(0.8, () => { api.sfx('punch'); api.bubble('NO HARD FEELINGS, DICK.', (A.x + V.x) / 2, F - 175, { size: 10, life: 1.4, fill: 'white' }); });
+      s.at(2.2, () => { paper = 1; api.sfx('slash'); api.bubble('A FULL, FREE AND ABSOLUTE PARDON.', A.x, F - 175, { size: 10, life: 1.4, fill: 'white' }); });
+      s.at(3.0, () => { paper = 2; api.sfx('ding'); });
+      s.at(3.4, () => api.bubble('I AM NOT A CROOK!', V.x, F - 175, { size: 11, life: 1.6, fill: 'gold' }));
+      s.at(6.4, () => { V.hidden = true; s.call = 'PARDONALITY'; s.done = true; });
       s.tick = (t, dt) => {
-        if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - sd * 46 * k, dt, api, 110); return; }
-        A.scriptPose = t < 2.0 ? P({ hy: 0, lean: 0.05, head: 0, aF: [1.5, 0.2], aB: [0.3, 0.2], fF: [6, 0], fB: [-6, 0] }) : PS.stance(A.t);
-        if (t < 2.0) V.scriptPose = PS.dizzy(V.t);
-        else if (t < 3.2) V.scriptPose = P({ hy: 0, lean: 0, head: -0.05, aF: [2.55, 0.12], aB: [2.55, 0.12], fF: [5, 0], fB: [-5, 0] });
+        if (t < 0.7) { V.scriptPose = PS.stance(V.t); walkTo(A, V.x - sd * 40 * k, dt, api, 110); return; }
+        const shake = t > 0.8 && t < 2.0 ? Math.sin(t * 16) * 0.15 : 0;
+        // the handshake, then Ford holds out the pardon and Nixon takes it
+        if (t < 2.0) { A.scriptPose = P({ hy: 2, lean: 0.1, head: 0.05, aF: [1.45 + shake, 0.15], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] }); V.scriptPose = P({ hy: 2, lean: 0.1, head: 0.05, aF: [1.45 + shake, 0.15], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] }); return; }
+        A.scriptPose = t < 3.0 ? P({ hy: 2, lean: 0.12, head: 0.05, aF: [1.5, 0.1], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] }) : PS.stance(A.t);
+        if (t < 3.0) V.scriptPose = P({ hy: 2, lean: 0.05, head: 0.1, aF: [lerp(0.3, 1.4, Math.min(1, (t - 2.4) / 0.5)), 0.15], aB: [0.3, 0.2], fF: [8, 0], fB: [-8, 0] });
+        else if (t < 4.4) V.scriptPose = P({ hy: 0, lean: 0, head: -0.05, aF: [2.55, 0.12], aB: [2.55, 0.12], fF: [5, 0], fB: [-5, 0] });
         else { V.face = sd; walkTo(V, V.x + sd * 400, dt, api, 120); }
       };
       return;

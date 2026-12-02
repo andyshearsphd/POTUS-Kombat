@@ -489,26 +489,172 @@
   // =====================================================================================
   // LINCOLN MEMORIAL REFLECTING POOL: on the steps at night, the monument down the water
   // =====================================================================================
-  function reflecting(B, F) {
-    setSeed(61);
-    vg(B, 0, 0, BW, FY, ['#04060e', '#0c1428', '#1a2a48', '#2a3a58']);
-    stars(B, 150, 100); moon(B, 300, 40, 9);
-    // the obelisk, its red lights, the long pool
-    const ox = CX + 170;
-    B.fillStyle = '#d8d4c8'; B.beginPath(); B.moveTo(ox - 7, 130); B.lineTo(ox - 5, 52); B.lineTo(ox, 44); B.lineTo(ox + 5, 52); B.lineTo(ox + 7, 130); B.fill();
-    hgf(B, ox - 7, 44, 14, 86, ['rgba(0,0,0,0)', 'rgba(255,255,255,0.15)', 'rgba(0,0,0,0.4)']);
-    glow(B, ox, 70, 80, 'rgba(200,210,240,0.2)');
-    treeline(B, 132, 40, '#0e1810', 8, 18);
-    vg(B, 0, 132, BW, FY - 132 - 18, ['#14203a', '#0a1222']);
-    // reflection of the obelisk
-    B.globalAlpha = 0.35; B.fillStyle = '#d8d4c8'; B.beginPath(); B.moveTo(ox - 9, 134); B.lineTo(ox - 5, 166); B.lineTo(ox + 5, 166); B.lineTo(ox + 9, 134); B.fill(); B.globalAlpha = 1;
-    for (let i = 0; i < 60; i++) { B.fillStyle = 'rgba(200,210,240,0.12)'; B.fillRect(rr(0, BW), rr(134, FY - 20), rr(6, 24), 0.7); }
-    // the steps with lamp posts
-    for (let i = 0; i < 4; i++) { B.fillStyle = shade('#c8c4b8', -0.3 + i * 0.06); B.fillRect(0, FY - 18 + i * 4.5, BW, 4.5); B.fillStyle = 'rgba(0,0,0,0.3)'; B.fillRect(0, FY - 18 + i * 4.5, BW, 1); }
-    for (const x of [100, 400, 880, 1180]) lamp(B, x, FY - 18, 50);
+
+
+  // =====================================================================================
+  // THE WHITE HOUSE PRESS ROOM (the James S. Brady Briefing Room): the blue backdrop with the oval White House
+  // sign, the podium with the seal, a press secretary frozen behind it in silence, and rows of reporters
+  // =====================================================================================
+  const PRESS = { rows: [0, 1, 2].map(r => ({ rail: FY - 6 - r * 22, Hs: 92 - r * 14 })), seats: [] };
+  (() => { let n = 0; for (let r = 0; r < 3; r++) for (let x = 70 + (r % 2) * 30; x < BW - 40; x += 62 - r * 4) {
+    if (Math.abs(x - CX) < 70 && r < 2) continue;
+    n++; PRESS.seats.push({ r, x, coat: ['#1a1c24', '#2a2e3a', '#3a2a2a', '#22283a', '#4a4a52', '#2a3a2e'][n % 6], shirt: ['#f0ece4', '#c8d8ec', '#f4e8e0'][n % 3], tie: n % 3 === 1 ? null : ['#8a1a24', '#1a2a6a', '#5a5a20'][n % 3], skin: SKINS[n % 6], hair: ['#1a1208', '#8a6a48', '#c8c4bc', '#3a2a1a', '#d8c088'][n % 5], style: n % 4, ph: n * 1.7, eager: (n * 0.37) % 0.6, cheer: n % 3 ? 'wave' : 'clap', pad: n % 2 }); } })();
+  function pressroom(B, F) {
+    setSeed(311);
+    vg(B, 0, 0, BW, FY, ['#0e1220', '#1a2238', '#141a2a']);
+    // lighting grid in the ceiling
+    for (let x = 20; x < BW; x += 60) { B.fillStyle = '#0a0a0e'; B.fillRect(x, 8, 22, 8); glow(B, x + 11, 18, 30, 'rgba(255,240,210,0.25)'); }
+    // the blue drapes and the backdrop panel with the oval White House sign
+    drape(B, CX - 300, 26, 600, FY - 50, '#1c3a7a');
+    vg(B, CX - 120, 36, 240, 104, ['#24468e', '#1c3a7a', '#162e64']);
+    B.strokeStyle = '#c8a040'; B.lineWidth = 1.2; B.strokeRect(CX - 118, 38, 236, 100);
+    B.fillStyle = '#e8ecf4'; B.beginPath(); B.ellipse(CX, 74, 52, 24, 0, 0, PI * 2); B.fill(); B.fillStyle = '#1c3a7a'; B.beginPath(); B.ellipse(CX, 74, 49, 21.5, 0, 0, PI * 2); B.fill();
+    // the White House itself, simplified, in the oval
+    B.fillStyle = '#e8ecf4'; B.fillRect(CX - 26, 70, 52, 12); B.beginPath(); B.moveTo(CX - 12, 70); B.lineTo(CX, 62); B.lineTo(CX + 12, 70); B.fill(); for (let i = 0; i < 6; i++) B.fillRect(CX - 10 + i * 4, 70, 1.4, 12);
+    B.fillStyle = '#e8ecf4'; B.font = '7px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.fillText('THE WHITE HOUSE', CX, 92); B.font = '5px Anton, Impact, sans-serif'; B.fillText('WASHINGTON', CX, 99); B.textAlign = 'left';
+    // flags either side of the backdrop
+    poleFlag(B, CX - 150, 40, -1, 'us', { w: 34, h: 60, foot: FY - 70 }); poleFlag(B, CX + 150, 40, 1, 'us', { w: 34, h: 60, foot: FY - 70 });
+    // TV cameras on the riser at the back of the room, either side
+    for (const x of [90, BW - 90]) { B.fillStyle = '#18181c'; B.fillRect(x - 40, FY - 100, 80, 14); for (let i = 0; i < 3; i++) { const cx = x - 26 + i * 26; B.fillStyle = '#2a2a30'; B.fillRect(cx - 9, FY - 122, 22, 14); B.fillStyle = '#0a0a0c'; B.beginPath(); B.arc(cx + 15, FY - 115, 4, 0, PI * 2); B.fill(); R.line(B, cx, FY - 108, cx, FY - 100, '#222', 2); } }
     vignette(B, BW);
-    // marble plaza
-    pfloor(F, 'stone', '#b8b4a8', '#6a6860', { rows: 7, span: 60 });
+    // carpet: deep blue with a fine pattern
+    vg(F, 0, FY, AWX, H - FY, ['#1c2440', '#121830']); speckle(F, 0, FY, AWX, H - FY, 2000, 0.2, 0.1);
+    const dg = F.createLinearGradient(0, FY, 0, FY + 20); dg.addColorStop(0, 'rgba(0,0,0,0.45)'); dg.addColorStop(1, 'rgba(0,0,0,0)'); F.fillStyle = dg; F.fillRect(0, FY, AWX, 20);
+  }
+  // the press secretary behind the podium: standing in silence, looking from side to side, now and then a shrug
+  function pressSecretary(g, t) {
+    const x = CX, rail = 128, Hs = 70, shrug = Math.max(0, Math.sin(t * 0.7)) > 0.92 ? 1 : 0;
+    member(g, x, rail, Hs, { coat: '#1a1c24', shirt: '#f0ece4', tie: '#1a2a6a', skin: SKINS[0], hair: '#3a2a1a', style: 0, ph: 0, cheer: 'clap' }, 0, t);
+    // eyes darting
+    const look = Math.sin(t * 1.3) * 1.2; g.fillStyle = '#f4f0e8'; g.fillRect(x - 3.2, rail - Hs * 0.42, 2.4, 1.6); g.fillRect(x + 0.8, rail - Hs * 0.42, 2.4, 1.6); g.fillStyle = '#0a0806'; g.fillRect(x - 2.6 + look * 0.4, rail - Hs * 0.42, 1, 1.6); g.fillRect(x + 1.4 + look * 0.4, rail - Hs * 0.42, 1, 1.6);
+    if (shrug) { g.strokeStyle = SKINS[0]; g.lineWidth = 2; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x + sd * 8, rail - 20); g.lineTo(x + sd * 16, rail - 26); g.stroke(); } }
+    // the podium with the presidential seal
+    g.fillStyle = '#3a2412'; g.beginPath(); g.moveTo(x - 20, rail - 18); g.lineTo(x + 20, rail - 18); g.lineTo(x + 16, FY - 26); g.lineTo(x - 16, FY - 26); g.closePath(); g.fill();
+    g.fillStyle = '#4a2e18'; g.fillRect(x - 22, rail - 21, 44, 4); R.ball(g, x, rail + 4, 9, '#c8a040'); R.ball(g, x, rail + 4, 7.6, '#1e2a5a'); g.fillStyle = '#e8d090'; g.beginPath(); g.moveTo(x, rail - 1); g.lineTo(x - 5, rail + 4); g.lineTo(x, rail + 9); g.lineTo(x + 5, rail + 4); g.fill();
+    for (const sd of [-1, 1]) R.line(g, x + sd * 6, rail - 21, x + sd * 9, rail - 32, '#222', 1);
+    if (Math.sin(t * 0.9) > 0.6) TXT.draw(g, '...', x + 14, rail - Hs * 0.62, { size: 9, fill: 'white', italic: false });
+  }
+
+  // =====================================================================================
+  // INSIDE THE LINCOLN MEMORIAL, AT NIGHT: the seated Lincoln in the middle, lit from below, between the
+  // Ionic columns, the inscription above, tourists crowding in to watch
+  // =====================================================================================
+  function lincolnmem(B, F) {
+    setSeed(1922);
+    vg(B, 0, 0, BW, FY, ['#141416', '#24221e', '#1c1a16', '#121110']);
+    marble(B, 0, 20, BW, FY - 20, '#6a665c');
+    // the ceiling beams and the inner columns
+    for (let x = 0; x < BW; x += 46) { B.fillStyle = 'rgba(0,0,0,0.25)'; B.fillRect(x, 0, 30, 18); B.fillStyle = 'rgba(255,240,210,0.08)'; B.fillRect(x + 2, 2, 26, 3); }
+    for (const x of [60, 200, 340, 940, 1080, 1220]) column(B, x, 22, FY - 8, 24, '#8a867a');
+    // the chamber behind the statue, warm light
+    vg(B, CX - 200, 20, 400, FY - 30, ['#2e2a22', '#3a342a', '#24201a']); glow(B, CX, 110, 200, 'rgba(255,220,160,0.18)');
+    // the inscription
+    B.fillStyle = '#b8a880'; B.font = '7px Anton, Impact, sans-serif'; B.textAlign = 'center';
+    ['IN THIS TEMPLE', 'AS IN THE HEARTS OF THE PEOPLE', 'FOR WHOM HE SAVED THE UNION', 'THE MEMORY OF ABRAHAM LINCOLN', 'IS ENSHRINED FOREVER'].forEach((l, i) => B.fillText(l, CX - 150 + (i > 2 ? 300 : 0), 40 + (i % 3) * 8)); B.textAlign = 'left';
+    // the statue: the great marble chair with fasces at the front corners, the seated figure, a pedestal
+    const sx = CX, base = FY - 52;
+    B.fillStyle = '#9a968a'; B.fillRect(sx - 84, base, 168, FY - 30 - base); B.fillStyle = 'rgba(0,0,0,0.3)'; B.fillRect(sx - 84, base, 168, 3);
+    B.save(); B.translate(sx, base); B.scale(0.9, 0.9); B.translate(-sx, -base);
+    B.fillStyle = '#b8b4a8'; B.fillRect(sx - 70, base - 20, 140, 20); B.fillStyle = 'rgba(0,0,0,0.25)'; B.fillRect(sx - 70, base - 4, 140, 4);
+    vg(B, sx - 60, base - 96, 120, 76, ['#8a867a', '#7a766a', '#5a564c']);
+    for (const sd of [-1, 1]) { B.fillStyle = '#c0bcb0'; B.fillRect(sx + sd * 54 - 6, base - 70, 12, 50); for (let i = 0; i < 6; i++) B.fillRect(sx + sd * 54 - 6, base - 66 + i * 8, 12, 1); B.fillStyle = 'rgba(0,0,0,0.2)'; B.fillRect(sx + sd * 54 - 6, base - 70, 3, 50); }
+    // a draped flag over the chair back
+    B.fillStyle = '#c8c4b8'; B.beginPath(); B.moveTo(sx - 58, base - 96); B.quadraticCurveTo(sx - 70, base - 60, sx - 62, base - 40); B.lineTo(sx - 50, base - 60); B.fill();
+    // the figure: legs, knees forward, the coat, hands on the arms of the chair, the head
+    B.fillStyle = '#e4e0d4';
+    B.fillRect(sx - 22, base - 50, 16, 30); B.fillRect(sx + 6, base - 50, 16, 30);
+    B.beginPath(); B.ellipse(sx - 14, base - 20, 10, 5, 0, 0, PI * 2); B.ellipse(sx + 14, base - 20, 10, 5, 0, 0, PI * 2); B.fill();
+    B.beginPath(); B.moveTo(sx - 30, base - 90); B.lineTo(sx + 30, base - 90); B.lineTo(sx + 34, base - 46); B.lineTo(sx - 34, base - 46); B.closePath(); B.fill();
+    B.fillStyle = '#ccc8bc'; B.fillRect(sx - 30, base - 52, 60, 8); B.fillRect(sx - 3, base - 88, 6, 38);
+    for (const sd of [-1, 1]) { B.fillStyle = '#d8d4c8'; B.fillRect(sx + sd * 38 - 5, base - 76, 10, 30); B.beginPath(); B.ellipse(sx + sd * 40, base - 46, 6, 4, 0, 0, PI * 2); B.fill(); }
+    B.fillStyle = '#e8e4d8'; B.fillRect(sx - 6, base - 98, 12, 9); B.beginPath(); B.ellipse(sx, base - 108, 10, 13, 0, 0, PI * 2); B.fill();
+    B.fillStyle = '#c8c4b8'; B.beginPath(); B.ellipse(sx, base - 100, 10, 6, 0, 0, PI); B.fill(); B.beginPath(); B.ellipse(sx, base - 117, 10, 5, 0, PI, 0); B.fill();
+    B.fillStyle = 'rgba(60,50,40,0.45)'; B.fillRect(sx - 5, base - 111, 3, 1.4); B.fillRect(sx + 2, base - 111, 3, 1.4); B.fillRect(sx - 0.7, base - 109, 1.4, 4);
+    hgf(B, sx - 70, base - 120, 140, 120, ['rgba(0,0,0,0.25)', 'rgba(255,240,210,0)', 'rgba(255,240,210,0.08)', 'rgba(0,0,0,0.3)']);
+    B.restore();
+    glow(B, sx, base - 60, 90, 'rgba(255,235,190,0.12)');
+    // night: the outer hall falls off into darkness
+    hgf(B, 0, 0, BW, FY, ['rgba(0,0,8,0.75)', 'rgba(0,0,8,0.35)', 'rgba(0,0,0,0)', 'rgba(0,0,8,0.35)', 'rgba(0,0,8,0.75)']);
+    // the low wall where the tourists stand
+    B.fillStyle = '#8a867c'; B.fillRect(0, FY - 30, BW, 8); B.fillStyle = 'rgba(255,255,255,0.1)'; B.fillRect(0, FY - 30, BW, 1.5);
+    vignette(B, BW);
+    pfloor(F, 'stone', '#b4b0a4', '#6a665c', { rows: 7, span: 56 });
+  }
+  const TOURISTS = Array.from({ length: 22 }, (_, i) => ({ x: 30 + i * 58 + (i % 3) * 7, h: 32 + (i % 4) * 4, c: ['#2a3a5a', '#5a2a2a', '#3a4a2a', '#4a3a5a', '#1a1a1e', '#6a5a3a'][i % 6], skin: SKINS[i % 6], ph: i * 1.3, phone: i % 4 === 1, kid: i % 7 === 3 }));
+  function tourist(g, p, t, hype) {
+    const h = p.kid ? p.h * 0.65 : p.h, base = FY - 22, up = hype > 0.3 + (p.ph % 0.4) ? Math.abs(Math.sin(t * 7 + p.ph)) : 0, x = p.x;
+    g.fillStyle = p.c; g.beginPath(); g.moveTo(x - h * 0.17, base); g.lineTo(x - h * 0.18, base - h * 0.62); g.quadraticCurveTo(x, base - h * 0.7, x + h * 0.18, base - h * 0.62); g.lineTo(x + h * 0.17, base); g.fill();
+    g.fillStyle = p.skin; g.beginPath(); g.ellipse(x, base - h * 0.76, h * 0.09, h * 0.11, 0, 0, PI * 2); g.fill();
+    g.fillStyle = '#1a1410'; g.beginPath(); g.ellipse(x, base - h * 0.82, h * 0.095, h * 0.06, 0, PI, 0); g.fill();
+    for (const sd of [-1, 1]) {
+      const raise = up > 0 && (sd > 0 || !p.phone);
+      R.line(g, x + sd * h * 0.16, base - h * 0.58, x + sd * h * (raise ? 0.22 : 0.18), base - h * (raise ? 0.9 + up * 0.08 : 0.3), p.c, h * 0.07);
+      if (p.phone && sd < 0) { g.fillStyle = '#0a0a0c'; g.fillRect(x - h * 0.24, base - h * 0.98, h * 0.08, h * 0.12); if (Math.sin(t * 3 + p.ph) > 0.97) glow(g, x - h * 0.2, base - h * 0.92, 10, 'rgba(255,255,255,0.8)'); }
+    }
+  }
+
+  // =====================================================================================
+  // CAMP DAVID: the woods of the Catoctin Mountains at dusk, Aspen Lodge behind, the flag, a Marine
+  // sentry box, lamps along the path: the retreat in the trees
+  // =====================================================================================
+  function campdavid(B, F) {
+    setSeed(1942);
+    vg(B, 0, 0, BW, FY, ['#1a1a2e', '#3a2e44', '#6a4a4a', '#2a2a2a']);
+    stars(B, 60, 50);
+    treeline(B, 120, 70, '#141e16', 30, 70);
+    for (let i = 0; i < 26; i++) tree(B, rr(0, BW), rr(130, 150), rr(60, 110), '#1a2a1c', 'rgba(255,200,140,0.06)');
+    // Aspen Lodge: a long low lodge of dark timber and fieldstone, a stone chimney, warm windows, the deck
+    const lx = CX - 210, ly = FY - 34, lw = 420;
+    B.fillStyle = '#2a1e14'; B.beginPath(); B.moveTo(lx - 20, ly - 66); B.lineTo(lx + lw / 2, ly - 104); B.lineTo(lx + lw + 20, ly - 66); B.closePath(); B.fill();
+    B.fillStyle = 'rgba(255,220,170,0.08)'; B.beginPath(); B.moveTo(lx - 20, ly - 66); B.lineTo(lx + lw / 2, ly - 104); B.lineTo(lx + lw / 2, ly - 100); B.lineTo(lx - 14, ly - 64); B.fill();
+    vg(B, lx, ly - 66, lw, 66, ['#4a3420', '#3a2818']); for (let y = ly - 62; y < ly; y += 6) { B.fillStyle = 'rgba(0,0,0,0.3)'; B.fillRect(lx, y, lw, 1); }
+    stones(B, lx, ly - 22, lw, 22, '#6a6258');
+    for (let i = 0; i < 7; i++) { const wx = lx + 22 + i * 58; B.fillStyle = '#ffd890'; B.fillRect(wx, ly - 56, 30, 24); B.fillStyle = '#3a2616'; B.fillRect(wx + 14, ly - 56, 2, 24); B.fillRect(wx, ly - 45, 30, 2); glow(B, wx + 15, ly - 44, 40, 'rgba(255,200,120,0.25)'); }
+    B.fillStyle = '#5a5248'; B.fillRect(lx + lw - 70, ly - 130, 30, 130); stones(B, lx + lw - 70, ly - 130, 30, 130, '#6a6258');
+    for (let i = 0; i < 4; i++) { B.fillStyle = `rgba(200,200,210,${0.15 - i * 0.03})`; B.beginPath(); B.arc(lx + lw - 55 + i * 9, ly - 140 - i * 12, 7 + i * 3, 0, PI * 2); B.fill(); }
+    // the deck rail
+    B.fillStyle = '#3a2818'; B.fillRect(lx - 30, ly - 4, lw + 60, 4); for (let x = lx - 30; x < lx + lw + 30; x += 12) B.fillRect(x, ly - 18, 2.4, 16); B.fillRect(lx - 30, ly - 20, lw + 60, 3);
+    // the flag on its pole and the sign by the path
+    poleFlag(B, 120, 50, 1, 'us', { w: 40, h: 64, foot: FY - 20 });
+    B.fillStyle = '#3a2a1a'; B.fillRect(BW - 214, FY - 60, 4, 40); B.fillRect(BW - 150, FY - 60, 4, 40); B.fillStyle = '#e8dcc0'; B.fillRect(BW - 222, FY - 76, 84, 22); B.strokeStyle = '#3a2a1a'; B.lineWidth = 2; B.strokeRect(BW - 222, FY - 76, 84, 22);
+    B.fillStyle = '#1e2a5a'; B.font = '10px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.fillText('CAMP DAVID', BW - 180, FY - 61); B.textAlign = 'left';
+    // the Marine sentry box and lamps along the walk
+    B.fillStyle = '#e8e4d8'; B.fillRect(BW - 90, FY - 70, 30, 48); B.fillStyle = '#1e2a3a'; B.fillRect(BW - 86, FY - 62, 22, 18); B.fillStyle = '#3a3a3a'; B.beginPath(); B.moveTo(BW - 94, FY - 70); B.lineTo(BW - 75, FY - 80); B.lineTo(BW - 56, FY - 70); B.fill();
+    for (const x of [260, 520, 760, 1010]) lamp(B, x, FY - 18, 46);
+    fog(B, FY - 60, 40, 'rgba(160,150,170,0.08)');
+    vignette(B, BW);
+    // the flagstone walk and pine needles
+    grassFloor(F, '#2a2e1c', '#161a10', { light: 'rgba(200,180,120,0.12)' });
+    for (let i = 0; i < 60; i++) { F.fillStyle = `rgba(150,140,120,${rr(0.25, 0.5)})`; F.beginPath(); F.ellipse(rr(0, AWX), FY + rr(6, H - FY), rr(10, 22), rr(2, 4), 0, 0, PI * 2); F.fill(); }
+  }
+
+  // =====================================================================================
+  // THE LIBERTY BELL CHAMBER (boss stage): the glass hall in Philadelphia at night, Independence Hall's
+  // tower through the window, and the Bell's empty yoke and stand, because the Bell has come down to fight
+  // =====================================================================================
+  function bellchamber(B, F) {
+    setSeed(1752);
+    vg(B, 0, 0, BW, FY, ['#060810', '#0e1424', '#1a2236']);
+    // the glass wall: Independence Hall's brick tower and white steeple outside, lit up
+    const tx = CX + 10;
+    B.fillStyle = '#5a2a1e'; B.fillRect(tx - 40, 60, 80, FY - 90); bricks(B, tx - 40, 60, 80, FY - 90, '#6a3022');
+    B.fillStyle = '#e8e4dc'; B.fillRect(tx - 26, 26, 52, 36); B.fillRect(tx - 18, 4, 36, 24); B.beginPath(); B.moveTo(tx - 10, 4); B.lineTo(tx, -30); B.lineTo(tx + 10, 4); B.fill();
+    B.fillStyle = '#e8e4dc'; B.beginPath(); B.arc(tx, 42, 10, 0, PI * 2); B.fill(); B.fillStyle = '#1a1a1a'; B.beginPath(); B.arc(tx, 42, 8, 0, PI * 2); B.fill(); R.line(B, tx, 42, tx, 36, '#e8e4dc', 1); R.line(B, tx, 42, tx + 5, 44, '#e8e4dc', 1);
+    glow(B, tx, 60, 140, 'rgba(255,220,160,0.25)');
+    for (let x = 0; x < BW; x += 64) { B.fillStyle = 'rgba(200,220,255,0.05)'; B.fillRect(x, 0, 62, FY - 30); B.fillStyle = '#1a1e26'; B.fillRect(x + 62, 0, 2, FY - 30); }
+    B.fillStyle = 'rgba(200,220,255,0.06)'; for (let i = 0; i < 12; i++) { const x = rr(0, BW); B.beginPath(); B.moveTo(x, 0); B.lineTo(x + 30, 0); B.lineTo(x - 30, FY - 30); B.lineTo(x - 60, FY - 30); B.fill(); }
+    // the stand where the Bell hangs: a heavy timber frame and the yoke, now empty, the chains hanging loose
+    const bx = CX - 300;
+    B.fillStyle = '#3a2412'; B.fillRect(bx - 50, FY - 120, 12, 100); B.fillRect(bx + 38, FY - 120, 12, 100); B.fillRect(bx - 56, FY - 128, 112, 12);
+    B.fillStyle = '#4a3018'; B.fillRect(bx - 34, FY - 112, 68, 12); B.fillStyle = '#2a2a2e'; for (const x of [-24, 18]) B.fillRect(bx + x, FY - 114, 3, 16);
+    for (const x of [-12, 12]) { R.line(B, bx + x, FY - 100, bx + x * 1.4, FY - 64, '#4a4a52', 1.4); }
+    B.fillStyle = '#e8dcc0'; B.font = '6px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.fillText('THE LIBERTY BELL', bx, FY - 30); B.font = '5px Anton, Impact, sans-serif'; B.fillText('(TEMPORARILY AWAY)', bx, FY - 23); B.textAlign = 'left';
+    // the inscription along the wall
+    B.fillStyle = '#c8b890'; B.font = '8px Anton, Impact, sans-serif'; B.textAlign = 'center'; B.fillText('PROCLAIM LIBERTY THROUGHOUT ALL THE LAND UNTO ALL THE INHABITANTS THEREOF', CX + 260, FY - 40); B.textAlign = 'left';
+    // stanchions and ropes
+    for (let x = 0; x < BW; x += 90) { B.fillStyle = '#8a8a92'; B.fillRect(x - 1.5, FY - 22, 3, 20); R.ball(B, x, FY - 23, 2.4, '#b8b8c0'); B.strokeStyle = '#1a1e3a'; B.lineWidth = 2; B.beginPath(); B.moveTo(x, FY - 18); B.quadraticCurveTo(x + 45, FY - 8, x + 90, FY - 18); B.stroke(); }
+    vignette(B, BW);
+    pfloor(F, 'stone', '#5a5a5e', '#2a2a2e', { rows: 7, span: 64 });
   }
   // =====================================================================================
   // THE SITUATION ROOM: walnut paneling, a wall of screens and world clocks, the long conference table
@@ -1090,6 +1236,16 @@
   }
 
   function live(g, id, t, info) {
+    if (id === 'pressroom') {
+      // the reporters: hands up and waving as the fight heats up; flashbulbs; the press secretary says nothing
+      const hype = info.hype || 0;
+      pressSecretary(g, t);
+      for (let r = PRESS.rows.length - 1; r >= 0; r--) { const row = PRESS.rows[r]; for (const p of PRESS.seats) if (p.r === r) { const up = Math.max(0, Math.min(1, (hype * 1.2 + 0.15 - p.eager) * 4)); member(g, p.x, row.rail, row.Hs, p, up, t); if (p.pad && up < 0.5) { g.fillStyle = '#f4f0e0'; g.fillRect(p.x - row.Hs * 0.08, row.rail - row.Hs * 0.16, row.Hs * 0.1, row.Hs * 0.08); } }
+        g.fillStyle = '#26262c'; g.fillRect(0, row.rail - 2, BW, 6); g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(0, row.rail - 2, BW, 1); }
+      if (Math.random() < 0.03 + hype * 0.12) glow(g, rr(0, BW), rr(FY - 110, FY - 30), 16, 'rgba(255,255,255,0.85)');
+    }
+    if (id === 'lincolnmem') { const hype = info.hype || 0; for (const p of TOURISTS) tourist(g, p, t, hype); }
+    if (id === 'bellchamber') { glow(g, CX - 300, FY - 90, 60 + Math.sin(t * 2) * 10, 'rgba(255,200,120,0.08)'); }
     if (id === 'oval') {
       // lightning lights up the windows every few seconds
       const ph = (t * 0.37) % 1, flash = ph < 0.05 ? 1 - ph / 0.05 : ph > 0.08 && ph < 0.1 ? 0.6 : 0;
@@ -1116,10 +1272,6 @@
     if (id === 'gettysburg') {
       for (let i = 0; i < 8; i++) { const x = (i * 180 + t * 10) % (BW + 200) - 100, y = 130 + Math.sin(t * 0.5 + i) * 10; g.fillStyle = 'rgba(200,180,160,0.1)'; g.beginPath(); g.ellipse(x, y, 90, 16, 0, 0, PI * 2); g.fill(); }
       const ph = (t * 0.23) % 1; if (ph < 0.04) { const fx = 1140 - ph * 400; glow(g, fx, 140, 50, `rgba(255,200,120,${0.7 * (1 - ph / 0.04)})`); }
-    }
-    if (id === 'reflecting') {
-      const ox = CX + 170; for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(220,225,240,0.25)'; g.fillRect(ox - 8 + Math.sin(t * 2 + i) * 3, 138 + i * 5, 16 - i * 2, 0.8); }
-      if (Math.floor(t * 1.5) % 2) for (const y of [50, 52]) glow(g, ox + (y === 50 ? -2 : 2), y, 4, 'rgba(255,40,30,1)');
     }
     if (id === 'sitroom') {
       // the screens: crosshair and target box breathing on the feed, the radar sweeping, the ticker crawling
@@ -1204,7 +1356,7 @@
 
   const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
   // tune: the arena's fight music, by its place in GAME.tunes (0 Yankee Doodle, 1 Hail to the Chief,
-  // 2 America the Beautiful, 3 Shenandoah, 4 John Brown's Body)
+  // 2 America the Beautiful, 3 Shenandoah, 4 John Brown's Body, 5 God Save the King)
   const YANKEE = 0, CHIEF = 1, BEAUTIFUL = 2, SHENANDOAH = 3, JOHNBROWN = 4;
   // the Debate Stage is only for presidents who ran against each other: general elections and fights for the nomination
   const RIVALS = [['adams', 'jefferson'], ['taft', 'teddy'], ['taft', 'wilson'], ['teddy', 'wilson'], ['hoover', 'fdr'], ['jfk', 'nixon'], ['jfk', 'lbj'], ['ford', 'carter'], ['ford', 'reagan'], ['carter', 'reagan'], ['reagan', 'bush']];
@@ -1213,7 +1365,10 @@
     rushmore: { name: 'MOUNT RUSHMORE', draw: rushmore, tune: BEAUTIFUL },
     valleyforge: { name: 'VALLEY FORGE', draw: valleyforge, tune: YANKEE },
     gettysburg: { name: 'GETTYSBURG', draw: gettysburg, tune: JOHNBROWN },
-    reflecting: { name: 'THE REFLECTING POOL', draw: reflecting, tune: SHENANDOAH },
+    pressroom: { name: 'THE PRESS ROOM', draw: pressroom, tune: CHIEF },
+    lincolnmem: { name: 'THE LINCOLN MEMORIAL', draw: lincolnmem, tune: SHENANDOAH },
+    campdavid: { name: 'CAMP DAVID', draw: campdavid, tune: BEAUTIFUL },
+    bellchamber: { name: 'THE LIBERTY BELL CHAMBER', draw: bellchamber, tune: YANKEE },
     sitroom: { name: 'THE SITUATION ROOM', draw: situation, tune: CHIEF },
     rotunda: { name: 'THE CAPITOL ROTUNDA', draw: rotunda, tune: YANKEE },
     house: { name: 'JOINT SESSION OF CONGRESS', draw: house, tune: CHIEF },
@@ -1223,7 +1378,7 @@
     yosemite: { name: 'YOSEMITE VALLEY', draw: yosemite, tune: BEAUTIFUL },
     debate: { name: 'THE DEBATE STAGE', draw: debate, tune: CHIEF, pairs: RIVALS },
   };
-  const ROTATION = ['oval', 'rushmore', 'valleyforge', 'gettysburg', 'reflecting', 'sitroom', 'rotunda', 'house', 'smithsonian', 'tidal', 'ferry', 'yosemite'];
+  const ROTATION = ['oval', 'rushmore', 'valleyforge', 'gettysburg', 'pressroom', 'sitroom', 'rotunda', 'house', 'smithsonian', 'tidal', 'ferry', 'yosemite', 'lincolnmem', 'campdavid'];
   // single match offers the Debate Stage too, but only when the two picked ran against each other
   STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION.concat('debate'), live });
   // Rushmore is sculpted and lit pixel by pixel (about a second); build it while the title screen is up, not at the bell

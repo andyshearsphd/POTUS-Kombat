@@ -727,7 +727,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'parry', name: 'THE BUCK STOPS HERE', mod: { word: 'THE BUCK STOPS HERE!' } },
     sp2: { kind: 'rise', name: "GIVE 'EM HELL", mod: { fire: true, dmg: 14 } },
-    fatals: [{ id: 'truman', name: 'DEWEY DEFEATS TRUMAN' }],
+    fatals: [{ id: 'truman', name: 'DEWEY DEFEATS TRUMAN' }, { id: 'truman_nuke', name: 'MUSHROOM CLOUD (LANDSLIDES ONLY)' }],
   };
 
   // =====================================================================================
@@ -874,7 +874,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'swing', name: 'TAPE REEL WHIP', mod: { dmg: 12, box: [0, 84, 40, 120], fx: 'stun', stun: 0.5, sfx: 'whoosh' } },
     sp2: { kind: 'proj', name: 'WHITE HOUSE BOWLING', proj: { kind: 'bowling' } },
-    fatals: [{ id: 'nixon', name: 'I AM NOT A CROOK' }],
+    fatals: [{ id: 'nixon', name: 'THE 18 1/2-MINUTE GAP' }],
   };
 
   // =====================================================================================
@@ -1173,11 +1173,11 @@ const ROSTER = (() => {
     head(g, st) {
       humanHead(g, st, {
         skin: SK_GB, chin: 2.6, nose: 1.2, eyeC: '#4a6a8a', browC: 'rgba(150,145,138,0.95)', cleanJaw: 1,
-        back(g) { g.beginPath(); g.ellipse(-3, -16.5, 11.5, 11, 0, 0, PI * 2); fillLit(g, GBHAIR, -3, -17, 12, 0.2, -0.5); g.save(); g.clip(); strokes(g, -3, -17, 11, 10, 70, 47, PI + 0.2, 4, 0.2, 0.2); g.restore(); },
+        back(g) { g.beginPath(); g.ellipse(-3, -16.5, 11.5, 11, 0, 0, PI * 2); fillLit(g, st.young ? '#8a8379' : GBHAIR, -3, -17, 12, 0.2, -0.5); g.save(); g.clip(); strokes(g, -3, -17, 11, 10, 70, 47, PI + 0.2, 4, 0.2, 0.2); g.restore(); },
         front(g) {
           // side part, the hair swept over and back
           g.beginPath(); g.moveTo(-7, -9); g.bezierCurveTo(-10, -21, -6, -29.6, 2, -29.6); g.bezierCurveTo(8, -29.6, 11.4, -27, 10.6, -23); g.quadraticCurveTo(7, -24.6, 3.6, -23.6); g.quadraticCurveTo(0, -22, -2, -17.4); g.quadraticCurveTo(-3, -13, -3, -9); g.closePath();
-          fillLit(g, GBHAIR, 2, -25, 11, 0.24, -0.45); g.save(); g.clip(); strokes(g, 2, -25, 10, 5, 70, 48, 0.15, 6, 0.22, 0.22); g.restore();
+          fillLit(g, st.young ? '#8a8379' : GBHAIR, 2, -25, 11, 0.24, -0.45); g.save(); g.clip(); strokes(g, 2, -25, 10, 5, 70, 48, 0.15, 6, 0.22, 0.22); g.restore();
           R.line(g, -1, -28.4, 5, -28.6, 'rgba(80,76,70,0.5)', 0.6);
           g.fillStyle = 'rgba(80,40,25,0.2)'; g.beginPath(); g.ellipse(6, -6, 2.4, 3.6, 0, 0, PI * 2); g.fill();
         },
@@ -1189,7 +1189,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'proj', name: 'TORPEDO RUN', proj: { kind: 'torpedo' } },
     sp2: { kind: 'blow', name: 'READ MY LIPS', mod: { fx: 'knock', dmg: 11, vy: -400, vx: 340, t: [0.16, 0.3, 0.3] } },
-    fatals: [{ id: 'bush', name: 'BIRTHDAY JUMP' }],
+    fatals: [{ id: 'bush', name: 'NO NEW CHUTES' }],
   };
 
   // =====================================================================================
@@ -1331,7 +1331,9 @@ const ROSTER = (() => {
   const ford = {
     id: 'ford', name: 'GERALD FORD', short: 'FORD', him: 'HIM', k: 1.047, term: '1974 TO 1977',
     bio: 'All-star center at Michigan. Took more falls in public than any president. Gets up every time.',
-    d: dims({ shW: 17, chest: 16, belly: 12, back: 12, thighR: 7.8, shR: 6.2 }),
+    // built like the center he was: broad shoulders, thick neck and arms, heavy legs (same height)
+    d: dims({ shW: 19.5, chest: 18.5, belly: 13.5, back: 13.5, thighR: 9, kneeR: 5.6, ankleR: 3.9, shR: 7.2, elbowR: 4.8, wristR: 3.7, fist: 4.6, hipW: 12.5 }),
+    bicep: 0.38,
     col: { torso: FSUIT, armU: FSUIT, armL: FSUIT, cuff: SHIRT, hand: SK_GF, legU: FSUIT, legL: FSUIT, foot: '#121214', neck: SK_GF },
     mat: { torso: 'suit', armU: 'suit', armL: 'suit', legU: 'suit', legL: 'suit' },
     stats: { speed: 1.0, power: 1.08, weight: 1.08 },
@@ -1378,8 +1380,8 @@ const ROSTER = (() => {
     d: dims({ shW: 15.5, chest: 15.5, belly: 12, back: 11.5, thighR: 7.2, shR: 5.8 }),
     col: { torso: CGREY, armU: CGREY, armL: CGREY, cuff: '#5a5e66', hand: SK_RL, legU: '#6c7078', legL: '#2a1a10', foot: '#1a100a', neck: SK_RL },
     mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'suit' },
-    stats: { speed: 1.02, power: 1.1, weight: 1.06, armor: 0.85 },
-    cpuLvl: 0.62,
+    stats: { speed: 1.0, power: 1.05, weight: 1.06, armor: 0.9 },
+    cpuLvl: 0.58,
     torsoDetail(g, d, st, L) {
       // double row of brass buttons, the stand collar with three gold stars, the buff silk sash at the waist
       buttons(g, d.chest * 0.4, -L * 0.8, 6, L * 0.12); buttons(g, d.chest * 0.82, -L * 0.76, 6, L * 0.12);
@@ -1479,8 +1481,10 @@ const ROSTER = (() => {
   };
 
   const FIGHTERS = [washington, adams, jefferson, madison, jackson, harrison, lincoln, grant, cleveland, teddy, taft, wilson, coolidge, hoover, fdr, truman, ike, jfk, lbj, nixon, ford, carter, reagan, bush];
-  // bosses in ladder order (the Liberty Bell Golem and King George III still to come: the Golem before Lee, King George last)
-  const BOSSES = [lee];
+  // bosses in ladder order: the Liberty Bell Golem, Robert E. Lee, Benedict Arnold, and King George III last (js/bosses.js)
+  const { golem, arnold, arnoldRed, george, muir, obama, harding } = BOSSKIT;
+  const BOSSES = [golem, lee, arnold, george];
+  const HIDDEN = [arnoldRed, muir, obama, harding];   // Arnold's British side, and the cameos
   const EXTRAS = [booth];   // single match only: a practice opponent
 
   // ---------- front views for the victory poses ----------
@@ -1973,5 +1977,19 @@ const ROSTER = (() => {
     },
   };
   const PORTRAIT = { washington: [0.5, 0.9, 0.86], jefferson: [0.5, 0.92, 0.84], jackson: [0.5, 1.0, 0.78], lincoln: [0.48, 1.05, 0.78], grant: [0.5, 0.9, 0.88], cleveland: [0.5, 0.86, 0.88], teddy: [0.5, 0.88, 0.9], taft: [0.5, 0.86, 0.86], coolidge: [0.5, 0.92, 0.86], fdr: [0.42, 0.9, 0.86], truman: [0.5, 0.9, 0.88], jfk: [0.5, 0.94, 0.84], lbj: [0.5, 0.94, 0.8], nixon: [0.5, 0.9, 0.88], carter: [0.5, 0.9, 0.88], reagan: [0.5, 0.94, 0.84], adams: [0.5, 0.86, 0.88], harrison: [0.5, 0.92, 0.84], ike: [0.5, 0.9, 0.88], bush: [0.5, 0.94, 0.82], madison: [0.5, 0.86, 0.9], wilson: [0.5, 0.94, 0.84], hoover: [0.5, 0.88, 0.88], ford: [0.5, 0.9, 0.86], lee: [0.5, 0.92, 0.86], booth: [0.5, 0.92, 0.86] };
-  return KIT.roster(FIGHTERS, BOSSES, { front: FRONT, portrait: PORTRAIT, extras: EXTRAS });
+  Object.assign(FRONT, BOSSKIT.FRONT); Object.assign(PORTRAIT, BOSSKIT.PORTRAIT);
+  // matchup-only fatalities (DOWN, UP + PUNCH, only against that opponent; secrets on the move list)
+  const VS = {
+    washington: [{ vs: ['arnold', 'arnold_red'], id: 'vs_traitor', name: "TRAITOR'S ROPE" }],
+    adams: [{ vs: 'jefferson', id: 'vs_survives', name: 'JEFFERSON SURVIVES' }],
+    madison: [{ vs: 'george', id: 'vs_burning', name: 'THE BURNING OF WASHINGTON' }],
+    teddy: [{ vs: 'taft', id: 'vs_bullmoose', name: 'BULL MOOSE SPLIT' }],
+    taft: [{ vs: 'teddy', id: 'vs_bullmoose', name: 'BULL MOOSE SPLIT' }],
+    fdr: [{ vs: 'hoover', id: 'vs_hooverville', name: 'HOOVERVILLE' }],
+    jfk: [{ vs: 'nixon', id: 'vs_debate', name: 'THE 1960 DEBATE' }],
+    reagan: [{ vs: 'carter', id: 'vs_againgo', name: 'THERE YOU GO AGAIN' }, { vs: 'bush', id: 'vs_voodoo', name: 'VOODOO ECONOMICS' }],
+    bush: [{ vs: 'reagan', id: 'vs_voodoo', name: 'VOODOO ECONOMICS' }],
+  };
+  for (const f of FIGHTERS) if (VS[f.id]) f.vsFatals = VS[f.id];
+  return KIT.roster(FIGHTERS, BOSSES, { front: FRONT, portrait: PORTRAIT, extras: EXTRAS, hidden: HIDDEN });
 })();

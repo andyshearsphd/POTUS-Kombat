@@ -8,7 +8,16 @@ window.GAME = {
   mascot: 'lincoln',                                     // head on the title emblem
   // the title screen: the White House at night (js/whitehouse.js)
   titleScene(g, W, H, t) { WHITEHOUSE.scene(g, W, H, t, { cx: W / 2, base: 192, s: Math.min(0.97, W * 0.62 / 288) }); },
-  toasty: { fighter: 'teddy', text: 'BULLY!' },          // pops in after some uppercuts
+  toasty: { fighter: 'teddy', text: 'BULLY!', chance: 0.3, combo: 4 },   // pops in after uppercuts and big combos
+  // cameos for game events (Kombat Engine 1.11 pop-ins)
+  popins: {
+    cpuFatality: { fighter: 'obama', text: "DON'T BOO. VOTE.", fill: 'gold' },          // the CPU just did a fatality on you
+    closeCpuWin: { fighter: 'cleveland', text: 'VETO!', fill: 'blood' },               // the CPU edged out a close win
+    missedFatality: { text: 'MALARKEY!', fill: 'fire', size: 34, sfx: 'gong' },        // you missed your fatality
+    comeback: { fighter: 'fdr', roll: true, text: 'EXCELSIOR!', fill: 'gold', size: 18, life: 2.6 },   // you won after losing round one
+    cpuNoFatality: { fighter: 'harding', text: 'NORMALCY!', fill: 'gold' },            // the CPU ended it without a fatality
+  },
+  cpuSkipFatal: 0.08,
   muteKey: 'potus_muted',
   ladder: { mirror: true, endurance: 2, opponents: 15 },   // 15 random opponents, so the ladder stays 21 matches as the roster grows
   comboDamage: { from: 3, scale: 0.85, cap: 25, healCap: 6 },   // no single combo takes more than a quarter of the bar
@@ -24,29 +33,32 @@ window.GAME = {
   // Hail to the Chief: James Sanderson, about 1810). Note lengths are in sixteenths.
   tunes: [
     // Yankee Doodle (traditional, 1700s): the verse, then the chorus ("Yankee Doodle keep it up...")
-    { name: 'Yankee Doodle', bpm: 136, chords: 'C G C G F C F G',
+    { name: 'Yankee Doodle', bpm: 136, follow: true, chords: 'C G C G F C F G',
       notes: 'C5/2 C5/2 D5/2 E5/2 C5/2 E5/2 D5/2 G4/2 C5/2 C5/2 D5/2 E5/2 C5/4 B4/4 C5/2 C5/2 D5/2 E5/2 F5/2 E5/2 D5/2 C5/2 B4/2 G4/2 A4/2 B4/2 C5/4 C5/4 ' +
         'A4/3 B4/1 A4/2 G4/2 A4/2 B4/2 C5/4 G4/3 A4/1 G4/2 F4/2 E4/2 F4/2 G4/2 r/2 A4/3 B4/1 A4/2 G4/2 A4/2 B4/2 C5/2 A4/2 G4/2 C5/2 B4/2 D5/2 C5/4 C5/2 r/2' },
     // Hail to the Chief (James Sanderson, about 1810), in B flat: A section twice, B section twice
-    { name: 'Hail to the Chief', bpm: 112, chords: 'Bb Bb Bb F Bb Bb Eb Bb Bb Bb Bb F Bb Bb Eb Bb Bb F Bb F Gm Bb Eb Bb Bb F Bb F Gm Bb Eb Bb',
+    { name: 'Hail to the Chief', bpm: 112, follow: true, chords: 'Bb Bb Bb F Bb Bb Eb Bb Bb Bb Bb F Bb Bb Eb Bb Bb F Bb F Gm Bb Eb Bb Bb F Bb F Gm Bb Eb Bb',
       notes: 'F4/4 G4/3 A4/1 Bb4/4 A4/2 G4/2 F4/3 G4/1 F4/2 D4/2 C4/4 Bb3/4 F4/4 Bb4/3 C5/1 D5/4 C5/2 Bb4/2 C5/3 Bb4/1 C5/2 D5/2 C5/2 Bb4/2 A4/2 G4/2 F4/4 G4/3 A4/1 Bb4/4 A4/2 G4/2 F4/3 G4/1 F4/2 D4/2 C4/4 Bb3/4 F4/4 Bb4/3 A4/1 G4/2 Bb4/2 D4/2 F4/2 F4/4 Bb4/3 C5/1 Bb4/4 r/4 F4/4 G4/3 A4/1 Bb4/4 A4/2 G4/2 F4/3 G4/1 F4/2 D4/2 C4/4 Bb3/4 F4/4 Bb4/3 C5/1 D5/4 C5/2 Bb4/2 C5/3 Bb4/1 C5/2 D5/2 C5/2 Bb4/2 A4/2 G4/2 F4/4 G4/3 A4/1 Bb4/4 A4/2 G4/2 F4/3 G4/1 F4/2 D4/2 C4/4 Bb3/4 F4/4 Bb4/3 A4/1 G4/2 Bb4/2 D4/2 F4/2 F4/4 Bb4/3 C5/1 Bb4/4 Bb4/2 C5/2 D5/4 D5/3 D5/1 D5/4 Eb5/2 D5/2 C5/3 B4/1 C5/2 D5/2 C5/2 A4/2 F4/4 D5/4 D5/3 D5/1 Eb5/2 D5/2 C5/2 Bb4/2 C5/4 F5/3 F5/1 F5/2 Eb5/2 D5/2 C5/2 Bb4/4 Bb4/3 A4/1 G4/3 A4/1 Bb4/2 G4/2 F4/4 Bb4/3 C5/1 D5/4 C5/2 Bb4/2 G4/3 A4/1 Bb4/2 G4/2 F4/3 G4/1 F4/2 D4/2 F4/4 Bb4/3 C5/1 Bb4/4 Bb4/2 C5/2 D5/4 D5/3 D5/1 D5/4 Eb5/2 D5/2 C5/3 B4/1 C5/2 D5/2 C5/2 A4/2 F4/4 D5/4 D5/3 D5/1 Eb5/2 D5/2 C5/2 Bb4/2 C5/4 F5/3 F5/1 F5/2 Eb5/2 D5/2 C5/2 Bb4/4 Bb4/3 A4/1 G4/3 A4/1 Bb4/2 G4/2 F4/4 Bb4/3 C5/1 D5/4 C5/2 Bb4/2 G4/3 A4/1 Bb4/2 G4/2 F4/3 G4/1 F4/2 D4/2 F4/4 Bb4/3 C5/1 Bb4/4 r/4' },
     // America the Beautiful ("Materna", Samuel A. Ward, 1882), in B flat: from the Frank Nordberg transcription (musicaviva.com via abcnotation.com)
-    { name: 'America the Beautiful', bpm: 120, chords: 'Bb F Bb F Bb F C F Bb F Bb Eb Bb F Bb',
-      notes: 'F4/4 F4/6 D4/2 D4/4 F4/4 F4/6 C4/2 C4/4 D4/4 Eb4/4 F4/4 G4/4 A4/4 F4/12 F4/4 F4/6 D4/2 D4/4 F4/4 F4/6 C4/2 C4/4 C5/4 B4/4 C5/4 D5/4 G4/4 C5/12 F4/4 ' +
-        'D5/6 D5/2 C5/4 Bb4/4 Bb4/6 A4/2 A4/4 Bb4/4 C5/4 A4/4 G4/4 F4/4 Bb4/12 Bb4/4 Bb4/6 G4/2 G4/4 Bb4/4 Bb4/6 F4/2 F4/4 F4/4 G4/8 Bb4/8 F4/8 C5/8 Bb4/12 r/4' },
+    { name: 'America the Beautiful', bpm: 108, follow: true, chordSteps: 8,
+      // 4/4 with a quarter-note pickup ("O"), which sits at the end of the last bar; two chords a bar
+      chords: 'Bb Bb F Bb Cm F Bb Bb Bb Bb F F G G C F Bb Bb Bb F F F Bb Bb Eb Eb Bb Bb Eb Bb Bb F Bb Bb',
+      notes: 'F4/6 D4/2 D4/4 F4/4 F4/6 C4/2 C4/4 D4/4 Eb4/4 F4/4 G4/4 A4/4 F4/12 F4/4 F4/6 D4/2 D4/4 F4/4 F4/6 C4/2 C4/4 C5/4 B4/4 C5/4 D5/4 G4/4 C5/12 F4/4 D5/6 D5/2 C5/4 Bb4/4 Bb4/6 A4/2 A4/4 Bb4/4 C5/4 A4/4 G4/4 F4/4 Bb4/12 Bb4/4 Bb4/6 G4/2 G4/4 Bb4/4 Bb4/6 F4/2 F4/4 F4/4 G4/8 Bb4/8 F4/8 C5/8 Bb4/12 F4/4' },
     // Shenandoah (traditional), in D: from the Frank Nordberg transcription (musicaviva.com via abcnotation.com)
-    { name: 'Shenandoah', bpm: 104, chords: 'D G D A D Bm A D',
-      notes: 'A3/4 D4/2 D4/2 D4/6 E4/2 F#4/2 G4/2 B4/2 A4/6 D5/2 C#5/2 B4/6 A4/2 B4/2 A4/2 F#4/2 A4/6 A4/4 B4/2 B4/2 B4/6 F#4/2 A4/2 F#4/2 E4/2 D4/6 E4/4 ' +
-        'F#4/6 E4/2 F#4/3 B4/1 A4/12 D4/3 E4/1 F#4/6 E4/2 E4/4 D4/4 r/8' },
+    { name: 'Shenandoah', bpm: 104, follow: true, chordSteps: 8, chords: 'D D D G D D D Bm D D D D D D A D D D',
+      notes: 'D4/2 D4/2 D4/6 E4/2 F#4/2 G4/2 B4/2 A4/6 D5/2 C#5/2 B4/6 A4/2 B4/2 A4/2 F#4/2 A4/6 A4/4 B4/2 B4/2 B4/6 F#4/2 A4/2 F#4/2 E4/2 D4/6 E4/4 F#4/6 E4/2 F#4/3 B4/1 A4/12 D4/3 E4/1 F#4/6 E4/2 E4/4 D4/4 r/16 A3/4' },
     // John Brown's Body (the camp-meeting tune of 1856), in B flat: the verse, from the Riverside Song Book (1893) melody
-    { name: "John Brown's Body", bpm: 128, chords: 'Bb Bb Eb Bb Bb Bb F Bb',
-      notes: 'F4/2 F4/3 F4/1 F4/3 Eb4/1 D4/3 F4/1 Bb4/3 C5/1 D5/3 D5/1 D5/3 C5/1 Bb4/4 r/2 Bb4/1 A4/1 G4/3 G4/1 G4/3 A4/1 Bb4/3 Bb4/1 Bb4/3 G4/1 F4/3 G4/1 F4/3 D4/1 F4/4 r/2 F4/1 F4/1 ' +
-        'F4/3 F4/1 F4/3 Eb4/1 D4/3 F4/1 Bb4/3 C5/1 D5/3 D5/1 D5/3 C5/1 Bb4/4 Bb4/4 C5/4 C5/4 Bb4/4 A4/4 Bb4/8 r/6' },
+    { name: "John Brown's Body", bpm: 112, follow: true, chordSteps: 8,
+      // 4/4, dotted eighths and sixteenths; the eighth-note pickup ("John") sits at the end of the last bar
+      chords: 'Bb Bb Bb F Eb Eb Bb Bb Bb Bb Bb Bb F F Bb Bb',
+      notes: 'F4/3 F4/1 F4/3 Eb4/1 D4/3 F4/1 Bb4/3 C5/1 D5/3 D5/1 D5/3 C5/1 Bb4/4 r/2 Bb4/1 A4/1 G4/3 G4/1 G4/3 A4/1 Bb4/3 Bb4/1 Bb4/3 G4/1 F4/3 G4/1 F4/3 D4/1 F4/4 r/2 F4/1 F4/1 F4/3 F4/1 F4/3 Eb4/1 D4/3 F4/1 Bb4/3 C5/1 D5/3 D5/1 D5/3 C5/1 Bb4/4 Bb4/4 C5/4 C5/4 Bb4/4 A4/4 Bb4/8 r/6 F4/2' },
+    // God Save the King (1745): King George III's tune, in G
+    { name: 'God Save the King', bpm: 126, follow: true, chordSteps: 8, chords: 'G D D G D G G D G G G G D D D G G G Em G G G',
+      notes: 'G4/4 G4/4 A4/4 F#4/6 G4/2 A4/4 B4/4 B4/4 C5/4 B4/6 A4/2 G4/4 A4/4 G4/4 F#4/4 G4/12 D5/4 D5/4 D5/4 D5/6 C5/2 B4/4 C5/4 C5/4 C5/4 C5/6 B4/2 A4/4 B4/4 C5/2 B4/2 A4/2 G4/2 B4/6 C5/2 D5/4 E5/2 C5/2 B4/4 A4/4 G4/12 r/8' },
   ],
   // the ladder victory: The Stars and Stripes Forever (John Philip Sousa, 1896), the trio, in G: from John Chambers' transcription (abcnotation)
-  endingTune: { name: 'The Stars and Stripes Forever', bpm: 132, chords: 'G G G D D D G C D G G G B Em Cm Eb G G D G',
-    notes: 'D5/8 D5/8 C5/4 B4/4 B4/8 A#4/4 B4/4 B4/16 B4/8 A#4/4 B4/4 B4/8 A#4/4 B4/4 D5/8 B4/6 D5/2 C5/16 A4/12 A4/4 A4/8 G#4/4 A4/4 A4/8 G#4/4 A4/4 C5/16 C5/8 B4/4 A4/4 B4/4 D5/12 E5/12 E5/4 A4/16 A4/8 D5/8 ' +
-      'D5/8 C5/4 B4/4 B4/8 A#4/4 B4/4 B4/16 B4/8 A#4/4 B4/4 B4/8 A#4/4 B4/4 C5/4 B4/4 A4/6 F#4/2 A4/16 G4/12 G4/4 G4/8 F#4/4 G4/4 Bb4/8 A4/4 G4/4 G5/16 r/4 G4/4 A4/4 B4/4 D5/4 G4/4 A4/4 B4/4 D5/4 D4/4 E4/4 B4/4 A4/16 G4/4 r/12' },
+  endingTune: { name: 'The Stars and Stripes Forever', bpm: 132, follow: true, chordSteps: 8, chords: 'G G D G G G G G G G G G G D D D D D D D D D D D B G G C C D D D G G D G G G G G G G G D D D D G G G D C G G G G B G B G Em D D G G G',
+    notes: 'D5/8 D5/8 C5/4 B4/4 B4/8 A#4/4 B4/4 B4/16 B4/8 A#4/4 B4/4 B4/8 A#4/4 B4/4 D5/8 B4/6 D5/2 C5/16 A4/12 A4/4 A4/8 G#4/4 A4/4 A4/8 G#4/4 A4/4 C5/16 C5/8 B4/4 A4/4 B4/4 D5/12 E5/12 E5/4 A4/16 A4/8 D5/8 D5/8 C5/4 B4/4 B4/8 A#4/4 B4/4 B4/16 B4/8 A#4/4 B4/4 B4/8 A#4/4 B4/4 C5/4 B4/4 A4/6 F#4/2 A4/16 G4/12 G4/4 G4/8 F#4/4 G4/4 Bb4/8 A4/4 G4/4 G5/16 r/4 G4/4 A4/4 B4/4 D5/4 G4/4 A4/4 B4/4 D5/4 D4/4 E4/4 B4/4 A4/16 G4/4 r/12 r/8' },
   menuTune: { name: 'Hail to the Chief', bpm: 92, chords: 'Bb Bb Bb F Bb Bb Eb Bb Bb Bb Bb F Bb Bb Eb Bb Bb F Bb F Gm Bb Eb Bb Bb F Bb F Gm Bb Eb Bb',
     notes: 'F4/4 G4/3 A4/1 Bb4/4 A4/2 G4/2 F4/3 G4/1 F4/2 D4/2 C4/4 Bb3/4 F4/4 Bb4/3 C5/1 D5/4 C5/2 Bb4/2 C5/3 Bb4/1 C5/2 D5/2 C5/2 Bb4/2 A4/2 G4/2 F4/4 G4/3 A4/1 Bb4/4 A4/2 G4/2 F4/3 G4/1 F4/2 D4/2 C4/4 Bb3/4 F4/4 Bb4/3 A4/1 G4/2 Bb4/2 D4/2 F4/2 F4/4 Bb4/3 C5/1 Bb4/4 r/4 F4/4 G4/3 A4/1 Bb4/4 A4/2 G4/2 F4/3 G4/1 F4/2 D4/2 C4/4 Bb3/4 F4/4 Bb4/3 C5/1 D5/4 C5/2 Bb4/2 C5/3 Bb4/1 C5/2 D5/2 C5/2 Bb4/2 A4/2 G4/2 F4/4 G4/3 A4/1 Bb4/4 A4/2 G4/2 F4/3 G4/1 F4/2 D4/2 C4/4 Bb3/4 F4/4 Bb4/3 A4/1 G4/2 Bb4/2 D4/2 F4/2 F4/4 Bb4/3 C5/1 Bb4/4 Bb4/2 C5/2 D5/4 D5/3 D5/1 D5/4 Eb5/2 D5/2 C5/3 B4/1 C5/2 D5/2 C5/2 A4/2 F4/4 D5/4 D5/3 D5/1 Eb5/2 D5/2 C5/2 Bb4/2 C5/4 F5/3 F5/1 F5/2 Eb5/2 D5/2 C5/2 Bb4/4 Bb4/3 A4/1 G4/3 A4/1 Bb4/2 G4/2 F4/4 Bb4/3 C5/1 D5/4 C5/2 Bb4/2 G4/3 A4/1 Bb4/2 G4/2 F4/3 G4/1 F4/2 D4/2 F4/4 Bb4/3 C5/1 Bb4/4 Bb4/2 C5/2 D5/4 D5/3 D5/1 D5/4 Eb5/2 D5/2 C5/3 B4/1 C5/2 D5/2 C5/2 A4/2 F4/4 D5/4 D5/3 D5/1 Eb5/2 D5/2 C5/2 Bb4/2 C5/4 F5/3 F5/1 F5/2 Eb5/2 D5/2 C5/2 Bb4/4 Bb4/3 A4/1 G4/3 A4/1 Bb4/2 G4/2 F4/4 Bb4/3 C5/1 D5/4 C5/2 Bb4/2 G4/3 A4/1 Bb4/2 G4/2 F4/3 G4/1 F4/2 D4/2 F4/4 Bb4/3 C5/1 Bb4/4 r/4' },
 
@@ -100,32 +112,78 @@ window.GAME = {
       draw(g, p, s, t) { g.rotate(t * 6 * s); g.fillStyle = '#8a5a2a'; g.beginPath(); g.ellipse(0, 0, 9, 12, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#6a4220'; for (const x of [-5, 0, 5]) g.fillRect(x - 0.4, -11, 0.8, 22); g.fillStyle = '#3a3a3e'; for (const y of [-7, 7]) g.fillRect(-9, y - 1, 18, 2); g.fillStyle = '#c8a060'; g.fillRect(-1.6, -1.6, 3.2, 3.2); } },
     // Lee: Traveller, his grey warhorse, gallops across and runs you down
     traveller: { speed: 340, y: 40, dmg: 11, w: 34, h: 56, fx: 'knock', launch: [260, -360], cool: 1.9, sfx: 'horn', hitSfx: 'big', word: 'TRAVELLER!',
+      // Traveller: an iron-grey Saddlebred with black points (mane, tail, lower legs), saddled, at a full gallop
       draw(g, p, s, t) {
-        g.scale(1.6, 1.6);
-        g.scale(s, 1); const gal = Math.sin(t * 22), G = '#6e7074', D = '#46484e';
-        // legs in a gallop, body, neck, head with a black mane and tail
-        for (const [lx, ph] of [[-16, 0], [-11, 1.4], [12, 2.6], [17, 4]]) { const a = Math.sin(t * 22 + ph) * 0.7; RIG.line(g, lx, 10, lx + Math.sin(a) * 10, 10 + Math.cos(a) * 26, D, 3.4); }
-        g.fillStyle = G; g.beginPath(); g.ellipse(0, 4 + gal, 22, 11, 0, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.moveTo(14, 0); g.lineTo(24, -20 + gal); g.lineTo(32, -18 + gal); g.lineTo(22, 6); g.closePath(); g.fill();
-        g.beginPath(); g.ellipse(32, -18 + gal, 8, 4.4, 0.5, 0, Math.PI * 2); g.fill(); g.fillStyle = '#141414'; g.fillRect(31, -20 + gal, 1.4, 1.4);
-        g.strokeStyle = '#1a1a1e'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(15, -4); g.quadraticCurveTo(20, -18, 25, -22 + gal); g.stroke();
-        g.beginPath(); g.moveTo(-21, 0); g.quadraticCurveTo(-32, 4 + gal * 3, -30, 18); g.stroke();
-        g.fillStyle = '#3a2414'; g.fillRect(-6, -7, 14, 5); g.fillStyle = 'rgba(255,255,255,0.15)'; g.beginPath(); g.ellipse(-4, -2, 12, 3, 0, 0, Math.PI * 2); g.fill();
+        g.scale(1.6, 1.6); g.scale(s, 1);
+        const gal = Math.sin(t * 22), G = '#7a7c82', GL = '#9a9ca2', D = '#1c1c20', ph = t * 22;
+        // the legs: upper in grey, lower in black, two joints each, hooves
+        const leg = (x, y, a1, a2, far) => { const k = [x + Math.sin(a1) * 11, y + Math.cos(a1) * 11], f = [k[0] + Math.sin(a1 + a2) * 13, k[1] + Math.cos(a1 + a2) * 13];
+          RIG.line(g, x, y, k[0], k[1], far ? '#5a5c62' : G, far ? 3.6 : 4.2); RIG.line(g, k[0], k[1], f[0], f[1], D, far ? 2.2 : 2.6); g.fillStyle = '#0a0a0a'; g.fillRect(f[0] - 2, f[1] - 1, 4, 2.4); };
+        leg(-15, 8, Math.sin(ph + 0.8) * 0.7, Math.max(0, Math.sin(ph + 2.4)) * 1.3, true); leg(13, 8, Math.sin(ph + 3) * 0.7, -Math.max(0, Math.sin(ph + 4.6)) * 1.1, true);
+        // the body: barrel, chest and hindquarters
+        g.fillStyle = G; g.beginPath(); g.moveTo(-22, 2 + gal); g.bezierCurveTo(-24, -10 + gal, -8, -9 + gal, 6, -8 + gal); g.bezierCurveTo(18, -9 + gal, 22, 0 + gal, 18, 10 + gal); g.bezierCurveTo(6, 14 + gal, -12, 14 + gal, -20, 10 + gal); g.closePath(); g.fill();
+        g.fillStyle = GL; g.beginPath(); g.ellipse(-2, -4 + gal, 14, 4, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(30,30,36,0.25)'; for (let i = 0; i < 6; i++) g.fillRect(-16 + i * 6, 2 + gal + (i % 2) * 2, 2, 2);
+        // the arched neck and the head, the black mane flying
+        g.fillStyle = G; g.beginPath(); g.moveTo(10, -6 + gal); g.quadraticCurveTo(16, -26 + gal, 24, -28 + gal); g.lineTo(30, -24 + gal); g.quadraticCurveTo(24, -14 + gal, 20, 4 + gal); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(24, -29 + gal); g.quadraticCurveTo(34, -27 + gal, 38, -18 + gal); g.quadraticCurveTo(36, -15 + gal, 33, -17 + gal); g.quadraticCurveTo(30, -20 + gal, 26, -21 + gal); g.closePath(); g.fill();
+        g.fillStyle = D; g.beginPath(); g.moveTo(24, -30 + gal); g.lineTo(21, -35 + gal); g.lineTo(26, -31 + gal); g.fill(); g.fillRect(29.5, -26 + gal, 1.6, 1.4);
+        g.strokeStyle = D; g.lineWidth = 2.4; g.beginPath(); g.moveTo(23, -28 + gal); for (let i = 0; i < 5; i++) g.lineTo(21 - i * 2.4 + Math.sin(t * 30 + i) * 1.4, -24 + i * 4.4 + gal); g.stroke();
+        // the tail streaming out behind
+        g.beginPath(); g.moveTo(-21, -4 + gal); g.quadraticCurveTo(-34, -2 + gal * 3, -36, 10 + Math.sin(t * 20) * 3); g.stroke();
+        // saddle, blanket and bridle
+        g.fillStyle = '#2a3a5a'; g.fillRect(-9, -10 + gal, 15, 8); g.fillStyle = '#4a2c14'; g.beginPath(); g.ellipse(-2, -10 + gal, 8, 3, 0, 0, Math.PI * 2); g.fill(); g.fillRect(4, -14 + gal, 2.4, 4);
+        RIG.line(g, -2, -8 + gal, -2, 4 + gal, '#2a1a0a', 0.8); RIG.line(g, 33, -20 + gal, 24, -26 + gal, '#2a1a0a', 0.7); RIG.line(g, 33, -19 + gal, 6, -12 + gal, '#2a1a0a', 0.6);
+        leg(-18, 9, Math.sin(ph) * 0.7, Math.max(0, Math.sin(ph + 1.6)) * 1.3, false); leg(15, 9, Math.sin(ph + 2.2) * 0.7, -Math.max(0, Math.sin(ph + 3.8)) * 1.1, false);
       } },
-    // Lee: Pickett's Charge, a wave of grey infantry running at you with bayonets fixed
+    // Lee: Pickett's Charge, two ranks of grey and butternut infantry at the double with bayonets levelled
     pickett: { speed: 230, y: 50, dmg: 12, w: 50, h: 50, fx: 'knock', launch: [240, -300], cool: 2.2, sfx: 'whoosh', hitSfx: 'big', word: "PICKETT'S CHARGE!", life: 3,
       draw(g, p, s, t) {
-        g.scale(1.6, 1.6);
-        g.scale(s, 1);
-        for (let i = 0; i < 5; i++) {
-          const x = -32 + i * 15, ph = t * 18 + i * 1.3, y = (i % 2) * 3, run = Math.sin(ph);
-          g.globalAlpha = 0.85; const C = i % 2 ? '#6e727a' : '#7c8088';
-          RIG.line(g, x, y + 4, x + run * 5, y + 30, '#4a4e56', 2.4); RIG.line(g, x, y + 4, x - run * 5, y + 30, '#4a4e56', 2.4);
-          g.fillStyle = C; g.fillRect(x - 3.6, y - 14, 7.2, 19); RIG.ball(g, x + 1, y - 18, 3.4, '#d8a888'); g.fillStyle = '#5a5e66'; g.fillRect(x - 3, y - 22.4, 7.4, 3);
-          RIG.line(g, x - 6, y - 4, x + 14, y - 10, '#5a3418', 1.4); RIG.line(g, x + 14, y - 10, x + 20, y - 11.6, '#d8dce4', 0.8);
+        g.scale(1.6, 1.6); g.scale(s, 1);
+        const man = (x, y, ph, coat, cap, far) => {
+          const run = Math.sin(ph), k = far ? 0.88 : 1, kn = (side) => [x + side * run * 4 * k, y + 16 * k], ft = (side) => [x + side * run * 7 * k, y + 30 * k - Math.max(0, side * Math.cos(ph)) * 3];
+          g.globalAlpha = far ? 0.75 : 0.95;
+          for (const sd of [-1, 1]) { const a = kn(sd), b = ft(sd); RIG.line(g, x, y + 4, a[0], a[1], '#4a4e56', 2.6 * k); RIG.line(g, a[0], a[1], b[0], b[1], '#3a3c40', 2.2 * k); g.fillStyle = '#1a1410'; g.fillRect(b[0] - 1, b[1] - 0.8, 3.4 * k, 1.8); }
+          // jacket, blanket roll, haversack strap
+          g.fillStyle = coat; g.beginPath(); g.moveTo(x - 4 * k, y + 5); g.lineTo(x - 3.6 * k, y - 13 * k); g.lineTo(x + 4.4 * k, y - 13 * k); g.lineTo(x + 4 * k, y + 5); g.closePath(); g.fill();
+          RIG.line(g, x - 4 * k, y - 12 * k, x + 4 * k, y + 2, '#d8d0b8', 0.8); g.fillStyle = '#6a5a44'; g.beginPath(); g.ellipse(x - 3, y - 12 * k, 4.6 * k, 1.8, 0.5, 0, Math.PI * 2); g.fill();
+          // head, kepi or slouch hat
+          RIG.ball(g, x + 1.2, y - 17 * k, 3.3 * k, '#d8a888'); g.fillStyle = '#2a1a10'; g.fillRect(x - 1, y - 17.6 * k, 2.2, 3);
+          g.fillStyle = cap; if (cap === '#4a4036') { g.beginPath(); g.ellipse(x + 1, y - 20 * k, 5.6 * k, 1.5, 0, 0, Math.PI * 2); g.fill(); g.fillRect(x - 2, y - 23.4 * k, 6 * k, 3.6); } else { g.fillRect(x - 2.4, y - 23 * k, 7 * k, 3.6); g.fillRect(x + 3.4, y - 20 * k, 3 * k, 1); }
+          // arms and the musket, bayonet levelled
+          RIG.line(g, x + 1, y - 10 * k, x + 8 * k, y - 6 * k, coat, 2 * k);
+          RIG.line(g, x - 7 * k, y - 3 * k, x + 17 * k, y - 9 * k, '#5a3418', 1.8 * k); RIG.line(g, x + 2, y - 6.6 * k, x + 17 * k, y - 9.2 * k, '#6e737c', 0.9); RIG.line(g, x + 17 * k, y - 9.2 * k, x + 24 * k, y - 10.6 * k, '#e0e4ec', 0.8);
           g.globalAlpha = 1;
-        }
+        };
+        const C = ['#7c8088', '#8a7a5a', '#6e727a', '#9a8a68'], CAP = ['#5a5e66', '#4a4036'];
+        for (let i = 0; i < 4; i++) man(-26 + i * 16, -2, t * 18 + i * 1.7 + 0.6, C[(i + 1) % 4], CAP[(i + 1) % 2], true);
+        for (let i = 0; i < 5; i++) man(-32 + i * 15, 2 + (i % 2) * 2, t * 18 + i * 1.3, C[i % 4], CAP[i % 2], false);
+        // dust kicked up under the feet
+        g.fillStyle = 'rgba(180,160,130,0.25)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(-36 + i * 13 + Math.sin(t * 9 + i) * 3, 32, 4 + (i % 3), 0, Math.PI * 2); g.fill(); }
       } },
+    // the Liberty Bell Golem: the peal itself, rings of sound rolling across the floor
+    peal: { speed: 250, y: 62, dmg: 9, w: 20, h: 60, fx: 'stun', stun: 0.7, cool: 1.8, sfx: 'gong', hitSfx: 'clang', word: 'DONG!',
+      draw(g, p, s, t) {
+        g.scale(s, 1);
+        for (let i = 0; i < 4; i++) { const r = 8 + ((t * 40 + i * 9) % 36), a = Math.max(0, 1 - r / 44); g.strokeStyle = `rgba(230,190,110,${a})`; g.lineWidth = 2.4; g.beginPath(); g.arc(-10, 0, r, -0.9, 0.9); g.stroke(); }
+        g.fillStyle = 'rgba(255,220,140,0.3)'; g.beginPath(); g.ellipse(0, 0, 6, 26, 0, 0, Math.PI * 2); g.fill();
+      } },
+    // Benedict Arnold: the plans of West Point, the sheets he passed to Major Andre, flung in a fan
+    plans: { speed: 340, spread: [-70, 0, 70], dmg: 4.6, w: 9, h: 7, fx: 'stun', cool: 1.6, sfx: 'whoosh', hitSfx: 'slash', word: 'WEST POINT!',
+      draw(g, p, s, t) { g.rotate(t * 12 * s); g.fillStyle = '#ece2c4'; g.fillRect(-7, -5, 14, 10); g.strokeStyle = 'rgba(70,45,20,0.6)'; g.lineWidth = 0.5; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-5, -3 + i * 2); g.lineTo(5, -3 + i * 2); g.stroke(); } g.strokeStyle = '#3a5a9a'; g.strokeRect(-3, -2, 6, 4); } },
+    // Benedict Arnold, in the King's service: the torch he took to New London in 1781
+    torch: { speed: 300, vy: -300, grav: 760, bounce: 0.15, dmg: 10, w: 9, h: 9, fx: 'knock', launch: [200, -320], fire: true, life: 2, cool: 1.7, sfx: 'fire', hitSfx: 'fire', word: 'NEW LONDON BURNS!',
+      draw(g, p, s, t) { g.rotate(t * 10 * s); RIG.line(g, -9, 0, 6, 0, '#5a3418', 2.4); const r = 4 + Math.sin(t * 40) * 0.8; const gr = g.createRadialGradient(8, 0, 0, 8, 0, r * 2); gr.addColorStop(0, 'rgba(255,245,190,1)'); gr.addColorStop(0.45, 'rgba(255,140,30,0.95)'); gr.addColorStop(1, 'rgba(255,40,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(8, 0, r * 2, 0, Math.PI * 2); g.fill(); } },
+    // King George III: the Stamp Act of 1765 comes down from on high, a royal stamp the size of a door
+    stamp: { point: true, sky: { count: 1, spread: 0, delay: 0.45, speed: 560 }, warn: true, linger: 0.2, dmg: 14, w: 30, h: 34, fx: 'knock', launch: [140, -440], boom: 0.4, boomSfx: 'thud', cool: 2.3, sfx: 'blip', hitSfx: 'big', word: 'STAMPED!',
+      draw(g, p, s, t) {
+        g.fillStyle = '#5a3418'; g.fillRect(-4, -58, 8, 34); RIG.ball(g, 0, -60, 7, '#6a4020');
+        g.fillStyle = '#3a2410'; g.fillRect(-20, -26, 40, 12); g.fillStyle = '#8a1020'; g.fillRect(-22, -14, 44, 14);
+        g.fillStyle = '#f0d878'; g.font = '5px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('STAMP ACT', 0, -8); g.fillText('1765', 0, -2.4); g.textAlign = 'left';
+      } },
+    // King George III: the tax on tea, three cups flung in an arc
+    tea: { speed: 300, vy: -160, grav: 620, spread: [-150, -60, 30], dmg: 4.4, w: 8, h: 7, fx: 'stun', life: 1.6, cool: 1.6, sfx: 'whoosh', hitSfx: 'clang', word: 'TEA TAX!', burstGibs: ['chunk'],
+      draw(g, p, s, t) { g.rotate(Math.sin(t * 8) * 0.4); g.fillStyle = '#f4f0e8'; g.beginPath(); g.moveTo(-5, -4); g.lineTo(5, -4); g.quadraticCurveTo(5, 4, 0, 4); g.quadraticCurveTo(-5, 4, -5, -4); g.fill(); g.strokeStyle = '#2a50a0'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-4.4, -1); g.lineTo(4.4, -1); g.stroke(); g.strokeStyle = '#f4f0e8'; g.lineWidth = 1.2; g.beginPath(); g.arc(6, -0.5, 2.4, -1.4, 1.4); g.stroke(); g.fillStyle = '#7a4a20'; g.fillRect(-4.4, -4, 8.8, 1.2); g.fillStyle = '#e8e4dc'; g.fillRect(-7, 4, 14, 1.2); } },
     // Booth: the derringer. One little shot that barely stings.
     derringer: { speed: 520, y: 92, dmg: 2, w: 3, h: 3, fx: 'stun', cool: 1.6, sfx: 'shot', hitSfx: 'punch',
       draw(g, p, s, t) { g.fillStyle = '#3a3a3e'; g.beginPath(); g.arc(0, 0, 1.6, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(240,230,200,0.5)'; g.fillRect(-s * 8, -0.4, s * 6, 0.8); } },
@@ -244,7 +302,7 @@ window.GAME = {
         fx(f, t) { f.st2.sweep = t < 0.9 ? Math.sin(t * 7) * 2 : 0; if (once(f, 'p', t, 1.1)) bubble(f, 'ASK NOT.'); } },
       // twirls a lasso overhead, then tips the Stetson: "All the way with LBJ"
       lbj: { fp: t => t < 2.2 ? { aR: [2.15, 0.35 + Math.sin(t * 12) * 0.1], aL: [0.4, 1.9], head: 0.1, spread: 6 } : { aR: [2.2, 2.0], aL: [0.4, 1.9], head: -0.05, spread: 6, jaw: 0.1 },
-        fx(f, t) { f.st2.tip = t > 2.3 && t < 3.4 ? Math.sin(Math.min(1, (t - 2.3) / 0.5) * PI * 0.5) : 0; if (t < 2.2 && Math.floor(t * 2.6) !== f.st2.lw) { f.st2.lw = Math.floor(t * 2.6); SFX.whoosh(); } if (once(f, 'a', t, 2.5)) bubble(f, 'ALL THE WAY WITH LBJ!'); },
+        fx(f, t) { f.st2.tip = t > 2.3 && t < 3.4 ? Math.sin(Math.min(1, (t - 2.3) / 0.5) * PI * 0.5) : 0; if (t < 2.2 && Math.floor(t * 2.6) !== f.st2.lw) { f.st2.lw = Math.floor(t * 2.6); SFX.whoosh(); } if (once(f, 'a', t, 2.5) && game.phase !== 'fatalend') bubble(f, 'ALL THE WAY WITH LBJ!'); },   // the line only when his fatality didn't already say it
         draw(g, f, t) {
           if (t >= 2.2) return;
           // the loop spins flat over his head, the rope runs down to his fist
@@ -254,9 +312,9 @@ window.GAME = {
           const px = cx + Math.cos(a) * rx, py = cy + Math.sin(a) * ry; RIG.line(g, h[0], h[1], px, py, '#e0c088', 2);
           RIG.line(g, h[0], h[1] + 2, h[0] + 6, h[1] + 26, '#c8a870', 1.2);
         } },
-      // both arms up in the double V, jowls shaking
+      // both arms up in the double V, jowls shaking: "Sock it to me?"
       nixon: { fp: t => ({ aL: [2.55, 0.12], aR: [2.55, 0.12], head: -0.05 }),
-        fx(f, t) { f.st2.jowl = Math.sin(t * 22) * 1.4; if (once(f, 'v', t, 0.5)) bubble(f, 'I AM NOT A CROOK!'); },
+        fx(f, t) { f.st2.jowl = Math.sin(t * 22) * 1.4; if (once(f, 'v', t, 0.5)) bubble(f, 'SOCK IT TO ME?'); },
         draw(g, f) { for (const side of ['handL', 'handR']) { const h = fj(f, side), sd = side === 'handL' ? -1 : 1; RIG.line(g, h[0] - 1.6 * sd, h[1] - 2, h[0] - 4 * sd, h[1] - 10, '#dcaa8c', 1.6); RIG.line(g, h[0] + 1.2 * sd, h[1] - 2, h[0] + 3 * sd, h[1] - 10, '#dcaa8c', 1.6); } } },
       // the head tilt, the wink, "There you go again."
       reagan: { fp: t => ({ aL: [0.3, 0.2], aR: t > 0.6 ? [1.2, 2.2] : [0.3, 0.2], head: 0.18, sway: 0.03 }),
@@ -274,13 +332,13 @@ window.GAME = {
       teddy: { fp: t => ({ aR: [2.98, 0.05], aL: [0.6, -1.5], jaw: 0.3 }),
         fx(f, t) { if (once(f, 'b', t, 0.25)) { bubble(f, 'BULLY!'); } },
         draw(g, f) { const h = fj(f, 'handR'); R.line(g, h[0], h[1] + 6, h[0], h[1] - 38, '#5a3a1a', 3.6); R.ball(g, h[0], h[1] - 40, 3.6, '#4a2e14'); for (let i = 0; i < 4; i++) R.ball(g, h[0] + (i % 2 ? 1.6 : -1.6), h[1] - 6 - i * 8, 1.4, '#4a2e12'); } },
-      // arms folded, a stomp, and the scowl: "Facts are stubborn things."
+      // arms folded, a stomp, and the scowl
       adams: { fp: t => ({ aL: [0.95, 2.5], aR: [0.95, 2.5], head: -0.04, liftR: t > 0.5 && t < 0.7 ? 6 : 0 }),
-        fx(f, t) { if (once(f, 'st', t, 0.7)) { SFX.thud(); game.shake = 3; } if (once(f, 'q', t, 0.9)) bubble(f, 'FACTS ARE STUBBORN THINGS.'); } },
-      // unrolls the speech down to the floor and keeps reading, then sneezes
-      harrison: { fp: t => ({ aR: [1.1, 2.2], aL: [1.0, 2.3], head: 0.12 + (t > 2.2 && t < 2.5 ? -0.35 : 0) }),
-        fx(f, t) { if (once(f, 'r', t, 0.6)) bubble(f, '...AND FURTHERMORE...', 'white'); if (once(f, 'a', t, 2.3)) { bubble(f, 'ACHOO!'); SFX.splat(); } if (t > 0.3 && Math.random() < 0.12) { const h = fj(f, 'head'); FX.puff(h[0] + f.face * 10, h[1] + 4, 'rgba(240,244,250,0.6)', 1, 1); } },
-        draw(g, f, t) { const a = fj(f, 'handL'), b = fj(f, 'handR'), x = (a[0] + b[0]) / 2, y = Math.min(a[1], b[1]), u = Math.min(1, t / 0.8); g.fillStyle = '#ece4c8'; g.fillRect(x - 9, y - 2, 18, (FLOOR - y + 2) * u); g.fillStyle = 'rgba(60,40,20,0.45)'; for (let yy = y + 4; yy < y + (FLOOR - y) * u - 4; yy += 3) g.fillRect(x - 7, yy, 14, 0.6); g.fillStyle = '#c8b890'; g.fillRect(x - 10, y - 3, 20, 3); if (u >= 1) { R.ball(g, x + f.face * 12, FLOOR - 4, 4, '#d8ccac'); g.fillStyle = '#ece4c8'; g.fillRect(x, FLOOR - 1.5, f.face * 30, 1.5); } } },
+        fx(f, t) { if (once(f, 'st', t, 0.7)) { SFX.thud(); game.shake = 3; } } },
+      // plants his sword point-down in the ground, rests a hand on the hilt, and salutes
+      harrison: { fp: t => ({ aL: [0.38, 0.12], aR: t > 0.6 ? [2.5, 1.9] : [0.3, 0.2], head: -0.04 }),
+        fx(f, t) { if (once(f, 'p', t, 0.25)) { SFX.slash(); SFX.thud(); game.shake = 2; } },
+        draw(g, f, t) { const h = fj(f, 'handL'), u = Math.min(1, t / 0.25), tip = FLOOR - 2 + (1 - u) * -20; R.line(g, h[0], h[1] + 3, h[0] - 1, tip, '#d8dce4', 1.8); R.line(g, h[0], h[1] + 3, h[0] - 1, tip, 'rgba(255,255,255,0.6)', 0.5); R.line(g, h[0] - 5, h[1] + 3, h[0] + 5, h[1] + 3, '#c8a040', 1.6); R.ball(g, h[0], h[1] - 2, 1.6, '#c8a040'); } },
       // a salute, then both arms flung up wide with that grin: "I like Ike!"
       ike: { fp: t => t < 0.7 ? { aR: [2.5, 1.9], aL: [0.3, 0.2], head: -0.05 } : { aL: [2.35, 0.25], aR: [2.35, 0.25], spread: 7, head: -0.1, jaw: 0.2 },
         fx(f, t) { f.st2.grin = t > 0.7 ? 1 : 0; if (once(f, 'l', t, 0.9)) bubble(f, 'I LIKE IKE!'); } },
@@ -312,6 +370,19 @@ window.GAME = {
       // lights the pipe and puffs on it
       ford: { fp: t => ({ aR: t < 0.9 ? [1.6, 2.4] : [0.3, 0.2], aL: [0.3, 0.2], head: 0.05 }),
         fx(f, t) { f.st2.pipe = 1; if (once(f, 'l', t, 0.5)) SFX.fire(); if (t > 0.8 && Math.random() < 0.2) { const h = fj(f, 'head'); FX.puff(h[0] + 8, h[1] - 4, 'rgba(220,220,225,0.55)', 1, 1); } } },
+      // the bell sways and tolls, the furnace eyes flaring
+      golem: { fp: t => ({ aL: [2.6 + Math.sin(t * 5) * 0.2, 0.3], aR: [2.6 - Math.sin(t * 5) * 0.2, 0.3], sway: Math.sin(t * 5) * 0.06, spread: 8 }),
+        fx(f, t) { if (Math.floor(t * 5 / PI) !== f.st2.toll) { f.st2.toll = Math.floor(t * 5 / PI); SFX.gong(); game.shake = 3; } } },
+      // sword up in a salute, to whichever side is winning
+      arnold: { fp: t => ({ aR: [2.9, 0.1], aL: [0.4, 0.3], head: -0.06 }),
+        draw(g, f) { const h = fj(f, 'handR'); R.line(g, h[0], h[1], h[0] + 2, h[1] - 34, '#d8dce4', 1.8); R.line(g, h[0] - 4, h[1] - 1, h[0] + 4, h[1] - 1, '#d8b048', 1.6); } },
+      arnold_red: { fp: t => ({ aR: [2.9, 0.1], aL: [0.4, 0.3], head: -0.06 }),
+        fx(f, t) { if (once(f, 'g', t, 0.5)) bubble(f, 'GOD SAVE THE KING.'); },
+        draw(g, f) { const h = fj(f, 'handR'); R.line(g, h[0], h[1], h[0] + 2, h[1] - 34, '#d8dce4', 1.8); R.line(g, h[0] - 4, h[1] - 1, h[0] + 4, h[1] - 1, '#e8c860', 1.6); } },
+      // the sceptre held high, the other hand on his hip: "God save the King."
+      george: { fp: t => ({ aR: [2.7, 0.2], aL: [0.9, 2.4], head: -0.1, jaw: 0.1 }),
+        fx(f, t) { if (once(f, 'g', t, 0.4)) bubble(f, 'GOD SAVE THE KING!'); },
+        draw(g, f) { const h = fj(f, 'handR'); R.line(g, h[0], h[1] + 8, h[0], h[1] - 30, '#d8b048', 2); R.ball(g, h[0], h[1] - 32, 3, '#c8a040'); R.line(g, h[0], h[1] - 35, h[0], h[1] - 41, '#d8b048', 1.2); R.line(g, h[0] - 2.4, h[1] - 38.5, h[0] + 2.4, h[1] - 38.5, '#d8b048', 1.2); } },
       // chin up, cigarette holder high, the big grin
       fdr: { fp: t => ({ aR: [2.0, 1.4], aL: [0.4, 0.6], head: -0.12, jaw: 0.2 }),
         fx(f, t) { if (Math.random() < 0.25) { const h = fj(f, 'head'); FX.puff(h[0] + 16, h[1] - 8, 'rgba(220,220,225,0.6)', 1, 1); } } },
