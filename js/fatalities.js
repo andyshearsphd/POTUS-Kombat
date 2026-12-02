@@ -671,7 +671,7 @@ FATAL.add(K => {
     prop({ layer: 'front', draw(g) {
       if (!paper) return;
       const a = J(A, 'handFx'), b = J(A, 'handBx'), x = (a[0] + b[0]) / 2, y = Math.min(a[1], b[1]) - 6;
-      if (paper === 1) page(g, x, y, 54, 40);
+      if (paper === 1) page(g, x, y - 14, 92, 68);   // big enough to read the headline
       else { const r = 7; g.fillStyle = '#e2dccb'; g.beginPath(); for (let i = 0; i < 9; i++) { const ang = i * PI * 2 / 9, rr2 = r * (0.75 + (i % 2) * 0.3); g.lineTo(x + Math.cos(ang) * rr2, y + Math.sin(ang) * rr2); } g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 0.5; g.stroke(); }
     } });
     s.at(0.6, () => { paper = 1; api.sfx('slash'); api.bubble('EXTRA! EXTRA!', A.x, F - 175, { size: 11, fill: 'white' }); });
@@ -1694,12 +1694,31 @@ FATAL.add(K => {
     s.at(2.1, () => {
       const px = A.x + A.face * 26 * k, py = F - 156;
       plaque = prop({ layer: 'back', x: px, y: py, on: false, draw(g, p) {
-        // the moose
-        const mx = p.x - A.face * 46;
-        g.fillStyle = '#5a3a1a'; g.beginPath(); g.moveTo(mx - 14, p.y - 12); g.lineTo(mx + 14, p.y - 12); g.lineTo(mx + 11, p.y + 16); g.lineTo(mx - 11, p.y + 16); g.closePath(); g.fill();
-        g.fillStyle = '#3a2410'; g.beginPath(); g.ellipse(mx, p.y + 2, 7, 10, 0, 0, PI * 2); g.fill(); g.beginPath(); g.ellipse(mx, p.y + 14, 5.5, 6, 0, 0, PI * 2); g.fill();
-        g.fillStyle = '#c8b090'; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(mx + sd * 4, p.y - 6); g.quadraticCurveTo(mx + sd * 22, p.y - 18, mx + sd * 26, p.y - 4); g.lineTo(mx + sd * 16, p.y - 8); g.closePath(); g.fill(); for (let i = 0; i < 4; i++) R.line(g, mx + sd * (12 + i * 4), p.y - 12 - i, mx + sd * (14 + i * 4), p.y - 20 - (i % 2) * 2, '#c8b090', 1.4); }
-        g.fillStyle = '#100806'; g.fillRect(mx - 4, p.y - 1, 1.4, 1.4); g.fillRect(mx + 3, p.y - 1, 1.4, 1.4);
+        // the moose: a full shoulder mount on a carved walnut shield. The long Roman-nosed face with the heavy
+        // overhanging muzzle, glass eyes, big ears, the bell of skin under the chin, and the wide palmate
+        // antlers with their tines, all on a brass-plated plaque
+        const mx = p.x - A.face * 52, my = p.y;
+        g.fillStyle = '#4a2a12'; g.beginPath(); g.moveTo(mx - 16, my - 16); g.quadraticCurveTo(mx, my - 22, mx + 16, my - 16); g.lineTo(mx + 14, my + 14); g.quadraticCurveTo(mx, my + 26, mx - 14, my + 14); g.closePath(); g.fill();
+        g.strokeStyle = '#c8a040'; g.lineWidth = 0.8; g.stroke(); g.fillStyle = 'rgba(255,220,170,0.12)'; g.fillRect(mx - 13, my - 16, 4, 28);
+        // the antlers: broad flat palms sweeping out and up, each edged with points
+        for (const sd of [-1, 1]) {
+          g.fillStyle = '#d8c09a'; g.beginPath(); g.moveTo(mx + sd * 6, my - 10); g.quadraticCurveTo(mx + sd * 14, my - 14, mx + sd * 20, my - 12); g.quadraticCurveTo(mx + sd * 34, my - 16, mx + sd * 38, my - 30);
+          g.lineTo(mx + sd * 26, my - 34); g.quadraticCurveTo(mx + sd * 18, my - 22, mx + sd * 8, my - 14); g.closePath(); g.fill();
+          g.fillStyle = 'rgba(120,90,50,0.35)'; g.beginPath(); g.moveTo(mx + sd * 12, my - 14); g.quadraticCurveTo(mx + sd * 22, my - 18, mx + sd * 30, my - 26); g.lineTo(mx + sd * 26, my - 28); g.quadraticCurveTo(mx + sd * 20, my - 18, mx + sd * 12, my - 15); g.fill();
+          for (let i = 0; i < 6; i++) { const u = i / 5, bx = mx + sd * (26 + u * 12), by = my - 34 + u * 4; R.line(g, bx, by, bx + sd * (1 + u * 2), by - 5 - (i % 2) * 2, '#d8c09a', 1.6); }
+          R.line(g, mx + sd * 20, my - 12, mx + sd * 22, my - 7, '#d8c09a', 1.4);
+        }
+        // ears, then the head: dark brown, lighter on the long nose, the muzzle drooping over the lip
+        for (const sd of [-1, 1]) { g.fillStyle = '#3a2210'; g.beginPath(); g.ellipse(mx + sd * 9, my - 8, 5, 2.4, sd * -0.4, 0, PI * 2); g.fill(); }
+        g.fillStyle = '#4a2c14'; g.beginPath(); g.moveTo(mx - 7, my - 12); g.quadraticCurveTo(mx, my - 15, mx + 7, my - 12); g.quadraticCurveTo(mx + 8, my + 2, mx + 6, my + 14); g.quadraticCurveTo(mx, my + 18, mx - 6, my + 14); g.quadraticCurveTo(mx - 8, my + 2, mx - 7, my - 12); g.fill();
+        g.fillStyle = '#6a4424'; g.beginPath(); g.ellipse(mx, my + 2, 3, 9, 0, 0, PI * 2); g.fill();
+        g.fillStyle = '#3a200e'; g.beginPath(); g.ellipse(mx, my + 15, 7.6, 5, 0, 0, PI * 2); g.fill();
+        g.fillStyle = '#140a04'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(mx + sd * 3, my + 15, 1.6, 2.2, sd * 0.3, 0, PI * 2); g.fill(); }
+        // the bell under the chin
+        g.fillStyle = '#2e1a0a'; g.beginPath(); g.moveTo(mx - 3, my + 18); g.quadraticCurveTo(mx - 4, my + 28, mx, my + 30); g.quadraticCurveTo(mx + 4, my + 28, mx + 3, my + 18); g.fill();
+        // glass eyes with a glint
+        for (const sd of [-1, 1]) { g.fillStyle = '#0a0604'; g.beginPath(); g.ellipse(mx + sd * 6, my - 4, 1.7, 1.4, 0, 0, PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(mx + sd * 6 - 0.6, my - 4.8, 0.8, 0.8); }
+        g.fillStyle = '#c8a040'; g.fillRect(mx - 8, my + 19, 16, 4); g.fillStyle = '#3a2410'; g.font = '2.8px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('BULL MOOSE', mx, my + 22); g.textAlign = 'left';
         // the new trophy
         g.fillStyle = '#5a3a1a'; g.beginPath(); g.moveTo(p.x - 13, p.y - 10); g.lineTo(p.x + 13, p.y - 10); g.lineTo(p.x + 10, p.y + 18); g.lineTo(p.x - 10, p.y + 18); g.closePath(); g.fill();
         g.strokeStyle = '#c8a040'; g.lineWidth = 1; g.stroke();

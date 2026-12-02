@@ -2,12 +2,27 @@
 'use strict';
 window.GAME = {
   title: 'POTUS KOMBAT',
-  subtitle: 'HAIL TO THE KILL',
+  kicker: "PURPLE HIPPO ARCADE'S",                      // small line stacked above the title
+  titleStack: true,                                      // POTUS over KOMBAT
+  titleSize: 56,
   ladderGoal: 'THE CAPITOL',
   endingLine: 'The Republic stands. Its enemies do not.',
   mascot: 'lincoln',                                     // head on the title emblem
-  // the title screen: the White House at night (js/whitehouse.js)
-  titleScene(g, W, H, t) { WHITEHOUSE.scene(g, W, H, t, { cx: W / 2, base: 192, s: Math.min(0.97, W * 0.62 / 288) }); },
+  // the title screen: the White House at night (js/whitehouse.js), Washington and Lincoln squaring off on either side
+  titleScene(g, W, H, t) {
+    WHITEHOUSE.scene(g, W, H, t, { cx: W / 2, base: 192, s: Math.min(0.97, W * 0.62 / 288) });
+    const R = RIG, FL = STAGES.FLOOR;
+    const stance = ph => R.P({ hy: 8 + Math.sin(t * 4.5 + ph) * 1.6, lean: 0.12 + Math.sin(t * 4.5 + ph) * 0.02, head: 0.05, aF: [1.0 + Math.sin(t * 4.5 + ph) * 0.05, 1.55], aB: [0.25, 2.45], fF: [17, 0], fB: [-17, 0] });
+    for (const [id, x, face, ph] of [['washington', W * 0.14, 1, 0], ['lincoln', W * 0.86, -1, 1.7]]) {
+      const def = ROSTER.ALL[id]; if (!def) continue;
+      const f = { def, d: def.dk, x, y: FL, face, t: t + ph };
+      g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.ellipse(x, FL + 1, 36, 5, 0, 0, Math.PI * 2); g.fill();
+      g.save(); g.translate(x, FL); g.scale(1.14, 1.14); g.translate(-x, -FL);
+      R.digi(g, x, FL, gg => R.draw(gg, f, stance(ph), {}), { phase: ph > 0 ? 1 : 0 });
+      g.restore();
+    }
+    const gr = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  },
   toasty: { fighter: 'teddy', text: 'BULLY!', chance: 0.3, combo: 4 },   // pops in after uppercuts and big combos
   // cameos for game events (Kombat Engine 1.11 pop-ins)
   popins: {
@@ -296,7 +311,7 @@ window.GAME = {
       // slams the Buck Stops Here sign down and taps it twice
       truman: { fp: t => { const tap = t > 0.8 && t < 1.8 ? Math.max(0, Math.sin((t - 0.8) * PI * 2)) * 0.3 : 0; return { aR: [1.05 - tap, 3.0], aL: [0.4, 0.3], head: 0.1, jaw: 0.1 }; },
         fx(f, t) { if (once(f, 'sl', t, 0.3)) { SFX.thud(); game.shake = 4; } if (once(f, 'a', t, 1.05)) SFX.blip(); if (once(f, 'b', t, 1.55)) SFX.blip(); if (once(f, 'w', t, 1.9)) bubble(f, 'THE BUCK STOPS HERE!'); },
-        draw(g, f) { const h = fj(f, 'handR'), c = fj(f, 'chest'); const sx = (h[0] + c[0]) / 2 + 4, sy = c[1] + 28; g.fillStyle = '#3a2412'; g.fillRect(sx - 18, sy - 8, 36, 16); g.fillStyle = '#5a3a1e'; g.fillRect(sx - 18, sy - 8, 36, 2.4); g.fillStyle = '#e8d8a8'; g.fillRect(sx - 15, sy - 5, 30, 10); g.fillStyle = '#2a1a0a'; g.font = '4.2px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('THE BUCK', sx, sy - 0.6); g.fillText('STOPS HERE!', sx, sy + 3.8); g.textAlign = 'left'; } },
+        draw(g, f) { const h = fj(f, 'handR'), c = fj(f, 'chest'); const sx = (h[0] + c[0]) / 2 + 4, sy = c[1] + 30; g.fillStyle = '#3a2412'; g.fillRect(sx - 32, sy - 14, 64, 28); g.fillStyle = '#5a3a1e'; g.fillRect(sx - 32, sy - 14, 64, 3); g.fillStyle = '#e8d8a8'; g.fillRect(sx - 28, sy - 10, 56, 20); g.fillStyle = '#2a1a0a'; g.font = '8px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('THE BUCK', sx, sy - 1.4); g.fillText('STOPS HERE!', sx, sy + 7.4); g.textAlign = 'left'; } },
       // sweeps the hair back, flashes the smile, points at you
       jfk: { fp: t => t < 0.9 ? { aR: [2.6, 1.2], aL: [0.3, 0.2], head: -0.08 } : { aR: [1.55, 0.05], aL: [0.3, 0.2], head: 0.05, jaw: 0.15 },
         fx(f, t) { f.st2.sweep = t < 0.9 ? Math.sin(t * 7) * 2 : 0; if (once(f, 'p', t, 1.1)) bubble(f, 'ASK NOT.'); } },

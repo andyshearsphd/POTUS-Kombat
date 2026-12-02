@@ -121,31 +121,40 @@ const ROSTER = (() => {
     },
     head(g, st) {
       humanHead(g, st, {
-        skin: SK_L, chin: 3.2, nose: 1.1, eyeC: '#5a4a3a', browC: 'rgba(24,16,10,0.95)',
-        back(g) { g.beginPath(); g.ellipse(-3, -15, 12, 12, 0, 0, PI * 2); fillLit(g, '#20160e', -3, -15, 12, 0.12, -0.6); g.save(); g.clip(); strokes(g, -3, -15, 12, 11, 90, 4, PI * 0.6, 4, 0.35, 0.1); g.restore(); },
+        skin: SK_L, chin: 3.8, nose: 2.1, eyeC: '#4a4038', browC: 'rgba(20,14,8,1)', cleanJaw: 1,
+        back(g) { g.beginPath(); g.ellipse(-3.6, -14.5, 11, 11.5, 0, 0, PI * 2); fillLit(g, '#1c140c', -3.6, -15, 11, 0.12, -0.6); g.save(); g.clip(); strokes(g, -3.6, -15, 11, 11, 90, 4, PI * 0.6, 4, 0.35, 0.1); g.restore();
+          // unruly ends over the collar
+          g.fillStyle = '#1c140c'; for (const [x, y] of [[-12, -6], [-10.5, -3], [-8, -1.5]]) { g.beginPath(); g.ellipse(x, y, 2.4, 3.2, 0.4, 0, PI * 2); g.fill(); } },
         front(g) {
-          // hollow cheek, the mole, hair at the temple under the hat
-          g.fillStyle = 'rgba(70,30,15,0.22)'; g.beginPath(); g.ellipse(5, -6.5, 3.2, 2.4, 0, 0, PI * 2); g.fill();
-          g.fillStyle = '#6a3a28'; g.beginPath(); g.arc(7.4, -7.2, 0.6, 0, PI * 2); g.fill();
-          g.fillStyle = '#20160e'; g.beginPath(); g.moveTo(-1.6, -9); g.quadraticCurveTo(-3.2, -17, -0.5, -22); g.lineTo(4, -22.5); g.quadraticCurveTo(1.6, -18, 1.2, -9); g.closePath(); g.fill();
+          // the long, lined face: deep-set eyes under a heavy brow, high cheekbones over hollow cheeks,
+          // the deep line from nose to mouth, and the mole on the cheek
+          g.fillStyle = 'rgba(60,25,10,0.32)'; g.beginPath(); g.ellipse(7.4, -12.4, 3.4, 1.9, 0, 0, PI * 2); g.fill();
+          R.line(g, 4.4, -14.8, 10.8, -14.6, 'rgba(20,14,8,0.95)', 1.5);
+          g.fillStyle = 'rgba(255,225,195,0.22)'; g.beginPath(); g.ellipse(7.2, -9.2, 3.2, 1.5, -0.2, 0, PI * 2); g.fill();
+          g.fillStyle = 'rgba(70,30,15,0.18)'; g.beginPath(); g.ellipse(5.6, -5.2, 3, 2.6, 0, 0, PI * 2); g.fill();
+          R.line(g, 11.6, -8.6, 10.2, -5.2, 'rgba(90,40,20,0.55)', 0.7);
+          g.fillStyle = '#5a2e1e'; g.beginPath(); g.arc(9.2, -5.4, 0.75, 0, PI * 2); g.fill();
+          // dark hair at the temple, under the hat
+          g.fillStyle = '#1c140c'; g.beginPath(); g.moveTo(-2, -9.5); g.quadraticCurveTo(-3.6, -16, -1.6, -20); g.lineTo(3.4, -20); g.quadraticCurveTo(1.4, -16.5, 1, -9.5); g.closePath(); g.fill();
           if (st.noHat) return;
-          // stovepipe hat
-          const hy = -22.5;
-          g.fillStyle = '#0c0c10'; g.beginPath(); g.ellipse(2.5, hy, 13.5, 2.6, -0.05, 0, PI * 2); g.fill();
-          g.beginPath(); g.moveTo(-6.5, hy); g.lineTo(-5.8, hy - 27); g.quadraticCurveTo(2.5, hy - 29, 11, hy - 27); g.lineTo(11.8, hy); g.closePath();
-          const gr = g.createLinearGradient(-6.5, 0, 11.8, 0); gr.addColorStop(0, '#060608'); gr.addColorStop(0.55, '#24242c'); gr.addColorStop(0.7, '#3a3a44'); gr.addColorStop(1, '#0c0c10'); g.fillStyle = gr; g.fill();
-          g.fillStyle = '#050506'; g.fillRect(-6.3, hy - 5, 18, 4);
-          g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(5, hy - 26, 1.4, 21);
+          // the stovepipe: sits down on the head just above the brow, crown a touch wider at the top, silk band at the base
+          const by = -19.6;
+          g.fillStyle = '#0a0a0e'; g.beginPath(); g.moveTo(-12.4, by + 0.6); g.quadraticCurveTo(1.6, by + 3.2, 15.6, by - 0.4); g.quadraticCurveTo(16.6, by - 2.4, 15, by - 2.6); g.quadraticCurveTo(1.6, by - 1, -11.6, by - 1.8); g.quadraticCurveTo(-13.4, by - 1.4, -12.4, by + 0.6); g.fill();
+          g.beginPath(); g.moveTo(-8.6, by - 1.4); g.lineTo(-9.8, by - 26); g.quadraticCurveTo(1.6, by - 28, 13, by - 26.4); g.lineTo(12, by - 1.6); g.closePath();
+          const gr = g.createLinearGradient(-9.8, 0, 13, 0); gr.addColorStop(0, '#050507'); gr.addColorStop(0.5, '#22222a'); gr.addColorStop(0.68, '#3a3a46'); gr.addColorStop(1, '#0a0a0e'); g.fillStyle = gr; g.fill();
+          g.fillStyle = '#030304'; g.beginPath(); g.moveTo(-8.7, by - 2); g.lineTo(-8.9, by - 6.4); g.lineTo(12.2, by - 6.4); g.lineTo(12, by - 2); g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.09)'; g.fillRect(5.6, by - 25, 1.3, 18);
+          g.fillStyle = '#111116'; g.beginPath(); g.ellipse(1.6, by - 26.4, 11.4, 1.8, 0, 0, PI * 2); g.fill();
         },
         beard(g) {
-          // chin curtain: no mustache
-          g.beginPath(); g.moveTo(-1.4, -9); g.quadraticCurveTo(-2.6, -1, 2.6, 4.6); g.quadraticCurveTo(8.5, 8.2, 12.2, 2.4); g.quadraticCurveTo(11.8, 0, 11, -1.6);
-          g.quadraticCurveTo(8.4, 2, 5, 1); g.quadraticCurveTo(1.8, -2.4, 1.4, -9); g.closePath();
-          fillLit(g, '#1e140c', 3, -2, 9, 0.12, -0.6); g.save(); g.clip(); strokes(g, 3, -2, 9, 7, 90, 5, 1.6, 2, 0.4, 0.12); g.restore();
+          // the chin curtain along the jaw, no mustache
+          g.beginPath(); g.moveTo(-1.6, -9); g.quadraticCurveTo(-2.8, 0, 2.6, 5.8); g.quadraticCurveTo(8.8, 9.8, 12.6, 4.4); g.quadraticCurveTo(12.4, 1.8, 11.4, 0.4);
+          g.quadraticCurveTo(8.2, 3.8, 5, 2.4); g.quadraticCurveTo(2, -1.6, 1.4, -9); g.closePath();
+          fillLit(g, '#1c140c', 3, -1, 9, 0.12, -0.6); g.save(); g.clip(); strokes(g, 3, -1, 9, 8, 100, 5, 1.6, 2, 0.4, 0.12); g.restore();
         },
         mouth(g) {
-          if (st.dead) { g.fillStyle = '#2a0404'; g.beginPath(); g.ellipse(10.4, -4.4, 1.4, 1.3, 0, 0, PI * 2); g.fill(); g.fillStyle = '#8a0010'; g.fillRect(9.8, -3.6, 1.2, 5); return; }
-          R.line(g, 9, -4.7, 11.4, -4.8, 'rgba(90,30,25,0.85)', 0.8);
+          if (st.dead) { g.fillStyle = '#2a0404'; g.beginPath(); g.ellipse(10.4, -3.6, 1.4, 1.3, 0, 0, PI * 2); g.fill(); g.fillStyle = '#8a0010'; g.fillRect(9.8, -2.8, 1.2, 5); return; }
+          R.line(g, 9, -3.8, 11.6, -4, 'rgba(90,30,25,0.85)', 0.9);
         },
       });
     },
@@ -1512,17 +1521,23 @@ const ROSTER = (() => {
       detail: (g, d, G) => { R.poly(g, [[-4.5, G.sY - 1], [4.5, G.sY - 1], [0, G.sY + 14]], SHIRT); g.fillStyle = BLACK; g.beginPath(); g.ellipse(-2.6, G.sY + 1.5, 2.8, 1.6, 0, 0, PI * 2); g.ellipse(2.6, G.sY + 1.5, 2.8, 1.6, 0, 0, PI * 2); g.fill(); buttons(g, 0, G.sY + 18, 3, 4, '#2a2a30', 0.9); },
       skirt: (g, d, G) => R.poly(g, [[-G.hx * 2.2, G.hipY - 4], [G.hx * 2.2, G.hipY - 4], [G.hx * 2.6, G.hipY + 18 * G.k], [-G.hx * 2.6, G.hipY + 18 * G.k]], '#1c1c22'),
       head(g, st) {
-        humanFront(g, st, { skin: SK_L, w: 7.8, chin: 2.6, eyeC: '#5a4a3a', browC: 'rgba(24,16,10,0.95)',
-          back(g) { g.beginPath(); g.ellipse(0, -16, 11, 11, 0, 0, PI * 2); fillLit(g, '#20160e', 0, -16, 11, 0.12, -0.6); },
+        humanFront(g, st, { skin: SK_L, w: 7.6, chin: 3.4, eyeC: '#4a4038', browC: 'rgba(20,14,8,1)',
+          back(g) { g.beginPath(); g.ellipse(0, -15, 11, 11.5, 0, 0, PI * 2); fillLit(g, '#1c140c', 0, -15, 11, 0.12, -0.6); for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 9.6, -8, 2.6, 4, 0, 0, PI * 2); g.fill(); } },
           front(g, jaw) {
-            g.fillStyle = 'rgba(70,30,15,0.2)'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 5, -6.5, 2.4, 2.6, 0, 0, PI * 2); g.fill(); }
-            g.fillStyle = '#6a3a28'; g.beginPath(); g.arc(4.2, -6.8, 0.6, 0, PI * 2); g.fill();
-            g.beginPath(); g.moveTo(-8, -10); g.quadraticCurveTo(-8.8, 1, 0, 5); g.quadraticCurveTo(8.8, 1, 8, -10); g.lineTo(6.6, -9); g.quadraticCurveTo(6, -1.5, 0, 0.6); g.quadraticCurveTo(-6, -1.5, -6.6, -9); g.closePath(); fillLit(g, '#1e140c', 0, -3, 9, 0.12, -0.6);
-            if (!st.dead) R.line(g, -2.4, -3.8, 2.4, -3.8, 'rgba(90,30,25,0.85)', 0.8);
+            // deep-set eyes, heavy brow, hollow cheeks under high cheekbones, the mole on his right cheek
+            g.fillStyle = 'rgba(60,25,10,0.3)'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 3.4, -12.8, 2.8, 1.8, 0, 0, PI * 2); g.fill(); }
+            g.fillStyle = 'rgba(255,225,195,0.18)'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 5, -9.4, 2.4, 1.3, 0, 0, PI * 2); g.fill(); }
+            g.fillStyle = 'rgba(70,30,15,0.3)'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 5, -5.6, 2.2, 2.8, 0, 0, PI * 2); g.fill(); }
+            for (const sd of [-1, 1]) R.line(g, sd * 1.8, -7.2, sd * 3.2, -4.2, 'rgba(90,40,20,0.5)', 0.6);
+            g.fillStyle = '#5a2e1e'; g.beginPath(); g.arc(-3.6, -4.6, 0.65, 0, PI * 2); g.fill();
+            g.beginPath(); g.moveTo(-8.2, -10); g.quadraticCurveTo(-9, 2, 0, 6.4); g.quadraticCurveTo(9, 2, 8.2, -10); g.lineTo(6.8, -9); g.quadraticCurveTo(6.2, -1.2, 0, 1.2); g.quadraticCurveTo(-6.2, -1.2, -6.8, -9); g.closePath(); fillLit(g, '#1c140c', 0, -2, 9, 0.12, -0.6);
+            if (!st.dead) R.line(g, -2.4, -3.2, 2.4, -3.2, 'rgba(90,30,25,0.85)', 0.9);
             if (st.noHat) return;
-            g.fillStyle = '#0c0c10'; g.beginPath(); g.ellipse(0, -24, 13, 2.8, 0, 0, PI * 2); g.fill();
-            const gr = g.createLinearGradient(-8.5, 0, 8.5, 0); gr.addColorStop(0, '#060608'); gr.addColorStop(0.5, '#2a2a32'); gr.addColorStop(1, '#08080a'); g.fillStyle = gr;
-            g.beginPath(); g.moveTo(-8.5, -24); g.lineTo(-8, -51); g.lineTo(8, -51); g.lineTo(8.5, -24); g.closePath(); g.fill(); g.fillStyle = '#050506'; g.fillRect(-8.5, -29, 17, 4);
+            // the stovepipe, sitting down on the head above the brow
+            g.fillStyle = '#0a0a0e'; g.beginPath(); g.ellipse(0, -20.4, 13.4, 2.6, 0, 0, PI * 2); g.fill();
+            const gr = g.createLinearGradient(-9, 0, 9, 0); gr.addColorStop(0, '#050507'); gr.addColorStop(0.5, '#2a2a32'); gr.addColorStop(1, '#08080a'); g.fillStyle = gr;
+            g.beginPath(); g.moveTo(-8.4, -20.6); g.lineTo(-9.2, -47); g.lineTo(9.2, -47); g.lineTo(8.4, -20.6); g.closePath(); g.fill();
+            g.fillStyle = '#030304'; g.fillRect(-8.5, -25.6, 17, 4.4); g.fillStyle = '#111116'; g.beginPath(); g.ellipse(0, -47, 9.2, 1.4, 0, 0, PI * 2); g.fill();
           }, mouth() {} });
       },
     },
