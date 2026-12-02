@@ -1,56 +1,91 @@
 # POTUS Kombat
 
-An early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.10.0 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.11.0 in `engine/`), with this game's content in `js/`.
+
+The title screen has Washington and Lincoln squaring off in front of the White House at night. Left alone for 20 seconds it plays a CPU vs CPU demo fight; tap to come back. The button in the corner sets the difficulty (EASY, NORMAL or HARD, remembered between visits), and ABOUT has the music credits.
 
 ## Progress
 
+Everything on the list is built: 24 fighters, 4 bosses, 16 arenas plus the boss stage, 8 matchup fatalities, a personal ending for every fighter.
+
 ### Fighters (24 of 24 playable)
 
-The select screen is four rows of six, in chronological order. The ladder draws 15 random opponents each run, and no single combo takes more than a quarter of the health bar. Every fighter is drawn to scale by his real height (Lincoln at 6'4" is the tallest, Madison at 5'4" the shortest), from Wikipedia's list of presidents' heights.
+The select screen is four rows of six, in chronological order. The ladder draws 15 random opponents each run, then the four bosses, and no single combo takes more than a quarter of the health bar. Every fighter is drawn to scale by his real height (Lincoln at 6'4" is the tallest, Madison at 5'4" the shortest), from Wikipedia's list of presidents' heights. The fighter ratings (attributes, combat power and rank, loosely from history) are in the Fighter Ratings sheet in the Kombat project.
 
 | President | Specials | Fatality | Status |
 | --- | --- | --- | --- |
-| George Washington | Silver Dollar Skip, Cherry Tree Chop | Continental Volley | Done |
-| Thomas Jefferson | Louisiana Purchase, Polygraph Double | Wall of Separation | Done |
+| George Washington | Silver Dollar Skip, Cherry Tree Chop | Continental Volley (the line forms up in front of him, muskets at the ready) | Done |
+| John Adams | Old Ironsides Broadside, Sedition Act (no specials for 3.5 seconds) | Midnight Judges | Done |
+| Thomas Jefferson | Louisiana Purchase, Polygraph Double | Wall of Separation ("Separated like church and state") | Done |
+| James Madison | Bill of Rights, Dolley's Rescue | Checks and Balances (he throws the Constitution into the far pan from well back) | Done |
 | Andrew Jackson | Hickory Cane Beatdown, Spoils System | Old Hickory | Done |
+| William Henry Harrison | Hard Cider Keg, Hard Cider Barrel | Keep the Ball Rolling | Done |
 | Abraham Lincoln | Rail Splitter, Stovepipe Boomerang | House Divided | Done |
-| Ulysses S. Grant | Vicksburg Barrage, Cigar Cloud | Let Us Have Peace (against Lee: Lee surrenders his sword at Appomattox) | Done |
+| Ulysses S. Grant | Vicksburg Barrage, Cigar Cloud | Let Us Have Peace (tears the arm off and beats them with it; against Lee, Lee hands over his sword hilt first) | Done |
 | Grover Cleveland | Gold Standard, Nonconsecutive | Sheriff's Drop | Done |
 | Teddy Roosevelt | Big Stick, Bull Moose Charge | Mounted Trophy | Done |
-| FDR | Alphabet Soup, Four Freedoms Spin, Cigarette Holder Ember | New Deal | Done |
 | William Howard Taft | Presidential Slam, Order in the Court | Fore! | Done |
+| Woodrow Wilson | Fourteen Points, Lawn Flock | Fleeced | Done |
 | Calvin Coolidge | Rebecca the Raccoon, Keep Cool | Lamplight Oath | Done |
-| Harry Truman | The Buck Stops Here, Give 'Em Hell | Dewey Defeats Truman (the headline names the loser) | Done |
+| Herbert Hoover | A Chicken in Every Pot, Engineer's Pick | Hoover Dam (in Yosemite, John Muir walks on: "That's for Hetch Hetchy") | Done |
+| FDR | Alphabet Soup, Four Freedoms Spin, Cigarette Holder Ember | New Deal | Done |
+| Harry Truman | The Buck Stops Here, Give 'Em Hell | Dewey Defeats Truman; on a landslide, Mushroom Cloud (in Yosemite, John Muir: "Not in Yosemite, Harry") | Done |
+| Dwight D. Eisenhower | Five-Star Strike, Interstate Charge | Interstate | Done |
 | JFK | Hyannis Spiral, Moon Shot Uppercut | Ask Not, We Choose the Moon, Bay of Pigs | Done |
 | LBJ | The Johnson Treatment, Beagle Lift | All the Way | Done |
-| Richard Nixon | Tape Reel Whip, White House Bowling | I Am Not a Crook | Done |
-| Ronald Reagan | Star Wars Laser (he points, the beam comes down from orbit), Jelly Bean Spray | Tear Down This Wall | Done |
+| Richard Nixon | Tape Reel Whip, White House Bowling | The 18 1/2-Minute Gap (wound into the White House tape machine and erased) | Done |
+| Gerald Ford | Wolverine Block, Pratfall | Airstair Tumble (against Nixon: a handshake and a full pardon, called a PARDONALITY) | Done |
 | Jimmy Carter | Peanut Barrage, Habitat Hammer | Peanut Grinder | Done |
-| John Adams | Old Ironsides Broadside, Sedition Act (no specials for 3.5 seconds) | Midnight Judges | Done |
-| William Henry Harrison | Hard Cider Keg, Hard Cider Barrel | Keep the Ball Rolling | Done |
-| Dwight D. Eisenhower | Five-Star Strike, Interstate Charge | Interstate | Done |
-| George H. W. Bush | Torpedo Run, Read My Lips | Birthday Jump | Done |
-| James Madison | Bill of Rights, Dolley's Rescue | Checks and Balances | Done |
-| Woodrow Wilson | Fourteen Points, Lawn Flock | Fleeced | Done |
-| Herbert Hoover | A Chicken in Every Pot, Engineer's Pick | Hoover Dam | Done |
-| Gerald Ford | Wolverine Block, Pratfall | Airstair Tumble (against Nixon: a full pardon, called a "FATALITY" in quotes) | Done |
+| Ronald Reagan | Star Wars Laser, Jelly Bean Spray | Tear Down This Wall | Done |
+| George H. W. Bush | Torpedo Run, Read My Lips | No New Chutes | Done |
 
-**Practice opponent:** John Wilkes Booth is on the single-match opponent screen only: very weak, never blocks, has a derringer that barely stings and no fatality. Use him to try out moves and fatalities.
+**Practice opponent:** John Wilkes Booth is on the single-match opponent screen only: very weak, never blocks, has a derringer that barely stings and no fatality.
 
-### Arenas (13, plus the boss stage to do)
+### Matchup fatalities (secret)
 
-Done: The Oval Office, Mount Rushmore (sculpted as a height map and lit by a low morning sun, so the carving casts real shadows), Valley Forge, Gettysburg, the Reflecting Pool, the Situation Room (generals and officials at the table, a wall of screens and world clocks), the Capitol Rotunda, Joint Session of Congress (the three-tier rostrum, the Mace, and the members rising to clap and cheer as the fight heats up), the Smithsonian, the Tidal Basin, the Staten Island Ferry (Lower Manhattan on one side, the Statue of Liberty on the other, at dusk), Yosemite Valley from Tunnel View, and the Debate Stage (a televised debate: two podiums, a blue set with faint American symbols, the lighting truss, cameras, and the moderators and audience in silhouette). The Debate Stage only comes up when the two fighters ran against each other: Adams and Jefferson; Taft, Teddy Roosevelt and Wilson; Hoover and FDR; JFK and Nixon; JFK and LBJ; Ford and Carter; Ford and Reagan; Carter and Reagan; Reagan and Bush. To do: the boss-only Liberty Bell Chamber.
+DOWN, UP + PUNCH at FINISH, only against one rival. The move list shows them as SECRET FATALITY until the player has done one.
 
-Crowds: silhouettes where it's dark or far away (the Debate Stage audience and moderators, the House gallery), detailed people up close (the Situation Room table, the House floor).
+| Winner | Against | Fatality |
+| --- | --- | --- |
+| Adams | Jefferson | Jefferson Survives: the calendar flips to July 4, 1826 |
+| Teddy Roosevelt or Taft | each other | Bull Moose Split: a moose tramples through and the loser splits down party lines |
+| FDR | Hoover | Hooverville: New Deal machinery, then a shantytown with his name on it |
+| JFK | Nixon | The 1960 Debate: black and white TV, the cameras zoom in, Nixon sweats until he melts |
+| Reagan | Carter | There You Go Again: the 1979 swamp rabbit finishes the job |
+| Reagan or Bush | each other | Voodoo Economics: a voodoo doll gets the pins |
+| Washington | Benedict Arnold | Traitor's Rope: the hanging Major Andre got |
+| Madison | King George III | The Burning of Washington, turned around; Dolley runs past with the portrait |
+
+### Bosses (4 of 4)
+
+The ladder ends with four bosses, each a step harder: the **Liberty Bell Golem** (sub-boss, in the Liberty Bell Chamber; Let Freedom Ring, Cracked, The Clapper; fatality Let Freedom Ring; beaten, it cracks the rest of the way and falls to pieces), **Robert E. Lee** (at Gettysburg; Traveller Charge, Pickett's Charge, Sabre; fatality Sabre Salute; beaten by Grant he surrenders his sword, and the banner reads FORMALITY), **Benedict Arnold** (at Valley Forge; starts in Continental blue, then at half health turns his coat and fights on as a British brigadier in scarlet; Saratoga Charge, West Point Plans or New London Torch, Switch Sides; fatality Turncoat) and **King George III** (final boss, at the Capitol Rotunda, to God Save the King; The Stamp Act, Tea Tax, Taxation Without Representation; fatality The Stamp Act).
+
+### Arenas (16, plus the boss stage)
+
+The Oval Office, Mount Rushmore (sculpted as a height map and lit by the morning sun), Valley Forge, Gettysburg, the White House Press Room (reporters in their rows, hands going up as the fight heats up, and a press secretary at the podium in confused silence), the Situation Room, the Capitol Rotunda, Joint Session of Congress, the Smithsonian, the Tidal Basin, the Staten Island Ferry, Yosemite Valley, the Lincoln Memorial at night (the seated statue in the middle, tourists cheering), Camp David (Aspen Lodge in the woods at dusk), and the Debate Stage (only for presidents who ran against each other). Boss only: the Liberty Bell Chamber, with the Bell's empty stand.
+
+### Endings
+
+Beating King George gives each fighter his own epilogue: his portrait and a few lines from history (`js/endings.js`).
+
+### Cameos and calls
+
+Teddy pops in ("BULLY!") after uppercuts and big combos. Obama after the CPU does a fatality on you ("DON'T BOO. VOTE."), Cleveland when the CPU edges out a close win ("VETO!"), "MALARKEY!" when you miss your fatality, FDR rolling in when you win after losing round one ("EXCELSIOR!"), and Harding when the CPU ends it without a fatality ("NORMALCY!").
 
 ### Music
 
-Industrial fight remixes of public-domain tunes, one per arena: Hail to the Chief (Oval Office, Debate Stage, Situation Room, House), Yankee Doodle (Valley Forge, Rotunda), America the Beautiful (Rushmore, Yosemite, Smithsonian, Ferry), Shenandoah (Tidal Basin, Reflecting Pool), John Brown's Body (Gettysburg and the Lee fight), and The Stars and Stripes Forever for the ladder victory.
+Industrial fight remixes of public-domain tunes, one per arena: Hail to the Chief (Oval Office, Debate Stage, Situation Room, House, Press Room), Yankee Doodle (Valley Forge, Rotunda, the Bell's chamber, Arnold), America the Beautiful (Rushmore, Yosemite, Smithsonian, Ferry, Camp David), Shenandoah (Tidal Basin, Lincoln Memorial), John Brown's Body (Gettysburg and the Lee fight), God Save the King (King George III), and The Stars and Stripes Forever for the ending. Every tune is written in whole bars starting on a downbeat (a pickup sits at the end of the last bar) and its chords follow the melody, so the harmony lines up.
 
-### Bosses (1 of 3)
+## Files
 
-Done: Robert E. Lee, the second-to-last boss, fought at Gettysburg (grey uniform; Traveller Charge, Pickett's Charge, Sabre; fatality Sabre Salute). Beaten by Grant, he surrenders his sword at Appomattox; anyone else finishes him normally. To do: Liberty Bell Golem (sub-boss, before Lee) and King George III (final boss). Rushmore is no longer a boss.
+- `js/fighters.js`: the 24 presidents and Booth, front views, portraits, matchup fatality list
+- `js/bosses.js`: the Liberty Bell Golem, Benedict Arnold (both coats), King George III, and the cameo people (John Muir, Obama, Harding)
+- `js/fatalities.js`: every fighter's fatalities
+- `js/matchups.js`: matchup fatalities, boss fatalities, Truman's bomb, John Muir in Yosemite
+- `js/stages.js`: arenas; `js/whitehouse.js`: the White House at night
+- `js/endings.js`: the 24 endings; `js/config.js`: titles, music, projectiles, victory poses, pop-ins, endings screen
+- `voice/`: the recorded announcer, built by `tools/make_voice.py` (needs espeak-ng and ffmpeg)
 
 ## Testing
 
-Open `index.html?auto&p=<fighter index>&o=<opponent id>&s=oval` to jump straight into a fight.
+Open `index.html?auto&p=<fighter index>&o=<opponent id>&s=<arena id>` to jump straight into a fight.

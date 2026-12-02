@@ -5,6 +5,26 @@ window.GAME = {
   kicker: "PURPLE HIPPO ARCADE'S",                      // small line stacked above the title
   titleStack: true,                                      // POTUS over KOMBAT
   titleSize: 56,
+  // the ABOUT page off the title screen: what this is, and where the music comes from
+  about: {
+    title: 'ABOUT',
+    lines: [
+      "*POTUS Kombat* is a parody of the early-90s arcade fighters, made *in good fun*, with every president and every fatality drawn from history.",
+      "• The satire is meant to be even-handed: every party and every era gets the same treatment.",
+      "• The violence is cartoon violence, a parody of Mortal Kombat, and nothing more.",
+      '',
+      "*Music:* industrial remixes of public-domain tunes, arranged for this game.",
+      "  • Yankee Doodle (traditional, 1700s), from Agay, Best Loved Songs of the American People",
+      "  • Hail to the Chief (James Sanderson, about 1810)",
+      "  • America the Beautiful (Samuel A. Ward, 1882), from Frank Nordberg's transcription",
+      "  • Shenandoah (traditional), from Frank Nordberg's transcription",
+      "  • John Brown's Body (1856), from the Riverside Song Book (1893)",
+      "  • God Save the King (1745)",
+      "  • The Stars and Stripes Forever (John Philip Sousa, 1896), from John Chambers' transcription",
+      '',
+      "A *Purple Hippo Arcade* game, built on the Kombat Engine.",
+    ],
+  },
   ladderGoal: 'THE CAPITOL',
   endingLine: 'The Republic stands. Its enemies do not.',
   mascot: 'lincoln',                                     // head on the title emblem
@@ -23,6 +43,33 @@ window.GAME = {
     }
     const gr = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.5)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   },
+  // ---------- the ending: each champion's own epilogue (js/endings.js), a portrait and a few lines from history ----------
+  endingScene(g, W, H, t, def) {
+    const R = RIG, PI = Math.PI;
+    WHITEHOUSE.scene(g, W, H, t, { cx: W * 0.7, base: 230, s: 0.62 });
+    g.fillStyle = 'rgba(0,0,0,0.62)'; g.fillRect(0, 0, W, H);
+    // the portrait: a gilt frame, the champion in sepia
+    const fx = 24, fy = 34, fw = 132, fh = 176;
+    g.fillStyle = '#6a4a14'; g.fillRect(fx - 7, fy - 7, fw + 14, fh + 14); g.fillStyle = '#c89a3a'; g.fillRect(fx - 4, fy - 4, fw + 8, fh + 8);
+    const bg = g.createLinearGradient(0, fy, 0, fy + fh); bg.addColorStop(0, '#5a4630'); bg.addColorStop(1, '#2a2016'); g.fillStyle = bg; g.fillRect(fx, fy, fw, fh);
+    g.save(); g.beginPath(); g.rect(fx, fy, fw, fh); g.clip();
+    const x = fx + fw / 2, y = fy + fh + 95;
+    g.translate(x, y); g.scale(1.75, 1.75); g.translate(-x, -y);
+    R.digi(g, x, y, gg => R.drawFront(gg, { def, d: def.dk, x, y, t: 0 }, { aL: [0.3, 0.15], aR: [0.3, 0.15] }), { box: [20, 0, 340, 330], tint: [1.15, 0.95, 0.72] });
+    g.restore();
+    // the name and the lines, word-wrapped
+    const tx = fx + fw + 26, maxW = W - tx - 16;
+    TXT.draw(g, def.name, tx, 30, { size: Math.min(22, 22 * maxW / Math.max(1, TXT.width(g, def.name, 22))), fill: 'fire' });
+    let ly = 64;
+    for (const para of (typeof ENDINGS !== 'undefined' && ENDINGS[def.id]) || [GAME.endingLine]) {
+      const words = para.split(' '); let line = '';
+      const flush = () => { TXT.draw(g, line, tx, ly, { size: 11, fill: 'white', italic: false }); ly += 15; line = ''; };
+      for (const w of words) { const tryL = line ? line + ' ' + w : w; if (TXT.width(g, tryL, 11) > maxW && line) { flush(); line = w; } else line = tryL; }
+      if (line) flush();
+      ly += 8;
+    }
+    if (Math.sin(t * 3) > -0.3) TXT.draw(g, 'THE END', tx, H - 30, { size: 16, fill: 'blood' });
+  },
   toasty: { fighter: 'teddy', text: 'BULLY!', chance: 0.3, combo: 4 },   // pops in after uppercuts and big combos
   // cameos for game events (Kombat Engine 1.11 pop-ins)
   popins: {
@@ -33,6 +80,9 @@ window.GAME = {
     cpuNoFatality: { fighter: 'harding', text: 'NORMALCY!', fill: 'gold' },            // the CPU ended it without a fatality
   },
   cpuSkipFatal: 0.08,
+  spacing: 1.0,          // firm spacing between bodies, and point-blank hits when jammed together (engine 1.11)
+  difficulty: true,      // EASY / NORMAL / HARD on the title screen
+  demo: 20,              // a CPU vs CPU demo fight after 20 seconds on the title screen
   muteKey: 'potus_muted',
   ladder: { mirror: true, endurance: 2, opponents: 15 },   // 15 random opponents, so the ladder stays 21 matches as the roster grows
   comboDamage: { from: 3, scale: 0.85, cap: 25, healCap: 6 },   // no single combo takes more than a quarter of the bar
@@ -126,7 +176,7 @@ window.GAME = {
     keg: { speed: 230, vy: -320, grav: 760, bounce: 0.1, dmg: 10, w: 11, h: 12, fx: 'daze', life: 2, cool: 1.7, sfx: 'whoosh', hitSfx: 'splat', word: 'HARD CIDER!', burstGibs: ['chunk'],
       draw(g, p, s, t) { g.rotate(t * 6 * s); g.fillStyle = '#8a5a2a'; g.beginPath(); g.ellipse(0, 0, 9, 12, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#6a4220'; for (const x of [-5, 0, 5]) g.fillRect(x - 0.4, -11, 0.8, 22); g.fillStyle = '#3a3a3e'; for (const y of [-7, 7]) g.fillRect(-9, y - 1, 18, 2); g.fillStyle = '#c8a060'; g.fillRect(-1.6, -1.6, 3.2, 3.2); } },
     // Lee: Traveller, his grey warhorse, gallops across and runs you down
-    traveller: { speed: 340, y: 40, dmg: 11, w: 34, h: 56, fx: 'knock', launch: [260, -360], cool: 1.9, sfx: 'horn', hitSfx: 'big', word: 'TRAVELLER!',
+    traveller: { speed: 340, y: 40, dmg: 8, w: 34, h: 56, fx: 'knock', launch: [260, -360], cool: 1.9, sfx: 'horn', hitSfx: 'big', word: 'TRAVELLER!',
       // Traveller: an iron-grey Saddlebred with black points (mane, tail, lower legs), saddled, at a full gallop
       draw(g, p, s, t) {
         g.scale(1.6, 1.6); g.scale(s, 1);
@@ -152,7 +202,7 @@ window.GAME = {
         leg(-18, 9, Math.sin(ph) * 0.7, Math.max(0, Math.sin(ph + 1.6)) * 1.3, false); leg(15, 9, Math.sin(ph + 2.2) * 0.7, -Math.max(0, Math.sin(ph + 3.8)) * 1.1, false);
       } },
     // Lee: Pickett's Charge, two ranks of grey and butternut infantry at the double with bayonets levelled
-    pickett: { speed: 230, y: 50, dmg: 12, w: 50, h: 50, fx: 'knock', launch: [240, -300], cool: 2.2, sfx: 'whoosh', hitSfx: 'big', word: "PICKETT'S CHARGE!", life: 3,
+    pickett: { speed: 230, y: 50, dmg: 9, w: 50, h: 50, fx: 'knock', launch: [240, -300], cool: 2.2, sfx: 'whoosh', hitSfx: 'big', word: "PICKETT'S CHARGE!", life: 3,
       draw(g, p, s, t) {
         g.scale(1.6, 1.6); g.scale(s, 1);
         const man = (x, y, ph, coat, cap, far) => {
@@ -184,20 +234,20 @@ window.GAME = {
         g.fillStyle = 'rgba(255,220,140,0.3)'; g.beginPath(); g.ellipse(0, 0, 6, 26, 0, 0, Math.PI * 2); g.fill();
       } },
     // Benedict Arnold: the plans of West Point, the sheets he passed to Major Andre, flung in a fan
-    plans: { speed: 340, spread: [-70, 0, 70], dmg: 4.6, w: 9, h: 7, fx: 'stun', cool: 1.6, sfx: 'whoosh', hitSfx: 'slash', word: 'WEST POINT!',
+    plans: { speed: 340, spread: [-70, 0, 70], dmg: 3.8, w: 9, h: 7, fx: 'stun', cool: 1.6, sfx: 'whoosh', hitSfx: 'slash', word: 'WEST POINT!',
       draw(g, p, s, t) { g.rotate(t * 12 * s); g.fillStyle = '#ece2c4'; g.fillRect(-7, -5, 14, 10); g.strokeStyle = 'rgba(70,45,20,0.6)'; g.lineWidth = 0.5; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-5, -3 + i * 2); g.lineTo(5, -3 + i * 2); g.stroke(); } g.strokeStyle = '#3a5a9a'; g.strokeRect(-3, -2, 6, 4); } },
     // Benedict Arnold, in the King's service: the torch he took to New London in 1781
-    torch: { speed: 300, vy: -300, grav: 760, bounce: 0.15, dmg: 10, w: 9, h: 9, fx: 'knock', launch: [200, -320], fire: true, life: 2, cool: 1.7, sfx: 'fire', hitSfx: 'fire', word: 'NEW LONDON BURNS!',
+    torch: { speed: 300, vy: -300, grav: 760, bounce: 0.15, dmg: 8, w: 9, h: 9, fx: 'knock', launch: [200, -320], fire: true, life: 2, cool: 1.7, sfx: 'fire', hitSfx: 'fire', word: 'NEW LONDON BURNS!',
       draw(g, p, s, t) { g.rotate(t * 10 * s); RIG.line(g, -9, 0, 6, 0, '#5a3418', 2.4); const r = 4 + Math.sin(t * 40) * 0.8; const gr = g.createRadialGradient(8, 0, 0, 8, 0, r * 2); gr.addColorStop(0, 'rgba(255,245,190,1)'); gr.addColorStop(0.45, 'rgba(255,140,30,0.95)'); gr.addColorStop(1, 'rgba(255,40,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(8, 0, r * 2, 0, Math.PI * 2); g.fill(); } },
     // King George III: the Stamp Act of 1765 comes down from on high, a royal stamp the size of a door
-    stamp: { point: true, sky: { count: 1, spread: 0, delay: 0.45, speed: 560 }, warn: true, linger: 0.2, dmg: 14, w: 30, h: 34, fx: 'knock', launch: [140, -440], boom: 0.4, boomSfx: 'thud', cool: 2.3, sfx: 'blip', hitSfx: 'big', word: 'STAMPED!',
+    stamp: { point: true, sky: { count: 1, spread: 0, delay: 0.45, speed: 560 }, warn: true, linger: 0.2, dmg: 11, w: 30, h: 34, fx: 'knock', launch: [140, -440], boom: 0.4, boomSfx: 'thud', cool: 2.3, sfx: 'blip', hitSfx: 'big', word: 'STAMPED!',
       draw(g, p, s, t) {
         g.fillStyle = '#5a3418'; g.fillRect(-4, -58, 8, 34); RIG.ball(g, 0, -60, 7, '#6a4020');
         g.fillStyle = '#3a2410'; g.fillRect(-20, -26, 40, 12); g.fillStyle = '#8a1020'; g.fillRect(-22, -14, 44, 14);
         g.fillStyle = '#f0d878'; g.font = '5px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('STAMP ACT', 0, -8); g.fillText('1765', 0, -2.4); g.textAlign = 'left';
       } },
     // King George III: the tax on tea, three cups flung in an arc
-    tea: { speed: 300, vy: -160, grav: 620, spread: [-150, -60, 30], dmg: 4.4, w: 8, h: 7, fx: 'stun', life: 1.6, cool: 1.6, sfx: 'whoosh', hitSfx: 'clang', word: 'TEA TAX!', burstGibs: ['chunk'],
+    tea: { speed: 300, vy: -160, grav: 620, spread: [-150, -60, 30], dmg: 3.6, w: 8, h: 7, fx: 'stun', life: 1.6, cool: 1.6, sfx: 'whoosh', hitSfx: 'clang', word: 'TEA TAX!', burstGibs: ['chunk'],
       draw(g, p, s, t) { g.rotate(Math.sin(t * 8) * 0.4); g.fillStyle = '#f4f0e8'; g.beginPath(); g.moveTo(-5, -4); g.lineTo(5, -4); g.quadraticCurveTo(5, 4, 0, 4); g.quadraticCurveTo(-5, 4, -5, -4); g.fill(); g.strokeStyle = '#2a50a0'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-4.4, -1); g.lineTo(4.4, -1); g.stroke(); g.strokeStyle = '#f4f0e8'; g.lineWidth = 1.2; g.beginPath(); g.arc(6, -0.5, 2.4, -1.4, 1.4); g.stroke(); g.fillStyle = '#7a4a20'; g.fillRect(-4.4, -4, 8.8, 1.2); g.fillStyle = '#e8e4dc'; g.fillRect(-7, 4, 14, 1.2); } },
     // Booth: the derringer. One little shot that barely stings.
     derringer: { speed: 520, y: 92, dmg: 2, w: 3, h: 3, fx: 'stun', cool: 1.6, sfx: 'shot', hitSfx: 'punch',

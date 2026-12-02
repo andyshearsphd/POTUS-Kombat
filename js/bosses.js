@@ -71,8 +71,8 @@ const BOSSKIT = (() => {
     d: dims({ thigh: 21, shin: 19, torso: 44, neck: 2, upper: 21, fore: 20, hipW: 15, shW: 21, chest: 20, belly: 20, back: 20, thighR: 9.4, kneeR: 7, ankleR: 6, shR: 8.4, elbowR: 6.4, wristR: 5.2, fist: 6.6, footL: 15, footH: 5.4, shOff: 4 }),
     col: { torso: BR, armU: BR, armL: BR, hand: sh(BR, 0.1), legU: sh(BR, -0.1), legL: sh(BR, -0.1), foot: BRD, neck: BR },
     mat: { torso: 'metal', armU: 'metal', armL: 'metal', legU: 'metal', legL: 'metal', neck: 'metal' },
-    stats: { speed: 0.74, power: 1.1, weight: 1.7, armor: 0.78 },
-    cpuLvl: 0.5, skullK: 0.01,
+    stats: { speed: 0.74, power: 1.06, weight: 1.7, armor: 0.85 },
+    cpuLvl: 0.4, skullK: 0.01,
     bodyDraw(g, d, J, st) {
       const h = J.hip, s = J.sh, a = Math.atan2(s[0] - h[0], h[1] - s[1]);
       g.save(); g.translate(h[0], h[1] + d.thigh * 0.45); g.rotate(a * 0.6);
@@ -109,8 +109,8 @@ const BOSSKIT = (() => {
       d: dims({ shW: 15.5, chest: 15.5, belly: 11.5, back: 11, thighR: 7.4, shR: 5.9 }),
       col: { torso: coat, armU: coat, armL: coat, cuff: face, hand: SK_BA, legU: vest, legL: '#18181c', foot: '#0c0c0e', neck: SK_BA },
       mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'suit' },
-      stats: british ? { speed: 1.1, power: 1.16, weight: 1.04, armor: 0.8 } : { speed: 1.08, power: 1.08, weight: 1.02, armor: 0.86 },
-      cpuLvl: british ? 0.74 : 0.66,
+      stats: british ? { speed: 1.06, power: 1.04, weight: 1.0, frail: 0.88 } : { speed: 1.04, power: 1.0, weight: 1.0, frail: 0.9 },
+      cpuLvl: british ? 0.56 : 0.5,
       turn: british ? null : { hp: 50, into: 'arnold_red', word: 'TURNCOAT!' },
       torsoDetail(g, d, st, L) {
         // facings down the front, the waistcoat, a row of gilt buttons, the sash
@@ -154,9 +154,9 @@ const BOSSKIT = (() => {
           mouth(g) { if (st.dead) return deadMouth(g); R.line(g, 8.6, -4.9, 11.2, -5.4, 'rgba(100,30,25,0.9)', 0.9); },
         });
       },
-      sp1: { kind: 'rush', name: 'SARATOGA CHARGE', mod: { dmg: british ? 14 : 12, speed: 400 } },
+      sp1: { kind: 'rush', name: 'SARATOGA CHARGE', mod: { dmg: british ? 11 : 10, speed: 400 } },
       sp2: british ? { kind: 'proj', name: 'NEW LONDON TORCH', proj: { kind: 'torch' } } : { kind: 'proj', name: 'WEST POINT PLANS', proj: { kind: 'plans' } },
-      sp3: { kind: 'sneak', name: 'SWITCH SIDES', mod: { dmg: british ? 13 : 11, steal: 0 } },
+      sp3: { kind: 'sneak', name: 'SWITCH SIDES', mod: { dmg: british ? 10 : 9, steal: 0 } },
       fatals: [{ id: 'arnold', name: 'TURNCOAT' }],
     };
   }
@@ -207,8 +207,8 @@ const BOSSKIT = (() => {
     d: dims({ shW: 16, chest: 16.5, belly: 14, back: 12.5, thighR: 7.8, shR: 6 }),
     col: { torso: CRIM, armU: CRIM, armL: CRIM, cuff: ERM, hand: SK_G3, legU: '#f2ecdc', legL: '#f4f0e6', foot: '#1a1010', neck: SK_G3 },
     mat: { torso: 'suit', armU: 'suit', armL: 'suit', legU: 'cloth', legL: 'cloth' },
-    stats: { speed: 1.04, power: 1.18, weight: 1.12, armor: 0.74 },
-    cpuLvl: 0.8,
+    stats: { speed: 1.0, power: 1.06, weight: 1.0, frail: 0.82 },
+    cpuLvl: 0.64,
     torsoDetail(g, d, st, L) {
       // the ermine cape over the shoulders, the gold coat beneath, the Garter star and the blue sash
       R.poly(g, [[d.chest * 0.3, -L * 0.82], [d.chest * 0.98, -L * 0.8], [d.chest * 0.96, -L * 0.05], [d.chest * 0.42, -L * 0.05]], '#d8b858');
@@ -245,7 +245,7 @@ const BOSSKIT = (() => {
     },
     sp1: { kind: 'proj', name: 'THE STAMP ACT', proj: { kind: 'stamp' } },
     sp2: { kind: 'proj', name: 'TEA TAX', proj: { kind: 'tea' }, ai: [0, 220] },
-    sp3: { kind: 'cgrab', name: 'TAXATION WITHOUT REPRESENTATION', mod: { hold: 'drain', dmg: 13, word: 'TAXED!' } },
+    sp3: { kind: 'cgrab', name: 'TAXATION WITHOUT REPRESENTATION', mod: { hold: 'drain', dmg: 10, word: 'TAXED!' } },
     fatals: [{ id: 'george', name: 'THE STAMP ACT' }],
   };
   FRONT.george = {

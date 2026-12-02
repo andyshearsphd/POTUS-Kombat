@@ -1389,8 +1389,8 @@ const ROSTER = (() => {
     d: dims({ shW: 15.5, chest: 15.5, belly: 12, back: 11.5, thighR: 7.2, shR: 5.8 }),
     col: { torso: CGREY, armU: CGREY, armL: CGREY, cuff: '#5a5e66', hand: SK_RL, legU: '#6c7078', legL: '#2a1a10', foot: '#1a100a', neck: SK_RL },
     mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'suit' },
-    stats: { speed: 1.0, power: 1.05, weight: 1.06, armor: 0.9 },
-    cpuLvl: 0.58,
+    stats: { speed: 1.0, power: 1.0, weight: 1.0, frail: 0.95 },   // no armor: bosses with armor shrug off stuns
+    cpuLvl: 0.5,
     torsoDetail(g, d, st, L) {
       // double row of brass buttons, the stand collar with three gold stars, the buff silk sash at the waist
       buttons(g, d.chest * 0.4, -L * 0.8, 6, L * 0.12); buttons(g, d.chest * 0.82, -L * 0.76, 6, L * 0.12);
@@ -1438,7 +1438,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'proj', name: 'TRAVELLER CHARGE', proj: { kind: 'traveller' } },
     sp2: { kind: 'proj', name: "PICKETT'S CHARGE", proj: { kind: 'pickett' } },
-    sp3: { kind: 'swing', name: 'SABRE', mod: { dmg: 12, fx: 'knock', vy: -380, vx: 260, box: [0, 64, 40, 120] } },
+    sp3: { kind: 'swing', name: 'SABRE', mod: { dmg: 10, fx: 'knock', vy: -380, vx: 260, box: [0, 64, 40, 120] } },
     fatals: [{ id: 'lee', name: 'SABRE SALUTE' }],
   };
 

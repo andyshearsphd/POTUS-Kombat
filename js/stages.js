@@ -257,22 +257,24 @@
     z -= 0.02 * gs(au, v, 0.31, -0.12, 0.05, 0.08);
     // Roosevelt's mustache and pince-nez; Lincoln's beard along the jaw and chin
     if (o.stache) { const sv = o.nose + 0.055 + 1.3 * u * u; z += o.stache * 1.3 * Math.exp(-(((v - sv) / 0.045) ** 2)) * Math.exp(-((u / 0.16) ** 6)) * (1 - 0.06 * Math.abs(Math.sin(u * 70))); }
-    if (o.specs) { const r = Math.hypot(au - ex, (v - 0.008) * 1.1); z += 0.01 * Math.exp(-(((r - 0.062) / 0.007) ** 2)) * (v > 0 ? 1 : 0); }
+    if (o.specs) { const r = Math.hypot(au - ex, (v - 0.008) * 1.1); z += 0.008 * o.specs * Math.exp(-(((r - 0.062) / 0.007) ** 2)) * (v > 0 ? 1 : 0); }
     if (o.beard) {
       const bl = o.mouth + 0.065 - (o.mouth + 0.065 - 0.1) * Math.pow(Math.min(1, au / 0.3), 1.4);
-      z += sstep(-0.02, 0.09, v - bl) * (o.beard - 0.004 * Math.abs(Math.sin(u * 60 + v * 10)));
+      z += sstep(-0.03, 0.12, v - bl) * (o.beard - 0.0015 * Math.abs(Math.sin(u * 40 + v * 8)));
     }
     return z;
   }
   const RUSH_HEADS = [
-    // Lincoln, set apart on the right, turned a little to his right; long face, deep eyes, the jaw beard
-    { x: 746, y: 76, H: 80, yaw: -0.3, pitch: 0.02, roll: 0.02, z0: -4, o: { top: -0.42, chin: 0.62, sk: -0.12, jaw: 0.22, a: 0.37, chinW: 0.18, D: 0.6, nb: 0.07, hairline: -0.22, hairCurve: 0.7, hairZ: 0.09, hairEdge: 0.03, comb: [0.4, 1], part: -0.12, ex: 0.125, look: 0.01, brow: 0.075, browArch: 0.4, sock: 0.085, nose: 0.23, nz: 0.14, cheek: 0.03, hollow: 0.04, fold: 0.02, mouth: 0.36, mw: 0.09, smile: 0.15, chinB: 0.02, beard: 0.04 } },
-    // Roosevelt, deep in his recess: glasses, the big mustache
-    { x: 662, y: 88, H: 66, yaw: -0.1, pitch: 0.04, roll: -0.02, z0: -15, o: { top: -0.4, chin: 0.6, sk: -0.12, jaw: 0.22, a: 0.4, chinW: 0.22, D: 0.58, nb: 0.075, hairline: -0.26, hairCurve: 0.5, hairZ: 0.02, comb: [1, 0.2], ex: 0.135, look: -0.005, brow: 0.065, browArch: 0.3, sock: 0.07, nose: 0.21, nz: 0.13, cheek: 0.035, hollow: 0.01, fold: 0.012, mouth: 0.38, mw: 0.09, smile: 0, chinB: 0.045, stache: 0.07, specs: 1 } },
-    // Jefferson, behind Washington's right shoulder, turned to his left and lifting his chin
-    { x: 604, y: 66, H: 72, yaw: 0.34, pitch: -0.2, roll: -0.1, z0: -5, o: { top: -0.42, chin: 0.58, sk: -0.12, jaw: 0.22, a: 0.39, chinW: 0.2, D: 0.6, nb: 0.07, hairline: -0.24, hairCurve: 0.8, hairZ: 0.03, groove: 0.004, comb: [1, 0.5], ex: 0.125, look: 0.01, brow: 0.05, browArch: 0.3, sock: 0.065, nose: 0.21, nz: 0.14, cheek: 0.03, hollow: 0.01, fold: 0.012, mouth: 0.35, mw: 0.085, smile: -0.1, chinB: 0.04, roll: 0.05, wigSide: 0.31, wig: 0.03 } },
-    // Washington out front: broad face, strong brow, straight nose, firm mouth, the wig with its side roll
-    { x: 532, y: 46, H: 84, yaw: 0.05, pitch: 0, roll: 0, z0: 5, o: { top: -0.39, chin: 0.61, sk: -0.12, jaw: 0.26, a: 0.385, chinW: 0.27, jp: 2, D: 0.62, nb: 0.08, hairline: -0.24, hairCurve: 0.5, hairZ: 0.04, comb: [1, 0.35], ex: 0.135, look: 0, brow: 0.07, browArch: 0.3, sock: 0.075, nose: 0.21, nz: 0.15, cheek: 0.03, hollow: 0.01, fold: 0.014, mouth: 0.37, mw: 0.1, smile: 0.1, chinB: 0.05, roll: 0.1, wigSide: 0.31, wig: 0.07 } },
+    // the four set tight together, the way they're carved: Washington out front and largest, Jefferson tucked in
+    // behind his shoulder looking up and away, Roosevelt deep in the cleft, Lincoln at the right end, turned a little.
+    // Lincoln: long lean face, deep sockets, hair combed over with a side part, the beard along the jaw
+    { x: 728, y: 72, H: 80, yaw: -0.28, pitch: 0.02, roll: 0.02, z0: -4, o: { top: -0.42, chin: 0.64, sk: -0.12, jaw: 0.2, a: 0.35, chinW: 0.17, D: 0.6, nb: 0.075, hairline: -0.2, hairCurve: 0.6, hairZ: 0.06, hairEdge: 0.07, groove: 0.006, comb: [0.4, 1], part: -0.12, ex: 0.12, look: 0.01, brow: 0.09, browArch: 0.4, sock: 0.1, nose: 0.24, nz: 0.16, cheek: 0.045, hollow: 0.06, fold: 0.024, mouth: 0.37, mw: 0.085, smile: 0.1, chinB: 0.02, beard: 0.06 } },
+    // Roosevelt, deep in his recess: the round spectacles and the big mustache
+    { x: 654, y: 86, H: 66, yaw: -0.12, pitch: 0.04, roll: -0.02, z0: -16, o: { top: -0.4, chin: 0.6, sk: -0.12, jaw: 0.22, a: 0.4, chinW: 0.23, D: 0.58, nb: 0.08, hairline: -0.26, hairCurve: 0.5, hairZ: 0.025, groove: 0.006, comb: [1, 0.2], ex: 0.135, look: -0.005, brow: 0.07, browArch: 0.3, sock: 0.08, nose: 0.21, nz: 0.13, cheek: 0.035, hollow: 0.01, fold: 0.012, mouth: 0.4, mw: 0.09, smile: 0, chinB: 0.05, stache: 0.1, specs: 2 } },
+    // Jefferson, behind Washington's left shoulder, turned to his left and lifting his chin, the hair in a queue
+    { x: 594, y: 64, H: 72, yaw: 0.38, pitch: -0.22, roll: -0.1, z0: -6, o: { top: -0.42, chin: 0.62, sk: -0.12, jaw: 0.22, a: 0.36, chinW: 0.19, D: 0.6, nb: 0.07, hairline: -0.24, hairCurve: 0.8, hairZ: 0.035, groove: 0.004, comb: [1, 0.5], ex: 0.122, look: 0.01, brow: 0.055, browArch: 0.3, sock: 0.075, nose: 0.22, nz: 0.15, cheek: 0.03, hollow: 0.015, fold: 0.012, mouth: 0.36, mw: 0.08, smile: -0.05, chinB: 0.045, roll: 0.05, wigSide: 0.29, wig: 0.03 } },
+    // Washington out front: broad face, strong brow, straight nose, firm set mouth, the wig with its side roll
+    { x: 530, y: 44, H: 88, yaw: 0.06, pitch: 0, roll: 0, z0: 6, o: { top: -0.39, chin: 0.62, sk: -0.12, jaw: 0.26, a: 0.38, chinW: 0.27, jp: 2, D: 0.62, nb: 0.085, hairline: -0.24, hairCurve: 0.5, hairZ: 0.045, groove: 0.008, comb: [1, 0.35], ex: 0.135, look: 0, brow: 0.08, browArch: 0.3, sock: 0.09, nose: 0.22, nz: 0.17, cheek: 0.035, hollow: 0.015, fold: 0.016, mouth: 0.38, mw: 0.1, smile: 0.06, chinB: 0.055, roll: 0.1, wigSide: 0.31, wig: 0.07 } },
   ];
   function rushmoreRelief(B, flat) {
     const S = 2, W2 = BW * S, H2 = FY * S, N = W2 * H2;
@@ -342,7 +344,7 @@
       }
     });
     // light: a low morning sun from the left, cast shadows by marching toward it through the height map
-    const L = [-0.58, -0.4, 0.71], ln = Math.hypot(...L); L[0] /= ln; L[1] /= ln; L[2] /= ln;
+    const L = [-0.5, -0.36, 0.79], ln = Math.hypot(...L); L[0] /= ln; L[1] /= ln; L[2] /= ln;
     const lxy = Math.hypot(L[0], L[1]), sdx = L[0] / lxy, sdy = L[1] / lxy, slope = L[2] / lxy;
     const lit = new Float32Array(N), ao = new Float32Array(N); const PM = new Float32Array(N);   // the tallest stone above and to the left of each point: the sun's rays only travel that way
     for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) { const i = y * W2 + x; let m = Z[i]; if (x) m = Math.max(m, PM[i - 1]); if (y) m = Math.max(m, PM[i - W2]); PM[i] = m; }
@@ -380,7 +382,7 @@
     // stone colors: pale carved granite, mottled natural cliff, gray rubble, dark weathered schist.
     // The cliff pales toward the carving so the finished stone and the raw rock blend.
     const img = B.getImageData(0, 0, BW, FY), D = img.data;
-    const SUN = [1.55, 1.12, 0.64], SKY = [0.22, 0.28, 0.46], alb = [0, 0, 0, 0, 0];
+    const SUN = [1.38, 1.22, 0.98], SKY = [0.3, 0.34, 0.46], alb = [0, 0, 0, 0, 0];
     for (let y = 0; y < FY; y++) for (let x = 0; x < BW; x++) {
       let r = 0, g = 0, b = 0, cov = 0, done = 0;
       for (let q = 0; q < 4; q++) {
@@ -496,7 +498,7 @@
   // sign, the podium with the seal, a press secretary frozen behind it in silence, and rows of reporters
   // =====================================================================================
   const PRESS = { rows: [0, 1, 2].map(r => ({ rail: FY - 6 - r * 22, Hs: 92 - r * 14 })), seats: [] };
-  (() => { let n = 0; for (let r = 0; r < 3; r++) for (let x = 70 + (r % 2) * 30; x < BW - 40; x += 62 - r * 4) {
+  (() => { let n = 0; for (let r = 0; r < 3; r++) for (let x = 70 + (r % 2) * 40; x < BW - 40; x += 92 - r * 6) {
     if (Math.abs(x - CX) < 70 && r < 2) continue;
     n++; PRESS.seats.push({ r, x, coat: ['#1a1c24', '#2a2e3a', '#3a2a2a', '#22283a', '#4a4a52', '#2a3a2e'][n % 6], shirt: ['#f0ece4', '#c8d8ec', '#f4e8e0'][n % 3], tie: n % 3 === 1 ? null : ['#8a1a24', '#1a2a6a', '#5a5a20'][n % 3], skin: SKINS[n % 6], hair: ['#1a1208', '#8a6a48', '#c8c4bc', '#3a2a1a', '#d8c088'][n % 5], style: n % 4, ph: n * 1.7, eager: (n * 0.37) % 0.6, cheer: n % 3 ? 'wave' : 'clap', pad: n % 2 }); } })();
   function pressroom(B, F) {
