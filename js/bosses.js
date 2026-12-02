@@ -323,5 +323,27 @@ const BOSSKIT = (() => {
       });
     },
   };
-  return { golem, arnold, arnoldRed, george, muir, obama, harding, FRONT, PORTRAIT, bellBody, crown };
+  // JOE BIDEN, for the pop-in when the CPU blows its fatality: the white hair combed back, the aviators, the grin
+  const SK_JB = '#eab89a';
+  const biden = {
+    id: 'biden', name: 'JOE BIDEN', short: 'BIDEN', him: 'HIM', k: 1.0, term: '', d: dims({}), col: { torso: '#1e2436', hand: SK_JB, neck: SK_JB }, stats: { speed: 1, power: 1, weight: 1 }, fatals: [],
+    head(g, st) {
+      humanHead(g, st, {
+        skin: SK_JB, chin: 2.2, nose: 1.4, eyeC: '#4a6a9a', browC: 'rgba(220,216,210,0.95)', cleanJaw: 1,
+        back(g) { g.beginPath(); g.ellipse(-3.4, -15.5, 11, 10.5, 0, 0, PI * 2); fillLit(g, '#ecebe8', -3, -16, 11, 0.12, -0.4); },
+        front(g) {
+          // thin white hair swept straight back off a high forehead
+          g.beginPath(); g.moveTo(-8, -10); g.bezierCurveTo(-9.6, -22, -3, -27, 3, -26.2); g.quadraticCurveTo(5.6, -25.4, 5, -23.6); g.quadraticCurveTo(0, -23.8, -3, -21); g.quadraticCurveTo(-4.6, -16, -4.4, -10); g.closePath();
+          fillLit(g, '#f2f1ee', -1, -20, 9, 0.15, -0.4); g.strokeStyle = 'rgba(160,160,165,0.6)'; g.lineWidth = 0.4; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(3 - i * 2.4, -25 + i * 0.6); g.quadraticCurveTo(-4 - i * 1.5, -22 + i, -6 - i * 0.6, -12); g.stroke(); }
+          // the aviators: gold wire frame, a dark teardrop lens, the arm back to the ear
+          g.fillStyle = 'rgba(20,30,40,0.92)'; g.beginPath(); g.moveTo(5, -14.4); g.quadraticCurveTo(12.6, -15.4, 12.4, -12.6); g.quadraticCurveTo(12, -9, 8.6, -9.4); g.quadraticCurveTo(5, -10, 5, -14.4); g.fill();
+          g.strokeStyle = '#d8b048'; g.lineWidth = 0.7; g.stroke(); R.line(g, 5, -13.6, -1.6, -12.6, '#d8b048', 0.7);
+          g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(9.4, -13.6, 1.6, 0.8);
+        },
+        // the big grin, teeth showing
+        mouth(g) { g.fillStyle = '#f6f4ee'; g.beginPath(); g.moveTo(7.4, -5.6); g.quadraticCurveTo(10.6, -2.4, 12.8, -5.8); g.closePath(); g.fill(); R.line(g, 7.4, -5.6, 12.8, -5.8, 'rgba(120,40,35,0.8)', 0.6); },
+      });
+    },
+  };
+  return { golem, arnold, arnoldRed, george, muir, obama, harding, biden, FRONT, PORTRAIT, bellBody, crown };
 })();

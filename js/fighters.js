@@ -1491,9 +1491,9 @@ const ROSTER = (() => {
 
   const FIGHTERS = [washington, adams, jefferson, madison, jackson, harrison, lincoln, grant, cleveland, teddy, taft, wilson, coolidge, hoover, fdr, truman, ike, jfk, lbj, nixon, ford, carter, reagan, bush];
   // bosses in ladder order: the Liberty Bell Golem, Robert E. Lee, Benedict Arnold, and King George III last (js/bosses.js)
-  const { golem, arnold, arnoldRed, george, muir, obama, harding } = BOSSKIT;
+  const { golem, arnold, arnoldRed, george, muir, obama, harding, biden } = BOSSKIT;
   const BOSSES = [golem, lee, arnold, george];
-  const HIDDEN = [arnoldRed, muir, obama, harding];   // Arnold's British side, and the cameos
+  const HIDDEN = [arnoldRed, muir, obama, harding, biden];   // Arnold's British side, and the cameos
   const EXTRAS = [booth];   // single match only: a practice opponent
 
   // ---------- front views for the victory poses ----------

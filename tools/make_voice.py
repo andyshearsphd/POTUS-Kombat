@@ -22,7 +22,7 @@ PRONOUNCE = {'woodrow': 'wood roe', 'iii': 'the third'}
 SHOUT = {'fight': (100, 12), 'fatality': (88, 8), 'finish him': (98, 10), 'finish it': (98, 10), 'formality': (88, 8), 'pardonality': (88, 8), 'turncoat': (96, 10)}
 
 src = open(os.path.join(ROOT, 'js', 'fighters.js')).read() + open(os.path.join(ROOT, 'js', 'bosses.js')).read()
-CAMEOS = {'muir', 'obama', 'harding'}   # walk-ons and pop-ins: the announcer never says their names
+CAMEOS = {'muir', 'obama', 'harding', 'biden'}   # walk-ons and pop-ins: the announcer never says their names
 names = list(dict.fromkeys(n for i, n in re.findall(r"id: '(\w+)', name: '([^']+)', short:", src) if i not in CAMEOS))   # presidents, bosses, practice opponent
 if 'BENEDICT ARNOLD' not in names: names.append('BENEDICT ARNOLD')   # defined for both coats in js/bosses.js
 lines = FIXED + [n.lower() for n in names] + [n.lower() + ' wins' for n in names]

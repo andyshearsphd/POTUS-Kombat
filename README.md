@@ -70,7 +70,7 @@ Beating King George gives each fighter his own epilogue: his portrait and a few 
 
 ### Cameos and calls
 
-Teddy pops in ("BULLY!") after uppercuts and big combos. Obama after the CPU does a fatality on you ("DON'T BOO. VOTE."), Cleveland when the CPU edges out a close win ("VETO!"), "MALARKEY!" when you miss your fatality, FDR rolling in when you win after losing round one ("EXCELSIOR!"), and Harding when the CPU ends it without a fatality ("NORMALCY!").
+Teddy pops in ("BULLY!") after uppercuts and big combos. Obama after the CPU does a fatality on you ("DON'T BOO. VOTE."), Cleveland when the CPU edges out a close win ("VETO!"), Biden ("MALARKEY!") when the CPU lets its own fatality slip, FDR rolling in when you win after losing round one ("EXCELSIOR!"), and Harding when the CPU ends it without a fatality ("NORMALCY!").
 
 ### Music
 

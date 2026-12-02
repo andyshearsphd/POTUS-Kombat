@@ -75,11 +75,12 @@ window.GAME = {
   popins: {
     cpuFatality: { fighter: 'obama', text: "DON'T BOO. VOTE.", fill: 'gold' },          // the CPU just did a fatality on you
     closeCpuWin: { fighter: 'cleveland', text: 'VETO!', fill: 'blood' },               // the CPU edged out a close win
-    missedFatality: { text: 'MALARKEY!', fill: 'fire', size: 34, sfx: 'gong' },        // you missed your fatality
+    cpuMissedFatality: { fighter: 'biden', text: 'MALARKEY!', fill: 'fire' },          // the CPU let its fatality slip away
     comeback: { fighter: 'fdr', roll: true, text: 'EXCELSIOR!', fill: 'gold', size: 18, life: 2.6 },   // you won after losing round one
     cpuNoFatality: { fighter: 'harding', text: 'NORMALCY!', fill: 'gold' },            // the CPU ended it without a fatality
   },
-  cpuSkipFatal: 0.08,
+  cpuSkipFatal: 0.08,    // now and then the CPU just knocks you down (NORMALCY!)
+  cpuFumble: 0.08,       // now and then it dithers until the moment passes (MALARKEY!)
   spacing: 1.0,          // firm spacing between bodies, and point-blank hits when jammed together (engine 1.11)
   difficulty: true,      // EASY / NORMAL / HARD on the title screen
   demo: 20,              // a CPU vs CPU demo fight after 20 seconds on the title screen
