@@ -361,18 +361,23 @@ FATAL.add(K => {
     s.at(3.3, () => api.sfx('clang'));
     s.at(3.6, () => { api.sfx('ding'); });
     s.at(4.0, () => api.bubble('SURRENDER ACCEPTED.', A.x, F - 170, { size: 12, life: 1.8, fill: 'gold' }));
-    s.at(6.4, () => { sword.gone = true; s.call = 'FORMALITY'; s.done = true; });
+    s.at(6.4, () => { s.call = 'FORMALITY'; });
     s.tick = (t, dt) => {
       sepia = Math.min(1, t / 0.6);
       if (t < 0.9) { V.scriptPose = PS.stance(V.t); walkTo(A, V.x - A.face * 52 * A.d.k, dt, api, 90); return; }
       // Grant waits, reaches for the hilt, takes it and lowers it to his side
       const reach = t < 3.0 ? 0 : t < 3.5 ? (t - 3.0) / 0.5 : t < 4.2 ? 1 : Math.max(0, 1 - (t - 4.2) / 0.6);
-      A.scriptPose = P({ hy: 2, lean: -0.04 + reach * 0.08, head: -0.05, aF: [lerp(0.3, 1.45, reach), lerp(0.15, 0.1, reach)], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] });
+      A.scriptPose = P({ hy: 2, lean: -0.04 + reach * 0.08, head: -0.05, aF: [lerp(0.3, 0.95, reach), lerp(0.15, 0.25, reach)], aB: [0.3, 0.2], fF: [9, 0], fB: [-9, 0] });
       // Lee: hand to the hip, draws, turns the blade and offers it across both hands, hilt first, head bowed
       if (t < 1.3) V.scriptPose = P({ hy: 4, lean: 0.05, head: 0.15, aF: [lerp(0.3, -0.25, (t - 0.9) / 0.4), lerp(0.2, 1.4, (t - 0.9) / 0.4)], aB: [0.3, 0.2], fF: [8, 0], fB: [-8, 0] });
-      else if (t < 2.2) { const u = ease((t - 1.3) / 0.9); V.scriptPose = P({ hy: 4, lean: 0.05 + u * 0.08, head: 0.15 + u * 0.2, aF: [lerp(-0.25, 1.45, u), lerp(1.4, 0.2, u)], aB: [lerp(0.3, 1.3, u), lerp(0.2, 0.4, u)], fF: [8, 0], fB: [-8, 0] }); }
-      else if (t < 4.6) V.scriptPose = P({ hy: 4, lean: 0.13, head: 0.38, aF: t < 3.6 ? [1.45, 0.2] : [lerp(1.45, 0.3, Math.min(1, (t - 3.6) / 0.4)), 0.2], aB: t < 3.6 ? [1.3, 0.4] : [0.3, 0.2], fF: [8, 0], fB: [-8, 0] });
-      else { V.face = A.face; walkTo(V, V.x + A.face * 300, dt, api, 70); }
+      else if (t < 2.2) { const u = ease((t - 1.3) / 0.9); V.scriptPose = P({ hy: 4, lean: 0.05 + u * 0.08, head: 0.15 + u * 0.2, aF: [lerp(-0.25, 0.95, u), lerp(1.4, 0.3, u)], aB: [lerp(0.3, 0.85, u), lerp(0.2, 0.5, u)], fF: [8, 0], fB: [-8, 0] }); }
+      else if (t < 4.6) V.scriptPose = P({ hy: 4, lean: 0.13, head: 0.38, aF: t < 3.6 ? [0.95, 0.3] : [lerp(0.95, 0.3, Math.min(1, (t - 3.6) / 0.4)), 0.3], aB: t < 3.6 ? [0.85, 0.5] : [0.3, 0.2], fF: [8, 0], fB: [-8, 0] });
+      else if (!V.hidden) {
+        // Lee turns and rides off, all the way out of the shot; the scene ends once he's gone
+        V.face = A.face; walkTo(V, V.x + A.face * 400, dt, api, 120);
+        if (V.x < api.cam - 60 || V.x > api.cam + api.W + 60) V.hidden = true;
+      }
+      if ((V.hidden && t > 6.4) || t > 12) { if (sword) sword.gone = true; s.done = true; }
       if (!sword) return;
       const hv = J(V, 'handFx'), ha = J(A, 'handFx');
       if (t < 2.2) {
