@@ -103,7 +103,9 @@ FATAL.add(K => {
     const N = 5, men = Array.from({ length: N }, (_, i) => ({ def: continentalDef(i), x: 0, in: 0, ph: i * 0.7 }));
     // the line forms up in front of him, between him and the loser, so he gives the order from behind his men.
     // Two ranks: the front rank kneels, the rear rank stands, so every musket shows.
-    const home = i => A.x + A.face * (40 + i * 26) * k;
+    // a tight line: 18 apart, and squeezed further if he couldn't back up far enough, so the front
+    // man's musket stays well short of the loser
+    const home = i => { const room = Math.abs(V.x - A.x) - 80 * k, step = Math.min(18 * k, Math.max(8, (room - 30 * k) / (N - 1))); return A.x + A.face * (30 * k + i * step); };
     const kneel = i => i % 2 === 1;
     prop({ layer: 'front', draw(g) {
       men.forEach((m, i) => {
@@ -472,11 +474,11 @@ FATAL.add(K => {
       const lx = gx - A.face * 46; g.fillStyle = '#3a2814'; g.fillRect(lx - 2, top - 2, 4, 6);
       R.line(g, lx, top, lx + (open ? -A.face * 12 : A.face * 10), top - 22, '#7a7e88', 2); R.ball(g, lx + (open ? -A.face * 12 : A.face * 10), top - 22, 2, '#2a2a2e');
       if (noose && !popped) { const n = J(V, 'neck'); R.line(g, gx, bt + 1, n[0], n[1] - 2, '#c8b080', 1.4); }
-      if (popped && headP) { R.line(g, gx, bt + 1, headP.x, headP.y - 4, '#c8b080', 1.4); }
+      if (popped && headP) { R.line(g, gx, bt + 1, headP.nx, headP.ny - 4, '#c8b080', 1.4); }
     } });
     prop({ layer: 'front', draw(g) {
       if (noose && !popped) { const n = J(V, 'neck'); g.strokeStyle = '#c8b080'; g.lineWidth = 2; g.beginPath(); g.ellipse(n[0], n[1], 6, 3, 0, 0, PI * 2); g.stroke(); for (let i = 0; i < 5; i++) R.line(g, n[0] - 3 + i * 1.5, n[1] - 4 - i * 2.4, n[0] - 3 + i * 1.5, n[1] - 6 - i * 2.4, '#a89060', 1.6); }
-      if (popped && headP) { R.drawHeadAt(g, { def: V.def, d: V.d }, headP.x, headP.y, Math.sin(s.t * 3) * 0.25, 1, { dead: true, t: 0 }); g.strokeStyle = '#c8b080'; g.lineWidth = 2; g.beginPath(); g.ellipse(headP.x, headP.y + 2, 6, 3, 0, 0, PI * 2); g.stroke(); }
+      if (popped && headP) { R.drawHeadAt(g, { def: V.def, d: V.d }, headP.x, headP.y, headP.falling ? headP.rot : Math.sin(s.t * 3) * 0.25, 1, { dead: true, t: 0 }); g.strokeStyle = '#c8b080'; g.lineWidth = 2; g.beginPath(); g.ellipse(headP.nx, headP.ny + 2, 6, 3, 0, 0, PI * 2); g.stroke(); }
     } });
     s.tick = (t, dt) => {
       if (t < 0.6) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - A.face * 92 * k, dt, api, 120); return; }
@@ -486,14 +488,22 @@ FATAL.add(K => {
       if (open && !popped) {
         fallV += 1300 * dt; V.y += fallV * dt;
         if (V.y > F - PH + 26) {
-          popped = true; const n = J(V, 'neck'); headP = { x: n[0], y: n[1] - 6 };
+          popped = true; const n = J(V, 'neck'); headP = { x: n[0], y: n[1] - 6, nx: n[0], ny: n[1] - 6, vy: 0, vx: 0, rot: 0, falling: false, t: 0 };
           V.ro.noHead = true; api.sfx('crunch'); api.sfx('splat'); api.shake(10); api.flash();
           FX.burst(n[0], n[1], 6, ['chunk', 'bone'], 0.8); FX.drops(2);
         }
       } else if (popped) {
         if (V.y < F) { fallV += 1300 * dt; V.y = Math.min(F, V.y + fallV * dt); if (V.y >= F) { V.scriptPose = PS.down(V); V.snapPose = true; api.sfx('thud'); FX.blood(V.x, F - 4, 20, 0, 0.8); } }
         if (t < 4.6 && Math.random() < 0.5) { const n = J(V, 'neck'); FX.spurt(n[0], n[1], rnd(-0.5, 0.5), 1); }
-        if (headP && Math.random() < 0.1) FX.blood(headP.x, headP.y + 6, 1, 0, 0.2);
+        // a beat in the noose, then the head slips out too and drops to the floor; the empty noose keeps swinging
+        if (headP) {
+          headP.t += dt; headP.nx = gx + Math.sin(s.t * 3) * (headP.falling ? 3 : 0);
+          if (!headP.falling && headP.t > 0.45) { headP.falling = true; headP.vx = rnd(-30, 30); api.sfx('whoosh'); }
+          if (headP.falling && !headP.down) {
+            headP.vy += 1300 * dt; headP.y += headP.vy * dt; headP.x += headP.vx * dt; headP.rot += headP.vx * 0.02 * dt + dt * 3;
+            if (headP.y >= F - 8) { headP.y = F - 8; if (headP.vy > 260) { headP.vy *= -0.35; api.sfx('thud'); FX.blood(headP.x, F - 2, 10, 0, 0.6); } else { headP.down = true; headP.rot = 1.4; } }
+          } else if (!headP.falling && Math.random() < 0.1) FX.blood(headP.x, headP.y + 6, 1, 0, 0.2);
+        }
       }
     };
   };
@@ -1238,14 +1248,17 @@ FATAL.add(K => {
   // shoulder to it and rolls it right over the loser, who goes round and round on it until it rolls away.
   S.harrison = (s, A, V, api) => {
     const PS = api.PS, k = A.d.k, F = api.FLOOR, sd = A.face, BR = 46;
-    let bx = 0, by = -200, vy = 0, rot = 0, rolling = false, speed = 0, stuck = null, landed = false;
+    let bx = 0, by = -200, vy = 0, rot = 0, rolling = false, speed = 0, flat = null, landed = false;
+    // the loser, rolled flat into the floor: a squashed figure in a spreading pool
+    prop({ layer: 'back', draw(g) {
+      if (!flat) return;
+      const u = Math.min(1, flat.t * 3);
+      g.fillStyle = 'rgba(120,0,10,0.92)'; g.beginPath(); g.ellipse(flat.x, F, 30 + u * 22, 4 + u * 3, 0, 0, PI * 2); g.fill();
+      g.save(); g.translate(flat.x - flat.sd * 60, F - 2); g.scale(0.9, 0.2); g.rotate(PI / 2 * flat.sd); drawStill(g, flat.f, flat.pose); g.restore();
+      g.fillStyle = 'rgba(150,0,14,0.6)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(flat.x + (i - 2.5) * 13, F - 1, 4, 1.6, 0, 0, PI * 2); g.fill(); }
+    } });
     prop({ layer: 'front', draw(g) {
       if (by < -150) return;
-      // the loser, stuck to the surface, goes round with it
-      if (stuck) {
-        const a = stuck.a0 + (rot - stuck.r0);
-        g.save(); g.translate(bx + Math.cos(a) * BR, by + Math.sin(a) * BR); g.rotate(a + PI / 2); drawStill(g, stuck.f, stuck.pose); g.restore();
-      }
       g.save(); g.translate(bx, by);
       const gr = g.createRadialGradient(-BR * 0.35, -BR * 0.4, 4, 0, 0, BR); gr.addColorStop(0, '#f4ead0'); gr.addColorStop(0.7, '#d8c49a'); gr.addColorStop(1, '#9a8458'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, BR, 0, PI * 2); g.fill();
       g.save(); g.beginPath(); g.arc(0, 0, BR, 0, PI * 2); g.clip(); g.rotate(rot);
@@ -1267,18 +1280,18 @@ FATAL.add(K => {
     s.tick = (t, dt) => {
       if (t < 0.4) { V.scriptPose = PS.dizzy(V.t); walkTo(A, V.x - sd * 190 * k, dt, api, 140); return; }
       if (!landed && by > -150) { vy += 1600 * dt; by += vy * dt; if (by >= F - BR) { by = F - BR; landed = true; api.sfx('thud'); api.shake(9); FX.dust(bx, F, 22); } }
-      if (!stuck) V.scriptPose = PS.dizzy(V.t);
+      if (!flat) V.scriptPose = PS.dizzy(V.t); else flat.t += dt;
       // he leans into it and shoves, then lets it go
       if (t > 1.1 && t < 2.3) { A.scriptPose = P({ hy: 12, lean: 0.6, head: 0.25, aF: [1.5, 0.1], aB: [1.4, 0.15], fF: [16, 0], fB: [-18, 0] }); A.x = bx - sd * (BR + 16 * k); }
       else A.scriptPose = PS.stance(A.t);
       if (rolling) {
         speed = Math.min(300, speed + dt * 420); bx += sd * speed * dt; rot += sd * speed / BR * dt;
-        if (!stuck && (bx + sd * BR - V.x) * sd >= -4) {
-          stuck = { f: Object.assign(still(V), { x: 0, y: 0 }), pose: R.resolve(V.d, PS.dizzy(V.t)), a0: sd > 0 ? 0 : PI, r0: rot };
-          V.hidden = true; api.sfx('crunch'); api.sfx('splat'); api.shake(10); FX.burst(V.x, F - 40, 8, ['chunk', 'guts', 'bone'], 1); FX.blood(V.x, F - 30, 30, sd, 1.4);
+        // it rolls right over them and leaves them flat on the floor
+        if (!flat && (bx - V.x) * sd >= -BR * 0.2) {
+          flat = { x: V.x, sd, t: 0, f: Object.assign(still(V), { x: 0, y: 0 }), pose: R.resolve(V.d, PS.stance(0)) };
+          V.hidden = true; api.sfx('crunch'); api.sfx('splat'); api.shake(12); FX.burst(V.x, F - 10, 6, ['chunk', 'guts', 'bone'], 0.7); FX.blood(V.x, F - 6, 30, sd, 1.2);
         }
-        if (stuck && Math.random() < 0.5) FX.blood(bx - sd * BR * 0.6, F - 4, 3, -sd, 0.5);
-        if (stuck && Math.floor(rot / PI) !== s.lap) { s.lap = Math.floor(rot / PI); api.sfx('thud'); FX.blood(bx, F - 2, 12, 0, 0.8); }
+        if (flat && flat.t < 0.6 && Math.random() < 0.4) FX.blood(bx - sd * BR * 0.6, F - 4, 3, -sd, 0.5);
       }
     };
   };
@@ -1364,27 +1377,29 @@ FATAL.add(K => {
     // the parachute: a round canopy of red and white gores with a blue crown, scalloped hem, lines to the risers
     prop({ layer: 'back', draw(g) {
       if (chute <= 0) return;
-      const sc = A.ro.scale || 1, H0 = api.hurtH(A) * sc, x = A.x, w = 48 * sc, hgt = 36 * sc, yb = A.y - H0 - 12 * sc, shY = A.y - H0 * 0.74;
+      const sc = A.ro.scale || 1, H0 = api.hurtH(A) * sc, x = A.x, w = 74 * sc, hgt = 44 * sc, yb = A.y - H0 - 16 * sc, shY = A.y - H0 * 0.74;
       if (landed) {
         // collapsed on the ground behind him
-        const u = chute, cx = x - A.face * 50, ww = 52 * (1.2 - u * 0.2);
+        const u = chute, cx = x - A.face * 50, ww = 84 * (1.2 - u * 0.2);
         g.fillStyle = '#b81c28'; g.beginPath(); g.moveTo(cx - ww, F); g.quadraticCurveTo(cx - ww * 0.4, F - 18 * u - 4, cx, F - 8 * u - 2); g.quadraticCurveTo(cx + ww * 0.5, F - 20 * u - 4, cx + ww, F); g.closePath(); g.fill();
         g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.moveTo(cx - ww * 0.3, F); g.quadraticCurveTo(cx - ww * 0.1, F - 14 * u - 3, cx + ww * 0.2, F); g.fill();
         g.strokeStyle = 'rgba(60,60,60,0.6)'; g.lineWidth = 0.5; for (const d0 of [-0.6, 0, 0.6]) { g.beginPath(); g.moveTo(cx + d0 * ww, F - 2); g.lineTo(x, F - 70); g.stroke(); }
         return;
       }
       // suspension lines first, from the hem to the shoulders
-      g.strokeStyle = 'rgba(40,40,40,0.75)'; g.lineWidth = 0.6;
+      g.strokeStyle = 'rgba(30,30,30,0.85)'; g.lineWidth = 0.9;
       for (let i = 0; i <= 8; i++) { const hx = x - w + i * w / 4; g.beginPath(); g.moveTo(hx, yb); g.lineTo(x + (i < 4 ? -5 : i > 4 ? 5 : 0) * sc, shY); g.stroke(); }
       // the dome, in gores
       g.save(); g.beginPath(); g.moveTo(x - w, yb); g.bezierCurveTo(x - w, yb - hgt * 1.3, x + w, yb - hgt * 1.3, x + w, yb);
       for (let i = 8; i > 0; i--) { const x1 = x - w + (i - 1) * w / 4, xm = x - w + (i - 0.5) * w / 4; g.quadraticCurveTo(xm, yb - 4 * sc, x1, yb); }
       g.closePath(); g.clip();
-      for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#f2eee6' : '#c8202a'; g.beginPath(); g.moveTo(x, yb - hgt * 1.05); g.lineTo(x - w * 1.2 + i * w * 0.3, yb + 2); g.lineTo(x - w * 1.2 + (i + 1) * w * 0.3, yb + 2); g.closePath(); g.fill(); }
+      for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#e8202c'; g.beginPath(); g.moveTo(x, yb - hgt * 1.05); g.lineTo(x - w * 1.2 + i * w * 0.3, yb + 2); g.lineTo(x - w * 1.2 + (i + 1) * w * 0.3, yb + 2); g.closePath(); g.fill(); }
       g.fillStyle = '#1e3a8a'; g.beginPath(); g.ellipse(x, yb - hgt * 0.98, w * 0.42, hgt * 0.3, 0, 0, PI * 2); g.fill();
       for (let i = 0; i < 5; i++) { const a = i * PI * 2 / 5 - PI / 2; g.fillStyle = '#f2eee6'; g.fillRect(x + Math.cos(a) * w * 0.24 - 1, yb - hgt * 0.98 + Math.sin(a) * hgt * 0.15 - 1, 2, 2); }
       const sh2 = g.createLinearGradient(x - w, 0, x + w, 0); sh2.addColorStop(0, 'rgba(255,255,255,0.18)'); sh2.addColorStop(0.5, 'rgba(0,0,0,0)'); sh2.addColorStop(1, 'rgba(0,0,0,0.35)'); g.fillStyle = sh2; g.fillRect(x - w, yb - hgt * 1.5, w * 2, hgt * 1.6);
       g.restore();
+      // a dark hem line so the canopy pops against any sky
+      g.strokeStyle = '#5a0a10'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - w, yb); g.bezierCurveTo(x - w, yb - hgt * 1.3, x + w, yb - hgt * 1.3, x + w, yb); g.stroke();
       g.fillStyle = 'rgba(0,0,0,0.3)'; for (let i = 0; i < 8; i++) { const xm = x - w + (i + 0.5) * w / 4; g.beginPath(); g.ellipse(xm, yb - 1.5 * sc, w / 8, 2 * sc, 0, 0, PI); g.fill(); }
     } });
     s.at(0.5, () => { A.st2.young = 1; api.bubble('READ MY LIPS...', A.x, F - 175, { size: 11, fill: 'white' }); });

@@ -495,12 +495,8 @@
 
   // =====================================================================================
   // THE WHITE HOUSE PRESS ROOM (the James S. Brady Briefing Room): the blue backdrop with the oval White House
-  // sign, the podium with the seal, a press secretary frozen behind it in silence, and rows of reporters
+  // sign, the podium with the seal, a press secretary frozen behind it in silence; the press corps in the foreground
   // =====================================================================================
-  const PRESS = { rows: [0, 1, 2].map(r => ({ rail: FY - 6 - r * 22, Hs: 92 - r * 14 })), seats: [] };
-  (() => { let n = 0; for (let r = 0; r < 3; r++) for (let x = 70 + (r % 2) * 40; x < BW - 40; x += 92 - r * 6) {
-    if (Math.abs(x - CX) < 70 && r < 2) continue;
-    n++; PRESS.seats.push({ r, x, coat: ['#1a1c24', '#2a2e3a', '#3a2a2a', '#22283a', '#4a4a52', '#2a3a2e'][n % 6], shirt: ['#f0ece4', '#c8d8ec', '#f4e8e0'][n % 3], tie: n % 3 === 1 ? null : ['#8a1a24', '#1a2a6a', '#5a5a20'][n % 3], skin: SKINS[n % 6], hair: ['#1a1208', '#8a6a48', '#c8c4bc', '#3a2a1a', '#d8c088'][n % 5], style: n % 4, ph: n * 1.7, eager: (n * 0.37) % 0.6, cheer: n % 3 ? 'wave' : 'clap', pad: n % 2 }); } })();
   function pressroom(B, F) {
     setSeed(311);
     vg(B, 0, 0, BW, FY, ['#0e1220', '#1a2238', '#141a2a']);
@@ -518,6 +514,7 @@
     poleFlag(B, CX - 150, 40, -1, 'us', { w: 34, h: 60, foot: FY - 70 }); poleFlag(B, CX + 150, 40, 1, 'us', { w: 34, h: 60, foot: FY - 70 });
     // TV cameras on the riser at the back of the room, either side
     for (const x of [90, BW - 90]) { B.fillStyle = '#18181c'; B.fillRect(x - 40, FY - 100, 80, 14); for (let i = 0; i < 3; i++) { const cx = x - 26 + i * 26; B.fillStyle = '#2a2a30'; B.fillRect(cx - 9, FY - 122, 22, 14); B.fillStyle = '#0a0a0c'; B.beginPath(); B.arc(cx + 15, FY - 115, 4, 0, PI * 2); B.fill(); R.line(B, cx, FY - 108, cx, FY - 100, '#222', 2); } }
+    pressSecretary(B, 0);
     vignette(B, BW);
     // carpet: deep blue with a fine pattern
     vg(F, 0, FY, AWX, H - FY, ['#1c2440', '#121830']); speckle(F, 0, FY, AWX, H - FY, 2000, 0.2, 0.1);
@@ -525,16 +522,12 @@
   }
   // the press secretary behind the podium: standing in silence, looking from side to side, now and then a shrug
   function pressSecretary(g, t) {
-    const x = CX, rail = 128, Hs = 70, shrug = Math.max(0, Math.sin(t * 0.7)) > 0.92 ? 1 : 0;
-    member(g, x, rail, Hs, { coat: '#1a1c24', shirt: '#f0ece4', tie: '#1a2a6a', skin: SKINS[0], hair: '#3a2a1a', style: 0, ph: 0, cheer: 'clap' }, 0, t);
-    // eyes darting
-    const look = Math.sin(t * 1.3) * 1.2; g.fillStyle = '#f4f0e8'; g.fillRect(x - 3.2, rail - Hs * 0.42, 2.4, 1.6); g.fillRect(x + 0.8, rail - Hs * 0.42, 2.4, 1.6); g.fillStyle = '#0a0806'; g.fillRect(x - 2.6 + look * 0.4, rail - Hs * 0.42, 1, 1.6); g.fillRect(x + 1.4 + look * 0.4, rail - Hs * 0.42, 1, 1.6);
-    if (shrug) { g.strokeStyle = SKINS[0]; g.lineWidth = 2; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x + sd * 8, rail - 20); g.lineTo(x + sd * 16, rail - 26); g.stroke(); } }
+    const x = CX, rail = 128, Hs = 70, shrug = 0;
+    member(g, x, rail - 12, Hs * 1.45, { coat: '#1a1c24', shirt: '#f0ece4', tie: '#1a2a6a', skin: SKINS[0], hair: '#3a2a1a', style: 0, ph: 0, cheer: 'clap' }, 0, t);
     // the podium with the presidential seal
     g.fillStyle = '#3a2412'; g.beginPath(); g.moveTo(x - 20, rail - 18); g.lineTo(x + 20, rail - 18); g.lineTo(x + 16, FY - 26); g.lineTo(x - 16, FY - 26); g.closePath(); g.fill();
     g.fillStyle = '#4a2e18'; g.fillRect(x - 22, rail - 21, 44, 4); R.ball(g, x, rail + 4, 9, '#c8a040'); R.ball(g, x, rail + 4, 7.6, '#1e2a5a'); g.fillStyle = '#e8d090'; g.beginPath(); g.moveTo(x, rail - 1); g.lineTo(x - 5, rail + 4); g.lineTo(x, rail + 9); g.lineTo(x + 5, rail + 4); g.fill();
     for (const sd of [-1, 1]) R.line(g, x + sd * 6, rail - 21, x + sd * 9, rail - 32, '#222', 1);
-    if (Math.sin(t * 0.9) > 0.6) TXT.draw(g, '...', x + 14, rail - Hs * 0.62, { size: 9, fill: 'white', italic: false });
   }
 
   // =====================================================================================
@@ -1239,12 +1232,9 @@
 
   function live(g, id, t, info) {
     if (id === 'pressroom') {
-      // the reporters: hands up and waving as the fight heats up; flashbulbs; the press secretary says nothing
+      // camera flashes from the press in front of the fight
       const hype = info.hype || 0;
-      pressSecretary(g, t);
-      for (let r = PRESS.rows.length - 1; r >= 0; r--) { const row = PRESS.rows[r]; for (const p of PRESS.seats) if (p.r === r) { const up = Math.max(0, Math.min(1, (hype * 1.2 + 0.15 - p.eager) * 4)); member(g, p.x, row.rail, row.Hs, p, up, t); if (p.pad && up < 0.5) { g.fillStyle = '#f4f0e0'; g.fillRect(p.x - row.Hs * 0.08, row.rail - row.Hs * 0.16, row.Hs * 0.1, row.Hs * 0.08); } }
-        g.fillStyle = '#26262c'; g.fillRect(0, row.rail - 2, BW, 6); g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(0, row.rail - 2, BW, 1); }
-      if (Math.random() < 0.03 + hype * 0.12) glow(g, rr(0, BW), rr(FY - 110, FY - 30), 16, 'rgba(255,255,255,0.85)');
+      if (Math.random() < 0.02 + hype * 0.08) glow(g, rr(0, BW), rr(FY - 120, FY - 40), 14, 'rgba(255,255,255,0.7)');
     }
     if (id === 'lincolnmem') { const hype = info.hype || 0; for (const p of TOURISTS) tourist(g, p, t, hype); }
     if (id === 'bellchamber') { glow(g, CX - 300, FY - 90, 60 + Math.sin(t * 2) * 10, 'rgba(255,200,120,0.08)'); }
@@ -1368,8 +1358,8 @@
     valleyforge: { name: 'VALLEY FORGE', draw: valleyforge, tune: YANKEE },
     gettysburg: { name: 'GETTYSBURG', draw: gettysburg, tune: JOHNBROWN },
     pressroom: { name: 'THE PRESS ROOM', draw: pressroom, tune: CHIEF },
-    lincolnmem: { name: 'THE LINCOLN MEMORIAL', draw: lincolnmem, tune: SHENANDOAH },
-    campdavid: { name: 'CAMP DAVID', draw: campdavid, tune: BEAUTIFUL },
+    lincolnmem: { name: 'THE LINCOLN MEMORIAL', draw: lincolnmem, tune: BEAUTIFUL },
+    campdavid: { name: 'CAMP DAVID', draw: campdavid, tune: SHENANDOAH },
     bellchamber: { name: 'THE LIBERTY BELL CHAMBER', draw: bellchamber, tune: YANKEE },
     sitroom: { name: 'THE SITUATION ROOM', draw: situation, tune: CHIEF },
     rotunda: { name: 'THE CAPITOL ROTUNDA', draw: rotunda, tune: YANKEE },
@@ -1382,7 +1372,32 @@
   };
   const ROTATION = ['oval', 'rushmore', 'valleyforge', 'gettysburg', 'pressroom', 'sitroom', 'rotunda', 'house', 'smithsonian', 'tidal', 'ferry', 'yosemite', 'lincolnmem', 'campdavid'];
   // single match offers the Debate Stage too, but only when the two picked ran against each other
-  STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION.concat('debate'), live });
+  // the press corps in silhouette, in the foreground between you and the fight: the backs of heads and
+  // shoulders across the bottom of the screen, a camera or a phone held up here and there, now and then a flash.
+  // They slide a little faster than the floor as the camera moves, so they read as close to you.
+  const CORPS = (() => { const out = []; setSeed(907); let x = -40; while (x < BW * 1.6) { out.push({ x, w: rr(40, 54), h: rr(34, 50), cam: rand() < 0.22 ? (rand() < 0.5 ? 1 : 2) : 0, hat: rand() < 0.1, ph: rand() * 9 }); x += rr(44, 70); } return out; })();
+  function fore(g, id, t, info) {
+    if (id !== 'pressroom') return;
+    const off = -((info.cam || 0) * 1.25) % (BW * 0.9), Hh = info.H || 240, hype = info.hype || 0;
+    g.fillStyle = '#05070c';
+    for (const p of CORPS) {
+      const x = p.x + off, bob = Math.sin(t * 1.7 + p.ph) * 1.2 * (0.4 + hype), top = Hh - p.h + bob;
+      if (x < -60 || x > (info.W || 480) + 60) continue;
+      g.globalAlpha = 0.94;
+      g.beginPath(); g.ellipse(x, Hh + 6, p.w * 0.9, p.h * 0.55, 0, PI, 0); g.fill();               // shoulders
+      g.beginPath(); g.ellipse(x, top + 6, p.w * 0.27, p.w * 0.33, 0, 0, PI * 2); g.fill();          // head
+      g.strokeStyle = 'rgba(120,140,200,0.25)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, top + 6, p.w * 0.27, p.w * 0.33, 0, PI * 1.1, PI * 1.7); g.stroke();   // a rim of stage light
+      if (p.hat) { g.fillRect(x - p.w * 0.42, top - 2, p.w * 0.84, 3); g.fillRect(x - p.w * 0.26, top - 9, p.w * 0.52, 8); }
+      if (p.cam && hype > 0.15 + p.ph / 30) {
+        // an arm up with a camera (1) or a phone (2)
+        const ax = x + (p.ph > 4.5 ? 8 : -8), ay = top - 14;
+        g.fillRect(ax - 2, ay, 4, Hh - ay); if (p.cam === 1) { g.fillRect(ax - 8, ay - 9, 16, 10); g.fillRect(ax + 2, ay - 13, 6, 4); } else g.fillRect(ax - 4, ay - 11, 8, 12);
+        if (Math.sin(t * 2.3 + p.ph * 3) > 0.985) { g.globalAlpha = 1; glow(g, ax, ay - 6, 20, 'rgba(255,255,255,0.9)'); g.fillStyle = '#05070c'; }
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION.concat('debate'), live, fore });
   // Rushmore is sculpted and lit pixel by pixel (about a second); build it while the title screen is up, not at the bell
   setTimeout(() => STAGES.get('rushmore'), 2500);
 })();

@@ -62,7 +62,7 @@ The ladder ends with four bosses, each a step harder: the **Liberty Bell Golem**
 
 ### Arenas (16, plus the boss stage)
 
-The Oval Office, Mount Rushmore (sculpted as a height map and lit by the morning sun), Valley Forge, Gettysburg, the White House Press Room (reporters in their rows, hands going up as the fight heats up, and a press secretary at the podium in confused silence), the Situation Room, the Capitol Rotunda, Joint Session of Congress, the Smithsonian, the Tidal Basin, the Staten Island Ferry, Yosemite Valley, the Lincoln Memorial at night (the seated statue in the middle, tourists cheering), Camp David (Aspen Lodge in the woods at dusk), and the Debate Stage (only for presidents who ran against each other). Boss only: the Liberty Bell Chamber, with the Bell's empty stand.
+The Oval Office, Mount Rushmore (sculpted as a height map and lit by the morning sun), Valley Forge, Gettysburg, the White House Press Room (the press secretary at the podium, and the press corps in silhouette in the foreground, cameras going up as the fight heats up), the Situation Room, the Capitol Rotunda, Joint Session of Congress, the Smithsonian, the Tidal Basin, the Staten Island Ferry, Yosemite Valley, the Lincoln Memorial at night (the seated statue in the middle, tourists cheering), Camp David (Aspen Lodge in the woods at dusk), and the Debate Stage (only for presidents who ran against each other). Boss only: the Liberty Bell Chamber, with the Bell's empty stand.
 
 ### Endings
 
@@ -74,7 +74,7 @@ Teddy pops in ("BULLY!") after uppercuts and big combos. Obama after the CPU doe
 
 ### Music
 
-Industrial fight remixes of public-domain tunes, one per arena: Hail to the Chief (Oval Office, Debate Stage, Situation Room, House, Press Room), Yankee Doodle (Valley Forge, Rotunda, the Bell's chamber, Arnold), America the Beautiful (Rushmore, Yosemite, Smithsonian, Ferry, Camp David), Shenandoah (Tidal Basin, Lincoln Memorial), John Brown's Body (Gettysburg and the Lee fight), God Save the King (King George III), and The Stars and Stripes Forever for the ending. Every tune is written in whole bars starting on a downbeat (a pickup sits at the end of the last bar) and its chords follow the melody, so the harmony lines up.
+Industrial fight remixes of public-domain tunes, one per arena: Hail to the Chief (Oval Office, Debate Stage, Situation Room, House, Press Room), Yankee Doodle (Valley Forge, Rotunda, the Bell's chamber, Arnold), America the Beautiful (Rushmore, Yosemite, Smithsonian, Ferry, Lincoln Memorial), Shenandoah (Tidal Basin, Camp David), John Brown's Body (Gettysburg and the Lee fight), God Save the King (King George III), and The Stars and Stripes Forever for the ending. Every tune is written in whole bars starting on a downbeat (a pickup sits at the end of the last bar) and its chords follow the melody, so the harmony lines up.
 
 ## Files
 

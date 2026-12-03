@@ -288,8 +288,18 @@ window.GAME = {
         g.strokeStyle = '#f0ece0'; g.lineWidth = 0.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(12, 1 + i); g.lineTo(14.6, 2 + i * 1.4); g.stroke(); }
       } },
     // JFK: a tight spiral off the Hyannis Port lawn
-    football: { speed: 420, vy: -50, grav: 70, dmg: 9, w: 11, h: 7, fx: 'knock', launch: [220, -300], hitSfx: 'punch', word: 'TOUCHDOWN',
-      draw(g, p, s, t) { g.scale(s, 1); g.fillStyle = '#7a3a18'; g.beginPath(); g.ellipse(0, 0, 8, 4.6, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,220,180,0.25)'; g.beginPath(); g.ellipse(-1, -1.6, 5, 1.6, 0, 0, Math.PI * 2); g.fill(); const r = Math.sin(t * 40); g.strokeStyle = '#f0ece0'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-3, r * 2); g.lineTo(3, r * 2); g.stroke(); for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 1.2, r * 2 - 1); g.lineTo(i * 1.2, r * 2 + 1); g.stroke(); } g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(-12, -0.5, 3, 1); g.fillRect(-16, 1, 2, 0.8); } },
+    football: { speed: 420, vy: -50, grav: 70, dmg: 9, w: 14, h: 8, fx: 'knock', launch: [220, -300], hitSfx: 'punch', word: 'TOUCHDOWN', overhand: true,
+      // a real pigskin: pointed ends, white stripes near the tips, laces on top; it spirals and noses along its flight
+      draw(g, p, s, t) {
+        g.scale(s, 1); g.rotate(Math.atan2(p.vy || 0, Math.abs(p.vx || 400)) * 0.8);
+        const L = 13, H = 7.5, sp = Math.sin(t * 30);
+        g.fillStyle = '#6e3412'; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, -H * 1.55, L, 0); g.quadraticCurveTo(0, H * 1.55, -L, 0); g.fill();
+        g.strokeStyle = '#2a1004'; g.lineWidth = 1; g.stroke();
+        g.fillStyle = 'rgba(255,210,170,0.3)'; g.beginPath(); g.ellipse(-1, -2.6, 7, 1.8, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#f4f0e4'; g.lineWidth = 1.3; for (const x of [-8, 8]) { g.beginPath(); g.moveTo(x, -H * 0.62); g.quadraticCurveTo(x + (x > 0 ? 1 : -1), 0, x, H * 0.62); g.stroke(); }
+        const ly = sp * 2.2; g.lineWidth = 1.1; g.beginPath(); g.moveTo(-4.5, ly); g.lineTo(4.5, ly); g.stroke();
+        g.lineWidth = 0.9; for (let i = -3; i <= 3; i += 1.5) { g.beginPath(); g.moveTo(i, ly - 1.6); g.lineTo(i, ly + 1.6); g.stroke(); }
+      } },
     // Nixon: a bowling ball from the White House lane, rolled low to take the legs
     bowling: { speed: 290, y: 7, low: true, trip: true, dmg: 9, w: 12, h: 12, fx: 'trip', cool: 1.6, hitSfx: 'thud', word: 'STRIKE!',
       draw(g, p, s, t) { g.rotate(t * 14 * s); g.fillStyle = '#16161c'; g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(120,130,200,0.35)'; g.beginPath(); g.arc(-2, -2.6, 3, 0, Math.PI * 2); g.fill(); g.fillStyle = '#050508'; for (const [x, y] of [[1.6, -2], [3.4, -0.4], [2, 1.8]]) { g.beginPath(); g.arc(x, y, 0.9, 0, Math.PI * 2); g.fill(); } } },
@@ -314,7 +324,8 @@ window.GAME = {
   // ---------- victory poses: each winner celebrates in character ----------
   winPoses(K) {
     const { R, PI, FX, SFX, FLOOR, game, once, fj, hurtH, rnd, lerp } = K;
-    const bubble = (f, str, fill = 'gold') => game.bubbles.push({ str, x: f.x, y: f.y - hurtH(f) - 22, t: 0, life: 1.8, size: 13, fill });
+    // after a fatality the banner says it all: no victory quips
+    const bubble = (f, str, fill = 'gold') => game.phase !== 'fatalend' && game.bubbles.push({ str, x: f.x, y: f.y - hurtH(f) - 22, t: 0, life: 1.8, size: 13, fill });
     return {
       // boot up on the fallen, Delaware-crossing stance, coat whipping in the wind
       washington: { fp: t => ({ liftR: 9, aR: [0.5, -0.9], aL: [0.35, 0.15], head: -0.12, sway: -0.02 }),
@@ -413,8 +424,9 @@ window.GAME = {
         fx(f, t) { if (once(f, 'b', t, 1.2)) bubble(f, 'READ MY LIPS.'); },
         draw(g, f, t) { if (t < 1.0) return; const h = fj(f, 'handR'); RIG.line(g, h[0], h[1] - 1, h[0] + 0.6, h[1] - 7, '#e4b298', 2); } },
       // the Constitution held high
-      madison: { fp: t => ({ aR: [2.7, 0.4], aL: [2.6, 0.5], head: -0.15 }),
-        draw(g, f) { const a = fj(f, 'handL'), b = fj(f, 'handR'), x = (a[0] + b[0]) / 2, y = Math.min(a[1], b[1]) - 6; g.fillStyle = '#ecdfba'; g.fillRect(x - 14, y - 10, 28, 20); g.fillStyle = '#d8c89a'; g.fillRect(x - 15, y - 11, 30, 2.4); g.fillRect(x - 15, y + 9, 30, 2.4); g.fillStyle = 'rgba(70,45,20,0.5)'; for (let i = 0; i < 5; i++) g.fillRect(x - 10, y - 6 + i * 2.6, 20, 0.6); } },
+      // the Bill of Rights held high, but not after a fatality (the Constitution already did the work)
+      madison: { fp: t => game.phase === 'fatalend' ? ({ aR: [0.3, 1.2], aL: [0.3, 1.2], head: -0.1 }) : ({ aR: [2.7, 0.4], aL: [2.6, 0.5], head: -0.15 }),
+        draw(g, f) { if (game.phase === 'fatalend') return; const a = fj(f, 'handL'), b = fj(f, 'handR'), x = (a[0] + b[0]) / 2, y = Math.min(a[1], b[1]) - 6; g.fillStyle = '#ecdfba'; g.fillRect(x - 14, y - 10, 28, 20); g.fillStyle = '#d8c89a'; g.fillRect(x - 15, y - 11, 30, 2.4); g.fillRect(x - 15, y + 9, 30, 2.4); g.fillStyle = 'rgba(70,45,20,0.5)'; for (let i = 0; i < 5; i++) g.fillRect(x - 10, y - 6 + i * 2.6, 20, 0.6); } },
       // adjusts the pince-nez while a sheep wanders up beside him (he says nothing)
       wilson: { fp: t => ({ aR: t < 1.0 ? [2.2, 2.6] : [0.3, 0.2], aL: [0.3, 0.2], head: -0.05 }),
         fx(f, t) { if (once(f, 'b', t, 1.2)) SFX.chirp(); },
