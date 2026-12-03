@@ -884,6 +884,7 @@ const ROSTER = (() => {
     sp1: { kind: 'swing', name: 'TAPE REEL WHIP', mod: { dmg: 12, box: [0, 84, 40, 120], fx: 'stun', stun: 0.5, sfx: 'whoosh' } },
     sp2: { kind: 'proj', name: 'WHITE HOUSE BOWLING', proj: { kind: 'bowling' } },
     fatals: [{ id: 'nixon', name: 'THE 18 1/2-MINUTE GAP' }],
+    yieldTo: { ford: 'ford' },   // any fatality Ford lands on Nixon is the pardon (Ford's script handles Nixon)
   };
 
   // =====================================================================================
@@ -1384,8 +1385,8 @@ const ROSTER = (() => {
     id: 'lee', name: 'ROBERT E. LEE', short: 'LEE', him: 'HIM', k: 1.025, term: 'ARMY OF NORTHERN VIRGINIA', boss: true,
     bio: 'Commanded the Army of Northern Virginia. Fought the Union for four years and lost.',
     arena: 'gettysburg', tune: 4,
-    // beaten by Grant, he surrenders his sword (Appomattox); anyone else finishes him like a regular fighter
-    plainFinish: true, deathBy: { grant: 'appomattox' },
+    // FINISH HIM as usual; if Grant lands any fatality, Lee surrenders his sword instead (Appomattox)
+    plainFinish: true, yieldTo: { grant: 'appomattox' },
     d: dims({ shW: 15.5, chest: 15.5, belly: 12, back: 11.5, thighR: 7.2, shR: 5.8 }),
     col: { torso: CGREY, armU: CGREY, armL: CGREY, cuff: '#5a5e66', hand: SK_RL, legU: '#6c7078', legL: '#2a1a10', foot: '#1a100a', neck: SK_RL },
     mat: { torso: 'cloth', armU: 'cloth', armL: 'cloth', legU: 'cloth', legL: 'suit' },

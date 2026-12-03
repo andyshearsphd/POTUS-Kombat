@@ -34,7 +34,7 @@ The select screen is four rows of six, in chronological order. The ladder draws 
 | JFK | Hyannis Spiral, Moon Shot Uppercut | Ask Not, We Choose the Moon, Bay of Pigs | Done |
 | LBJ | The Johnson Treatment, Beagle Lift | All the Way | Done |
 | Richard Nixon | Tape Reel Whip, White House Bowling | The 18 1/2-Minute Gap (wound into the White House tape machine and erased) | Done |
-| Gerald Ford | Wolverine Block, Pratfall | Airstair Tumble (against Nixon: a handshake and a full pardon, called a PARDONALITY) | Done |
+| Gerald Ford | Wolverine Block, Pratfall | Airstair Tumble (any fatality Ford lands on Nixon becomes a handshake and a full pardon, called a PARDONALITY) | Done |
 | Jimmy Carter | Peanut Barrage, Habitat Hammer | Peanut Grinder | Done |
 | Ronald Reagan | Star Wars Laser, Jelly Bean Spray | Tear Down This Wall | Done |
 | George H. W. Bush | Torpedo Run, Read My Lips | No New Chutes | Done |
@@ -58,7 +58,7 @@ DOWN, UP + PUNCH at FINISH, only against one rival. The move list shows them as 
 
 ### Bosses (4 of 4)
 
-The ladder ends with four bosses, each a step harder: the **Liberty Bell Golem** (sub-boss, in the Liberty Bell Chamber; Let Freedom Ring, Cracked, The Clapper; fatality Let Freedom Ring; beaten, it cracks the rest of the way and falls to pieces), **Robert E. Lee** (at Gettysburg; Traveller Charge, Pickett's Charge, Sabre; fatality Sabre Salute; beaten by Grant he surrenders his sword, and the banner reads FORMALITY), **Benedict Arnold** (at Valley Forge; starts in Continental blue, then at half health turns his coat and fights on as a British brigadier in scarlet; Saratoga Charge, West Point Plans or New London Torch, Switch Sides; fatality Turncoat) and **King George III** (final boss, at the Capitol Rotunda, to God Save the King; The Stamp Act, Tea Tax, Taxation Without Representation; fatality The Stamp Act).
+The ladder ends with four bosses, each a step harder: the **Liberty Bell Golem** (sub-boss, in the Liberty Bell Chamber; Let Freedom Ring, Cracked, The Clapper; fatality Let Freedom Ring; beaten, it cracks the rest of the way and falls to pieces), **Robert E. Lee** (at Gettysburg; Traveller Charge, Pickett's Charge, Sabre; fatality Sabre Salute; if Grant lands any fatality on him, he surrenders his sword instead, and the banner reads FORMALITY), **Benedict Arnold** (at Valley Forge; starts in Continental blue, then at half health turns his coat and fights on as a British brigadier in scarlet; Saratoga Charge, West Point Plans or New London Torch, Switch Sides; fatality Turncoat) and **King George III** (final boss, at the Capitol Rotunda, to God Save the King; The Stamp Act, Tea Tax, Taxation Without Representation; fatality The Stamp Act).
 
 ### Arenas (16, plus the boss stage)
 
