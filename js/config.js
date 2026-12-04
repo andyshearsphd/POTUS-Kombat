@@ -26,6 +26,8 @@ window.GAME = {
     ],
   },
   ladderGoal: 'THE CAPITOL',
+  ladderScale: 1.2, ladderShift: 40,
+  ladderTitle: 'THE ROAD TO THE\nGOATest POTUS',
   endingLine: 'The Republic stands. Its enemies do not.',
   mascot: 'lincoln',                                     // head on the title emblem
   // the title screen: the White House at night (js/whitehouse.js), Washington and Lincoln squaring off on either side
