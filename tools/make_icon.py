@@ -9,16 +9,16 @@ JS = r"""
   for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.6})`; g.fillRect(rnd() * S, rnd() * S * 0.7, 1.6, 1.6); }
   const gl = g.createRadialGradient(S / 2, S * 0.58, 10, S / 2, S * 0.58, S * 0.5); gl.addColorStop(0, 'rgba(255,170,60,0.35)'); gl.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = gl; g.fillRect(0, 0, S, S);
   // Washington and Lincoln, hips up, squaring off
-  const pose = MK.PS.stance(0.3), SC = 3.8, FL = S + 262;
-  for (const [id, x, face] of [['washington', S * 0.21, 1], ['lincoln', S * 0.79, -1]]) {
+  const pose = MK.PS.stance(0.3), SC = 3.8, FL = S + 230;
+  for (const [id, x, face] of [['washington', S * 0.1, 1], ['lincoln', S * 0.9, -1]]) {
     const def = ROSTER.ALL[id], f = { def, d: def.dk, x: 0, y: 0, face, t: 0.3 };
     g.save(); g.translate(x, FL); g.scale(SC, SC); RIG.draw(g, f, pose); g.restore();
   }
   const vg = g.createLinearGradient(0, S * 0.72, 0, S); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); g.fillStyle = vg; g.fillRect(0, S * 0.7, S, S * 0.3);
   // title: POTUS on top, KOMBAT at the bottom, in the game's lettering
   g.save(); g.scale(S / 240, S / 240);
-  TXT.draw(g, 'POTUS', 120, -3, { size: 54, align: 'center', fill: 'fire' });
-  TXT.draw(g, 'KOMBAT', 120, 45, { size: 44, align: 'center', fill: 'fire' });
+  TXT.draw(g, 'POTUS', 120, 22, { size: 54, align: 'center', fill: 'fire' });
+  TXT.draw(g, 'KOMBAT', 120, 70, { size: 44, align: 'center', fill: 'fire' });
   g.restore();
   return c.toDataURL('image/png');
 })()
