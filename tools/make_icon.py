@@ -9,7 +9,7 @@ JS = r"""
   for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.6})`; g.fillRect(rnd() * S, rnd() * S * 0.7, 1.6, 1.6); }
   const gl = g.createRadialGradient(S / 2, S * 0.58, 10, S / 2, S * 0.58, S * 0.5); gl.addColorStop(0, 'rgba(255,170,60,0.35)'); gl.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = gl; g.fillRect(0, 0, S, S);
   // Washington and Lincoln, hips up, squaring off
-  const pose = MK.PS.stance(0.3), SC = 3.8, FL = S + 230;
+  const pose = MK.PS.stance(0.3), SC = 4.6, FL = S + 375;
   for (const [id, x, face] of [['washington', S * 0.1, 1], ['lincoln', S * 0.9, -1]]) {
     const def = ROSTER.ALL[id], f = { def, d: def.dk, x: 0, y: 0, face, t: 0.3 };
     g.save(); g.translate(x, FL); g.scale(SC, SC); RIG.draw(g, f, pose); g.restore();
