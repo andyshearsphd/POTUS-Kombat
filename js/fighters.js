@@ -57,10 +57,12 @@ const ROSTER = (() => {
     frontHand(g, d, J, st) {
       if (st.move !== 'swing') return;
       // the cherry-tree hatchet
-      held(g, J, 22, (g, L) => {
-        R.line(g, -4, 0, L, 0, '#6a4422', 2.2);
-        g.fillStyle = '#b8bcc4'; g.beginPath(); g.moveTo(L - 5, -1); g.lineTo(L + 1, -1); g.quadraticCurveTo(L + 6, -6, L + 3, -11); g.lineTo(L - 4, -6); g.closePath(); g.fill();
-        g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(L + 1, -9, 1, 6);
+      // a real hatchet: a long wooden handle and a broad steel head, big enough to read mid-swing
+      held(g, J, 34, (g, L) => {
+        R.line(g, -6, 0, L, 0, '#3a2410', 4.6); R.line(g, -6, 0, L, 0, '#7a4e26', 3.2); R.line(g, -4, -0.8, L - 2, -0.8, 'rgba(255,220,170,0.35)', 0.8);
+        g.fillStyle = '#5a5e66'; g.beginPath(); g.moveTo(L - 8, 2.5); g.lineTo(L + 2, 2.5); g.quadraticCurveTo(L + 10, -6, L + 6, -17); g.lineTo(L - 7, -8); g.closePath(); g.fill();
+        g.fillStyle = '#c4c8d0'; g.beginPath(); g.moveTo(L - 6, 1.2); g.lineTo(L + 1, 1.2); g.quadraticCurveTo(L + 8, -6, L + 4.6, -15); g.lineTo(L - 5.5, -7.5); g.closePath(); g.fill();
+        g.strokeStyle = '#f2f4f8'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(L + 2.6, 1); g.quadraticCurveTo(L + 9, -6, L + 5.4, -16); g.stroke();
       });
     },
     head(g, st) {
@@ -88,7 +90,7 @@ const ROSTER = (() => {
       });
     },
     sp1: { kind: 'proj', name: 'SILVER DOLLAR SKIP', proj: { kind: 'dollar' } },
-    sp2: { kind: 'swing', name: 'CHERRY TREE CHOP', mod: { dmg: 13, fx: 'launch', vy: -720, vx: 170, spin: 1, box: [0, 60, 40, 130] } },
+    sp2: { kind: 'swing', name: 'CHERRY TREE CHOP', mod: { style: 'chop', dmg: 13, fx: 'launch', vy: -720, vx: 170, spin: 1, box: [0, 60, 46, 130] } },
     fatals: [{ id: 'washington', name: 'CONTINENTAL VOLLEY' }],
   };
 
@@ -835,10 +837,15 @@ const ROSTER = (() => {
   const SK_RN = '#dcaa8c', NSUIT = '#1c2236', NHAIR = '#2a2018';
   const tapeWhip = (g, L, mt) => {
     // the reel in the fist, the tape lashing out in a long curl
-    g.fillStyle = '#3a3a40'; g.beginPath(); g.arc(0, 0, 5, 0, PI * 2); g.fill(); g.fillStyle = '#c8c8cc'; g.beginPath(); g.arc(0, 0, 3.6, 0, PI * 2); g.fill();
-    g.fillStyle = '#3a3a40'; for (let i = 0; i < 3; i++) { const a = i * PI * 2 / 3 + mt * 30; g.beginPath(); g.arc(Math.cos(a) * 2, Math.sin(a) * 2, 1, 0, PI * 2); g.fill(); }
-    g.strokeStyle = '#3a2410'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(4, 0); for (let i = 1; i <= 12; i++) g.lineTo(4 + i * L / 12, Math.sin(i * 0.9 + mt * 40) * (i * 0.5)); g.stroke();
-    g.strokeStyle = 'rgba(200,170,120,0.4)'; g.lineWidth = 0.5; g.stroke();
+    // the tape: a wide brown ribbon with a shine, curling while cocked, snapping out straight on the strike
+    const out = mt > 0.17, n = 16, wav = out ? 0.6 : 3;
+    const pts = []; for (let i = 0; i <= n; i++) pts.push([6 + i * L / n, Math.sin(i * 0.8 + mt * 36) * (i * 0.08) * wav * (out ? 1 : 2) + (out ? 0 : i * 0.9)]);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const [w, c] of [[4.2, '#1e1206'], [3, '#5a3416'], [1, 'rgba(230,190,130,0.6)']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.stroke(); }
+    if (out && mt < 0.33) { g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1.4; for (const d of [-5, 0, 5]) { g.beginPath(); g.moveTo(pts[n][0] + 3, pts[n][1] + d); g.lineTo(pts[n][0] + 10, pts[n][1] + d * 1.6); g.stroke(); } }
+    // the reel, bigger, with its spokes turning
+    g.fillStyle = '#2a2a30'; g.beginPath(); g.arc(0, 0, 7.5, 0, PI * 2); g.fill(); g.fillStyle = '#5a3416'; g.beginPath(); g.arc(0, 0, 5.4, 0, PI * 2); g.fill(); g.fillStyle = '#c8c8cc'; g.beginPath(); g.arc(0, 0, 2.6, 0, PI * 2); g.fill();
+    g.fillStyle = '#2a2a30'; for (let i = 0; i < 3; i++) { const a = i * PI * 2 / 3 + mt * 30; g.beginPath(); g.arc(Math.cos(a) * 4, Math.sin(a) * 4, 1.4, 0, PI * 2); g.fill(); }
   };
   const nixon = {
     id: 'nixon', name: 'RICHARD NIXON', short: 'NIXON', him: 'HIM', k: 1.039, term: '1969 TO 1974',
@@ -858,7 +865,7 @@ const ROSTER = (() => {
     },
     frontHand(g, d, J, st) {
       if (st.move !== 'swing') return;
-      held(g, J, 44, (g, L) => tapeWhip(g, L * Math.min(1, (st.mt || 0) * 5), st.mt || 0));
+      held(g, J, 62, (g, L) => tapeWhip(g, (st.mt || 0) > 0.17 ? L : L * 0.45, st.mt || 0));
     },
     head(g, st) {
       humanHead(g, st, {
@@ -881,7 +888,7 @@ const ROSTER = (() => {
         },
       });
     },
-    sp1: { kind: 'swing', name: 'TAPE REEL WHIP', mod: { dmg: 12, box: [0, 84, 40, 120], fx: 'stun', stun: 0.5, sfx: 'whoosh' } },
+    sp1: { kind: 'swing', name: 'TAPE REEL WHIP', mod: { style: 'whip', dmg: 12, box: [0, 70, 56, 130], fx: 'stun', stun: 0.5, sfx: 'whoosh' } },
     sp2: { kind: 'proj', name: 'WHITE HOUSE BOWLING', proj: { kind: 'bowling' } },
     fatals: [{ id: 'nixon', name: 'THE 18 1/2-MINUTE GAP' }],
     yieldTo: { ford: 'ford' },   // any fatality Ford lands on Nixon is the pardon (Ford's script handles Nixon)
