@@ -1,6 +1,6 @@
 # POTUS Kombat
 
-Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.12.3 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.12.4 in `engine/`), with this game's content in `js/`.
 
 The title screen has Washington and Lincoln squaring off in front of the White House at night. Left alone for 20 seconds it plays a CPU vs CPU demo fight; tap to come back. The DIFFICULTY button in the bottom-right corner sets EASY, NORMAL or HARD (remembered between visits), and ABOUT has the music credits. The home screen icon shows the two of them under the POTUS KOMBAT logo.
 
@@ -10,7 +10,7 @@ Everything on the list is built: 24 fighters, 4 bosses, 16 arenas plus the boss 
 
 ### Fighters (24 of 24 playable)
 
-The select screen is four rows of six, in chronological order. The ladder screen (YOUR DESTINY: "22 FIGHTS TO BE THE GOATest POTUS") draws 15 random opponents each run, then the four bosses, and no single combo takes more than a quarter of the health bar. Every fighter is drawn to scale by his real height (Lincoln at 6'4" is the tallest, Madison at 5'4" the shortest), from Wikipedia's list of presidents' heights. The fighter ratings (attributes, combat power and rank, loosely from history) are in the Fighter Ratings sheet in the Kombat project.
+The select screen is four rows of six, in chronological order. The ladder screen (YOUR DESTINY: "22 FIGHTS TO BE THE GOATest POTUS") draws 15 random opponents each run, then the four bosses (BACK goes to fighter select without losing your place: a new fighter picks up their own ladder at the same step), and no single combo takes more than a quarter of the health bar. Every fighter is drawn to scale by his real height (Lincoln at 6'4" is the tallest, Madison at 5'4" the shortest), from Wikipedia's list of presidents' heights. The fighter ratings (attributes, combat power and rank, loosely from history) are in the Fighter Ratings sheet in the Kombat project.
 
 | President | Specials | Fatality | Status |
 | --- | --- | --- | --- |

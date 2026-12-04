@@ -27,6 +27,7 @@ window.GAME = {
   },
   ladderGoal: 'BE THE GOATest POTUS',
   ladderScale: 1.2, ladderShift: 40,
+  ladderKeep: true,      // BACK on the ladder goes to fighter select and keeps your step (engine 1.12.4)
   endingLine: 'The Republic stands. Its enemies do not.',
   mascot: 'lincoln',                                     // head on the title emblem
   // the title screen: the White House at night (js/whitehouse.js), Washington and Lincoln squaring off on either side
