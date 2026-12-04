@@ -30,7 +30,7 @@ window.GAME = {
   mascot: 'lincoln',                                     // head on the title emblem
   // the title screen: the White House at night (js/whitehouse.js), Washington and Lincoln squaring off on either side
   titleScene(g, W, H, t) {
-    WHITEHOUSE.scene(g, W, H, t, { cx: W / 2, base: 192, s: Math.min(0.97, W * 0.62 / 288) });
+    WHITEHOUSE.scene(g, W, H, t, { cx: W / 2, base: 192, s: Math.min(0.78, W * 0.5 / 288) });
     const R = RIG, FL = STAGES.FLOOR;
     const stance = ph => R.P({ hy: 8 + Math.sin(t * 4.5 + ph) * 1.6, lean: 0.12 + Math.sin(t * 4.5 + ph) * 0.02, head: 0.05, aF: [1.0 + Math.sin(t * 4.5 + ph) * 0.05, 1.55], aB: [0.25, 2.45], fF: [17, 0], fB: [-17, 0] });
     for (const [id, x, face, ph] of [['washington', W * 0.12, 1, 0], ['lincoln', W * 0.88, -1, 1.7]]) {
