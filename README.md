@@ -1,8 +1,8 @@
 # POTUS Kombat
 
-Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.11.0 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.12.3 in `engine/`), with this game's content in `js/`.
 
-The title screen has Washington and Lincoln squaring off in front of the White House at night. Left alone for 20 seconds it plays a CPU vs CPU demo fight; tap to come back. The button in the corner sets the difficulty (EASY, NORMAL or HARD, remembered between visits), and ABOUT has the music credits.
+The title screen has Washington and Lincoln squaring off in front of the White House at night. Left alone for 20 seconds it plays a CPU vs CPU demo fight; tap to come back. The DIFFICULTY button in the bottom-right corner sets EASY, NORMAL or HARD (remembered between visits), and ABOUT has the music credits. The home screen icon shows the two of them under the POTUS KOMBAT logo.
 
 ## Progress
 
@@ -10,7 +10,7 @@ Everything on the list is built: 24 fighters, 4 bosses, 16 arenas plus the boss 
 
 ### Fighters (24 of 24 playable)
 
-The select screen is four rows of six, in chronological order. The ladder draws 15 random opponents each run, then the four bosses, and no single combo takes more than a quarter of the health bar. Every fighter is drawn to scale by his real height (Lincoln at 6'4" is the tallest, Madison at 5'4" the shortest), from Wikipedia's list of presidents' heights. The fighter ratings (attributes, combat power and rank, loosely from history) are in the Fighter Ratings sheet in the Kombat project.
+The select screen is four rows of six, in chronological order. The ladder screen (YOUR DESTINY: "22 FIGHTS TO BE THE GOATest POTUS") draws 15 random opponents each run, then the four bosses, and no single combo takes more than a quarter of the health bar. Every fighter is drawn to scale by his real height (Lincoln at 6'4" is the tallest, Madison at 5'4" the shortest), from Wikipedia's list of presidents' heights. The fighter ratings (attributes, combat power and rank, loosely from history) are in the Fighter Ratings sheet in the Kombat project.
 
 | President | Specials | Fatality | Status |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ The select screen is four rows of six, in chronological order. The ladder draws 
 
 ### Matchup fatalities (secret)
 
-DOWN, UP + PUNCH at FINISH, only against one rival. The move list shows them as SECRET FATALITY until the player has done one.
+DOWN, UP + PUNCH at FINISH, only against one rival. The move list shows them as SECRET FATALITY until the player has done one. After any fatality the winner skips the victory quip; the banner says it all. A LANDSLIDE is a win at full health, even if some was lost and won back. Special-move words pop up over the fighter who did the move.
 
 | Winner | Against | Fatality |
 | --- | --- | --- |
