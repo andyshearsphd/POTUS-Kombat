@@ -509,7 +509,7 @@ FATAL.add(K => {
   // he does Dewey Defeats Truman instead.
   // =====================================================================================
   S.truman_nuke = (s, A, V, api) => {
-    if (A.dmgTaken > 0) return FATAL.get('truman')(s, A, V, api);
+    if (A.dmgTaken > 0 && A.hp < 99.5) return FATAL.get('truman')(s, A, V, api);
     const PS = api.PS, F = api.FLOOR;
     let plane = -1, bomb = null, cloud = 0, f = null, pose = null, white = 0;
     prop({ layer: 'back', draw(g) {
@@ -601,7 +601,7 @@ FATAL.add(K => {
       };
     };
   }
-  S.truman_nuke = withMuir(S.truman_nuke, 'NOT IN YOSEMITE, HARRY.', A => A.dmgTaken <= 0);   // only after the bomb, not Dewey
+  S.truman_nuke = withMuir(S.truman_nuke, 'NOT IN YOSEMITE, HARRY.', A => A.dmgTaken <= 0 || A.hp >= 99.5);   // only after the bomb, not Dewey
   const hoover = FATAL.get('hoover');
   if (hoover) S.hoover = withMuir(hoover, "THAT'S FOR HETCH HETCHY.");
 

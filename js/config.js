@@ -81,6 +81,8 @@ window.GAME = {
   },
   cpuSkipFatal: 0.08,    // now and then the CPU just knocks you down (NORMALCY!)
   cpuFumble: 0.08,       // now and then it dithers until the moment passes (MALARKEY!)
+  wordsAtFighter: true,  // move words over the fighter, not off on their half of the screen (engine 1.12.2)
+  flawlessFull: true,    // a LANDSLIDE: winning at full health, even after losing some and winning it back (engine 1.12.2)
   spacing: 1.0,          // firm spacing between bodies, and point-blank hits when jammed together (engine 1.11)
   difficulty: true,      // EASY / NORMAL / HARD on the title screen
   demo: 20,              // a CPU vs CPU demo fight after 20 seconds on the title screen
@@ -254,7 +256,7 @@ window.GAME = {
     derringer: { speed: 520, y: 92, dmg: 2, w: 3, h: 3, fx: 'stun', cool: 1.6, sfx: 'shot', hitSfx: 'punch',
       draw(g, p, s, t) { g.fillStyle = '#3a3a3e'; g.beginPath(); g.arc(0, 0, 1.6, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(240,230,200,0.5)'; g.fillRect(-s * 8, -0.4, s * 6, 0.8); } },
     // Washington: a silver dollar skipped low across the floor, like the river legend
-    dollar: { speed: 330, y: 18, vy: -150, grav: 900, bounce: 0.82, dmg: 8, w: 7, h: 6, fx: 'trip', life: 2.2, hitSfx: 'ding',
+    dollar: { speed: 330, y: 18, vy: -150, grav: 900, bounce: 0.82, dmg: 8, w: 7, h: 6, fx: 'trip', life: 2.2, hitSfx: 'punch',
       draw(g, p, s, t) { const w = Math.abs(Math.cos(t * 22)) * 5 + 0.8; g.fillStyle = '#cfd2da'; g.beginPath(); g.ellipse(0, 0, w, 5, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#8a8e98'; g.lineWidth = 0.6; g.stroke(); if (w > 3) { g.fillStyle = '#9aa0aa'; g.fillRect(-1, -2, 2, 4); } } },
     // Lincoln: a split fence rail thrown like a javelin
     rail: { speed: 340, vy: -110, grav: 300, dmg: 11, w: 15, h: 5, fx: 'knock', launch: [240, -330], hitSfx: 'thud', burstGibs: ['chunk'],

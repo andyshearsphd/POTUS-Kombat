@@ -495,7 +495,7 @@
 
   // =====================================================================================
   // THE WHITE HOUSE PRESS ROOM (the James S. Brady Briefing Room): the blue backdrop with the oval White House
-  // sign, the podium with the seal, a press secretary frozen behind it in silence; the press corps in the foreground
+  // sign, the podium with the seal, a press secretary frozen behind it in silence
   // =====================================================================================
   function pressroom(B, F) {
     setSeed(311);
@@ -1372,32 +1372,7 @@
   };
   const ROTATION = ['oval', 'rushmore', 'valleyforge', 'gettysburg', 'pressroom', 'sitroom', 'rotunda', 'house', 'smithsonian', 'tidal', 'ferry', 'yosemite', 'lincolnmem', 'campdavid'];
   // single match offers the Debate Stage too, but only when the two picked ran against each other
-  // the press corps in silhouette, in the foreground between you and the fight: the backs of heads and
-  // shoulders across the bottom of the screen, a camera or a phone held up here and there, now and then a flash.
-  // They slide a little faster than the floor as the camera moves, so they read as close to you.
-  const CORPS = (() => { const out = []; setSeed(907); let x = -40; while (x < BW * 1.6) { out.push({ x, w: rr(40, 54), h: rr(34, 50), cam: rand() < 0.22 ? (rand() < 0.5 ? 1 : 2) : 0, hat: rand() < 0.1, ph: rand() * 9 }); x += rr(44, 70); } return out; })();
-  function fore(g, id, t, info) {
-    if (id !== 'pressroom') return;
-    const off = -((info.cam || 0) * 1.25) % (BW * 0.9), Hh = info.H || 240, hype = info.hype || 0;
-    g.fillStyle = '#05070c';
-    for (const p of CORPS) {
-      const x = p.x + off, bob = Math.sin(t * 1.7 + p.ph) * 1.2 * (0.4 + hype), top = Hh - p.h + bob;
-      if (x < -60 || x > (info.W || 480) + 60) continue;
-      g.globalAlpha = 0.94;
-      g.beginPath(); g.ellipse(x, Hh + 6, p.w * 0.9, p.h * 0.55, 0, PI, 0); g.fill();               // shoulders
-      g.beginPath(); g.ellipse(x, top + 6, p.w * 0.27, p.w * 0.33, 0, 0, PI * 2); g.fill();          // head
-      g.strokeStyle = 'rgba(120,140,200,0.25)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, top + 6, p.w * 0.27, p.w * 0.33, 0, PI * 1.1, PI * 1.7); g.stroke();   // a rim of stage light
-      if (p.hat) { g.fillRect(x - p.w * 0.42, top - 2, p.w * 0.84, 3); g.fillRect(x - p.w * 0.26, top - 9, p.w * 0.52, 8); }
-      if (p.cam && hype > 0.15 + p.ph / 30) {
-        // an arm up with a camera (1) or a phone (2)
-        const ax = x + (p.ph > 4.5 ? 8 : -8), ay = top - 14;
-        g.fillRect(ax - 2, ay, 4, Hh - ay); if (p.cam === 1) { g.fillRect(ax - 8, ay - 9, 16, 10); g.fillRect(ax + 2, ay - 13, 6, 4); } else g.fillRect(ax - 4, ay - 11, 8, 12);
-        if (Math.sin(t * 2.3 + p.ph * 3) > 0.985) { g.globalAlpha = 1; glow(g, ax, ay - 6, 20, 'rgba(255,255,255,0.9)'); g.fillStyle = '#05070c'; }
-      }
-    }
-    g.globalAlpha = 1;
-  }
-  STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION.concat('debate'), live, fore });
+  STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION.concat('debate'), live });
   // Rushmore is sculpted and lit pixel by pixel (about a second); build it while the title screen is up, not at the bell
   setTimeout(() => STAGES.get('rushmore'), 2500);
 })();
