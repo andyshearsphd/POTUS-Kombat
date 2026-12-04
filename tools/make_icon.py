@@ -17,8 +17,14 @@ JS = r"""
   const vg = g.createLinearGradient(0, S * 0.72, 0, S); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); g.fillStyle = vg; g.fillRect(0, S * 0.7, S, S * 0.3);
   // title: POTUS on top, KOMBAT at the bottom, in the game's lettering
   g.save(); g.scale(S / 240, S / 240);
-  TXT.draw(g, 'POTUS', 120, 22, { size: 54, align: 'center', fill: 'fire' });
-  TXT.draw(g, 'KOMBAT', 120, 70, { size: 44, align: 'center', fill: 'fire' });
+  // wide letters with loose tracking: each letter stretched 1.3x and spaced out, centered as a word
+  const wide = (str, y, size, track) => {
+    const EX = 1.3, adv = [...str].map(ch => size * 0.62 * EX + track), tot = adv.reduce((a, b) => a + b, 0) - track;
+    let x = 120 - tot / 2;
+    [...str].forEach((ch, i) => { const cx = x + adv[i] / 2 - track / 2; g.save(); g.translate(cx, 0); g.scale(EX, 1); TXT.draw(g, ch, 0, y, { size, align: 'center', fill: 'fire' }); g.restore(); x += adv[i]; });
+  };
+  wide('POTUS', 22, 50, 5);
+  wide('KOMBAT', 70, 40, 4);
   g.restore();
   return c.toDataURL('image/png');
 })()
