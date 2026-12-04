@@ -27,6 +27,7 @@ window.GAME = {
   },
   ladderGoal: 'BE THE GOATest POTUS',
   ladderScale: 1.2, ladderShift: 40,
+  gongVol: 0.7,          // the select gong 30% lighter (engine 1.12.5)
   ladderKeep: true,      // BACK on the ladder goes to fighter select and keeps your step (engine 1.12.4)
   endingLine: 'The Republic stands. Its enemies do not.',
   mascot: 'lincoln',                                     // head on the title emblem
