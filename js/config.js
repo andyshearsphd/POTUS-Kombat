@@ -16,7 +16,7 @@ window.GAME = {
       "*Music:* every tune is in the public domain, remixed for this game:",
       "  • Yankee Doodle, Hail to the Chief, America the Beautiful, Shenandoah, John Brown's Body, God Save the King, and The Stars and Stripes Forever.",
       '',
-      "*Why it exists:* I made this to learn how to build with AI, and purely for fun. It isn't for sale and never will be.",
+      "*Why it exists:* I made this to learn how to build with AI, and purely for fun. I'm not making money from this, I don't really intend to, that's not the point.",
       "That said, I'm looking for work, so if it gave you a laugh, a cup of coffee would be much appreciated. Find me on Cash App as *AndyShears1*.",
       '',
       "A *Purple Hippo Arcade* game, built on the Kombat Engine.",
