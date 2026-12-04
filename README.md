@@ -62,7 +62,7 @@ The ladder ends with four bosses, each a step harder: the **Liberty Bell Golem**
 
 ### Arenas (16, plus the boss stage)
 
-The Oval Office, Mount Rushmore (sculpted as a height map and lit by the morning sun), Valley Forge, Gettysburg, the White House Press Room (the press secretary at the podium and the cameras flashing as the fight heats up), the Situation Room, the Capitol Rotunda, Joint Session of Congress, the Smithsonian, the Tidal Basin, the Staten Island Ferry, Yosemite Valley, the Lincoln Memorial at night (the seated statue in the middle, tourists cheering), Camp David (Aspen Lodge in the woods at dusk), and the Debate Stage (only for presidents who ran against each other). Boss only: the Liberty Bell Chamber, with the Bell's empty stand.
+The Oval Office, Mount Rushmore (painted from a public-domain photograph on Wikimedia Commons, set into drawn granite), Valley Forge, Gettysburg, the White House Press Room (the press secretary at the podium and the cameras flashing as the fight heats up), the Situation Room, the Capitol Rotunda, Joint Session of Congress, the Smithsonian (a dinosaur skeleton, and the Wright Flyer overhead), the Tidal Basin, the Staten Island Ferry, Yosemite Valley, the Lincoln Memorial at night (the seated statue in the middle, tourists cheering), Camp David (Aspen Lodge in the woods at dusk), and the Debate Stage (only for presidents who ran against each other). Boss only: the Liberty Bell Chamber, with the Bell's empty stand.
 
 ### Endings
 

@@ -276,7 +276,7 @@
     // Washington out front: broad face, strong brow, straight nose, firm set mouth, the wig with its side roll
     { x: 530, y: 44, H: 88, yaw: 0.06, pitch: 0, roll: 0, z0: 6, o: { top: -0.39, chin: 0.62, sk: -0.12, jaw: 0.26, a: 0.38, chinW: 0.27, jp: 2, D: 0.62, nb: 0.085, hairline: -0.24, hairCurve: 0.5, hairZ: 0.045, groove: 0.008, comb: [1, 0.35], ex: 0.135, look: 0, brow: 0.08, browArch: 0.3, sock: 0.09, nose: 0.22, nz: 0.17, cheek: 0.035, hollow: 0.015, fold: 0.016, mouth: 0.38, mw: 0.1, smile: 0.06, chinB: 0.055, roll: 0.1, wigSide: 0.31, wig: 0.07 } },
   ];
-  function rushmoreRelief(B, flat) {
+  function rushmoreRelief(B, flat, noHeads) {
     const S = 2, W2 = BW * S, H2 = FY * S, N = W2 * H2;
     const Z = new Float32Array(N).fill(-1e4), M = new Uint8Array(N);   // 0 sky, 1 cliff, 2 carved, 3 rubble, 4 weathered schist
     // the skyline, in back-layer pixels
@@ -329,7 +329,7 @@
     }
     // the heads: sample each relief finely, turn it, and keep whatever stands out farthest
     const HID = new Int8Array(N).fill(-1);
-    RUSH_HEADS.forEach((hd, k) => {
+    if (!noHeads) RUSH_HEADS.forEach((hd, k) => {
       const o = hd.o, s = hd.H * S, step = 1 / (s * 1.45), uw = o.a + 0.06, cy = Math.cos(hd.yaw), sy = Math.sin(hd.yaw), cp = Math.cos(hd.pitch), sp = Math.sin(hd.pitch), cr = Math.cos(hd.roll), sr = Math.sin(hd.roll);
       for (let v = o.top; v <= o.chin + 0.02; v += step) for (let u = -uw; u <= uw; u += step) {
         const h = headRelief(u, v, o); if (h < 0) continue;
@@ -422,11 +422,16 @@
       }
     }
   }
+  // the carving itself is painted from a public-domain photograph of Mount Rushmore (Wikimedia Commons):
+  // sky cut out, edges feathered into the drawn granite, posterized to sit with the rest of the arenas
+  const RUSHMORE_IMG = new Image(); RUSHMORE_IMG.src = 'img/rushmore.png?v=1';
   function rushmore(B, F) {
     setSeed(31);
     // a cloudless deep blue morning sky
     vg(B, 0, 0, BW, FY, ['#0a3a9e', '#1656c0', '#2a74d4', '#5a9ae0']);
-    rushmoreRelief(B);
+    const photo = RUSHMORE_IMG.complete && RUSHMORE_IMG.naturalWidth;
+    rushmoreRelief(B, false, photo);   // the drawn granite around it; the carved heads only if the photo isn't there
+    if (photo && RUSHMORE_IMG.naturalWidth) B.drawImage(RUSHMORE_IMG, CX - RUSHMORE_IMG.naturalWidth / 2, -58);
     // ponderosa pines on the rubble and along the foot of the mountain
     for (const [x, y, h] of [[598, 168, 22], [640, 150, 18], [690, 160, 24], [726, 172, 28], [770, 176, 26], [812, 166, 30], [852, 178, 24], [560, 182, 20], [300, 176, 28], [340, 182, 24], [930, 178, 30], [980, 172, 26], [1060, 180, 34], [160, 178, 30], [220, 170, 22], [1160, 176, 30]]) ponderosa(B, x, y, h);
     for (let i = 0; i < 70; i++) ponderosa(B, rr(0, BW), FY - rr(-2, 8), rr(14, 30));
@@ -839,10 +844,9 @@
     vg(B, 0, 52, BW, FY - 52, ['#a89070', '#c8b08a', '#8a7454']);
     for (let x = 30; x < BW; x += 96) { if (Math.abs(x - CX) < 190) continue; hgf(B, x - 9, 52, 18, FY - 52, ['#5a5040', '#9a8a70', '#c8b898', '#6a5c48']); B.fillStyle = '#e8d8b0'; B.fillRect(x - 11, 52, 22, 4); }
     for (const x of [CX - 430, CX + 430, CX - 610, CX + 610]) { B.fillStyle = '#3a2412'; B.fillRect(x - 16, 74, 32, 60); B.fillStyle = '#5a3a1e'; B.fillRect(x - 13, 78, 12, 52); B.fillRect(x + 1, 78, 12, 52); B.fillStyle = '#c8a040'; B.fillRect(x - 3, 102, 2, 4); B.fillRect(x + 1, 102, 2, 4); }
-    // behind the rostrum: dark marble pilasters, IN GOD WE TRUST, the flag between the fasces
+    // behind the rostrum: dark marble pilasters, the flag between the fasces
     vg(B, CX - 160, 16, 320, FY - 16, ['#4a4236', '#6a5e4a', '#4a4236']);
     for (const dx of [-150, -96, 96, 150]) hgf(B, CX + dx - 9, 16, 18, 110, ['#2a2620', '#5a5246', '#3a342a']);
-    B.fillStyle = '#e8c860'; B.font = 'bold 8px Georgia, serif'; B.textAlign = 'center'; B.fillText('IN GOD WE TRUST', CX, 26); B.textAlign = 'left';
     { const fx = CX - 26, fy = 31, fw = 52, fh = 74;   // hung vertically: stripes run down, the union at the upper left
       for (let i = 0; i < 13; i++) { const x0 = fx + i * fw / 13; hgf(B, x0, fy, fw / 13 + 0.4, fh, i % 2 ? ['#d8d0c0', '#f4f0e8', '#d8d0c0'] : ['#8a1018', '#b81c28', '#8a1018']); }
       B.fillStyle = '#1e2a5a'; B.fillRect(fx, fy, fw * 7 / 13, fh * 0.42);
@@ -1328,10 +1332,26 @@
       for (let i = 0; i < 2; i++) { const x = 560 + Math.cos(t * 0.4 + i * 3) * 120, y = 60 + Math.sin(t * 0.8 + i * 3) * 18, w = Math.sin(t * 6 + i) * 2; g.strokeStyle = '#141414'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 5, y - w); g.quadraticCurveTo(x - 2, y - 2, x, y); g.quadraticCurveTo(x + 2, y - 2, x + 5, y - w); g.stroke(); }
     }
     if (id === 'smithsonian') {
-      // the old plane hanging overhead, turning slowly on its wires
-      const px = CX + 240 + Math.sin(t * 0.3) * 6, py = 60, a = Math.sin(t * 0.4) * 0.05;
-      R.line(g, px - 30, 0, px - 30, py - 6, 'rgba(200,200,210,0.4)', 0.6); R.line(g, px + 30, 0, px + 30, py - 6, 'rgba(200,200,210,0.4)', 0.6);
-      g.save(); g.translate(px, py); g.rotate(a); g.fillStyle = '#b8bcc4'; g.beginPath(); g.ellipse(0, 0, 40, 6, 0, 0, PI * 2); g.fill(); g.fillStyle = '#9a9ea8'; g.fillRect(-14, -3, 40, 2); g.fillRect(-60, -2, 120, 3); g.fillStyle = '#1a1a22'; g.fillRect(36, -4, 3, 8); const pr = Math.sin(t * 30) * 8; R.line(g, 40, -pr, 40, pr, '#2a2a30', 1.4); g.fillStyle = '#6a6e78'; g.beginPath(); g.moveTo(-40, -1); g.lineTo(-48, -12); g.lineTo(-36, -2); g.fill(); g.restore();
+      // the 1903 Wright Flyer hanging overhead on its wires: a long muslin biplane, the elevator out front,
+      // twin rudders behind, the two pusher propellers just behind the wings; it turns a little in the draft
+      const px = CX + 240 + Math.sin(t * 0.3) * 6, py = 54, a = Math.sin(t * 0.4) * 0.04;
+      for (const wx of [-50, 50]) R.line(g, px + wx, 0, px + wx, py - 6, 'rgba(200,200,210,0.4)', 0.6);
+      g.save(); g.translate(px, py); g.rotate(a);
+      const MUS = '#e6dcc0', MUS2 = '#c8bc9c', WOOD = '#6a4a2a', WIRE = 'rgba(60,50,40,0.6)';
+      const wing = (y, sk) => { g.fillStyle = MUS2; g.beginPath(); g.moveTo(-62, y); g.lineTo(62, y); g.lineTo(62 + sk, y - 4); g.lineTo(-62 + sk, y - 4); g.closePath(); g.fill(); g.fillStyle = MUS; g.fillRect(-62 + sk * 0.5, y - 3.2, 124, 1.6); for (let i = -60; i <= 60; i += 8) R.line(g, i, y, i + sk, y - 4, 'rgba(120,100,70,0.35)', 0.4); };
+      wing(-10, 6);                                    // upper wing
+      for (let i = -56; i <= 56; i += 14) { R.line(g, i, -12, i, 4, WOOD, 0.9); }   // the struts
+      R.line(g, -56, -12, -42, 4, WIRE, 0.4); R.line(g, -42, -12, -56, 4, WIRE, 0.4); R.line(g, 42, -12, 56, 4, WIRE, 0.4); R.line(g, 56, -12, 42, 4, WIRE, 0.4);
+      wing(6, 6);                                      // lower wing
+      // the elevator out front on its booms, the twin rudders behind
+      R.line(g, -6, 2, -40, 4, WOOD, 0.9); R.line(g, -6, -8, -40, 4, WOOD, 0.9);
+      g.fillStyle = MUS; g.fillRect(-54, -2, 28, 2.4); g.fillRect(-54, 5, 28, 2.4);
+      R.line(g, 6, 2, 40, 0, WOOD, 0.9); R.line(g, 6, -8, 40, 0, WOOD, 0.9);
+      g.fillStyle = MUS2; g.fillRect(38, -12, 3, 16); g.fillRect(44, -12, 3, 16);
+      // the two pusher propellers spinning just behind the wings, the engine and the pilot's cradle
+      for (const pz of [-14, 14]) { const pr = Math.abs(Math.sin(t * 22 + pz)); g.fillStyle = WOOD; g.fillRect(10 + pz * 0.15, -2 - 7 * pr + pz * 0.25, 2, 14 * pr + 1); }
+      g.fillStyle = '#3a3a3e'; g.fillRect(-2, -3, 6, 5); g.fillStyle = WOOD; g.fillRect(-10, 1, 8, 2);
+      g.restore();
     }
     if (id === 'debate') {
       // the cameras' red tally lights, the truss lights breathing, and the crowd stirring as the fight heats up
