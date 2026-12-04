@@ -374,7 +374,7 @@ window.GAME = {
         fx(f, t) { if (once(f, 's', t, 1.2)) bubble(f, '...', 'white'); if (once(f, 'r', t, 1.0)) SFX.chirp(); } },
       // slams the Buck Stops Here sign down and taps it twice
       truman: { fp: t => { const tap = t > 0.8 && t < 1.8 ? Math.max(0, Math.sin((t - 0.8) * PI * 2)) * 0.3 : 0; return { aR: [1.05 - tap, 3.0], aL: [0.4, 0.3], head: 0.1, jaw: 0.1 }; },
-        fx(f, t) { if (once(f, 'sl', t, 0.3)) { SFX.thud(); game.shake = 4; } if (once(f, 'a', t, 1.05)) SFX.blip(); if (once(f, 'b', t, 1.55)) SFX.blip(); if (once(f, 'w', t, 1.9)) bubble(f, 'THE BUCK STOPS HERE!'); },
+        fx(f, t) { if (once(f, 'sl', t, 0.3)) { SFX.thud(); game.shake = 4; } if (once(f, 'a', t, 1.05)) SFX.blip(); if (once(f, 'b', t, 1.55)) SFX.blip(); },
         draw(g, f) { const h = fj(f, 'handR'), c = fj(f, 'chest'); const sx = (h[0] + c[0]) / 2 + 4, sy = c[1] + 30; g.fillStyle = '#3a2412'; g.fillRect(sx - 32, sy - 14, 64, 28); g.fillStyle = '#5a3a1e'; g.fillRect(sx - 32, sy - 14, 64, 3); g.fillStyle = '#e8d8a8'; g.fillRect(sx - 28, sy - 10, 56, 20); g.fillStyle = '#2a1a0a'; g.font = '8px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillText('THE BUCK', sx, sy - 1.4); g.fillText('STOPS HERE!', sx, sy + 7.4); g.textAlign = 'left'; } },
       // sweeps the hair back, flashes the smile, points at you
       jfk: { fp: t => t < 0.9 ? { aR: [2.6, 1.2], aL: [0.3, 0.2], head: -0.08 } : { aR: [1.55, 0.05], aL: [0.3, 0.2], head: 0.05, jaw: 0.15 },

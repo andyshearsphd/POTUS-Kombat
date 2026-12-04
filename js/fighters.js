@@ -736,7 +736,7 @@ const ROSTER = (() => {
     },
     sp1: { kind: 'parry', name: 'THE BUCK STOPS HERE', mod: { word: 'THE BUCK STOPS HERE!' } },
     sp2: { kind: 'rise', name: "GIVE 'EM HELL", mod: { fire: true, dmg: 14 } },
-    fatals: [{ id: 'truman', name: 'DEWEY DEFEATS TRUMAN' }, { id: 'truman_nuke', name: 'MUSHROOM CLOUD (LANDSLIDES ONLY)' }],
+    fatals: [{ id: 'truman', name: 'DEWEY DEFEATS TRUMAN' }, { id: 'truman_nuke', name: 'MUSHROOM CLOUD (85% HEALTH OR MORE)' }],
   };
 
   // =====================================================================================

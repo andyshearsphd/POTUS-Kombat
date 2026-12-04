@@ -29,7 +29,7 @@ The select screen is four rows of six, in chronological order. The ladder screen
 | Calvin Coolidge | Rebecca the Raccoon, Keep Cool | Lamplight Oath | Done |
 | Herbert Hoover | A Chicken in Every Pot, Engineer's Pick | Hoover Dam (in Yosemite, John Muir walks on: "That's for Hetch Hetchy") | Done |
 | FDR | Alphabet Soup, Four Freedoms Spin, Cigarette Holder Ember | New Deal | Done |
-| Harry Truman | The Buck Stops Here, Give 'Em Hell | Dewey Defeats Truman; on a landslide (winning at full health), Mushroom Cloud (in Yosemite, John Muir: "Not in Yosemite, Harry") | Done |
+| Harry Truman | The Buck Stops Here, Give 'Em Hell | Dewey Defeats Truman; win with 85% health or more and the same input drops the Mushroom Cloud (in Yosemite, John Muir: "Not in Yosemite, Harry") | Done |
 | Dwight D. Eisenhower | Five-Star Strike, Interstate Charge | Interstate | Done |
 | JFK | Hyannis Spiral, Moon Shot Uppercut | Ask Not, We Choose the Moon, Bay of Pigs | Done |
 | LBJ | The Johnson Treatment, Beagle Lift | All the Way | Done |

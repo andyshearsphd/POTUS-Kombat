@@ -693,11 +693,12 @@ FATAL.add(K => {
     prop({ layer: 'front', draw(g) {
       if (!paper) return;
       const a = J(A, 'handFx'), b = J(A, 'handBx'), x = (a[0] + b[0]) / 2, y = Math.min(a[1], b[1]) - 6;
-      if (paper === 1) page(g, x, y - 14, 92, 68);   // big enough to read the headline
+      if (paper === 1) page(g, x + A.face * 26, y + 30, 92, 68);   // held out in front, below his face, big enough to read the headline
       else { const r = 7; g.fillStyle = '#e2dccb'; g.beginPath(); for (let i = 0; i < 9; i++) { const ang = i * PI * 2 / 9, rr2 = r * (0.75 + (i % 2) * 0.3); g.lineTo(x + Math.cos(ang) * rr2, y + Math.sin(ang) * rr2); } g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 0.5; g.stroke(); }
     } });
     s.at(0.6, () => { paper = 1; api.sfx('slash'); api.bubble('EXTRA! EXTRA!', A.x, F - 175, { size: 11, fill: 'white' }); });
     s.at(1.9, () => { paper = 2; api.sfx('crunch'); });
+    s.at(5.3, () => api.bubble("THAT'S NOT HOW I HEARD IT.", A.x, F - 175, { size: 11, life: 2.0, fill: 'gold' }));
     s.at(2.3, () => {
       paper = 0; api.sfx('whoosh');
       const h = J(A, 'handFx');
@@ -716,7 +717,6 @@ FATAL.add(K => {
       FX.burst(V.x, F - 10, 12, ['guts', 'chunk', 'bone', 'brain', 'tooth'], 1.2); FX.blood(V.x, F - 4, 40, 0, 1.4); FX.drops(4);
       pulp = prop({ layer: 'back', draw(g) { g.fillStyle = 'rgba(130,0,12,0.9)'; g.beginPath(); g.ellipse(V.x, F, 44, 5, 0, 0, PI * 2); g.fill(); g.beginPath(); g.ellipse(V.x + 26, F - 1, 10, 2.6, 0.2, 0, PI * 2); g.fill(); } });
     });
-    s.at(5.3, () => api.bubble("THAT'S NOT HOW I HEARD IT.", A.x, F - 175, { size: 11, life: 2.0, fill: 'gold' }));
     s.at(7.0, () => { s.done = true; });
     s.tick = (t, dt) => {
       if (ball) { ball.vy += 700 * dt; ball.x += ball.vx * dt; ball.y = Math.min(F - 6, ball.y + ball.vy * dt); if (ball.y >= F - 6) ball.vx *= 0.9; }

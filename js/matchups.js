@@ -509,7 +509,7 @@ FATAL.add(K => {
   // he does Dewey Defeats Truman instead.
   // =====================================================================================
   S.truman_nuke = (s, A, V, api) => {
-    if (A.dmgTaken > 0 && A.hp < 99.5) return FATAL.get('truman')(s, A, V, api);
+    if (A.hp < 85) return FATAL.get('truman')(s, A, V, api);   // the bomb takes a win with 85% health or more
     const PS = api.PS, F = api.FLOOR;
     let plane = -1, bomb = null, cloud = 0, f = null, pose = null, white = 0;
     prop({ layer: 'back', draw(g) {
@@ -601,7 +601,10 @@ FATAL.add(K => {
       };
     };
   }
-  S.truman_nuke = withMuir(S.truman_nuke, 'NOT IN YOSEMITE, HARRY.', A => A.dmgTaken <= 0 || A.hp >= 99.5);   // only after the bomb, not Dewey
+  S.truman_nuke = withMuir(S.truman_nuke, 'NOT IN YOSEMITE, HARRY.', A => A.hp >= 85);   // only after the bomb, not Dewey
+  // his regular fatality input: the bomb on a win with 85% health or more, otherwise Dewey Defeats Truman
+  const dewey = FATAL.get('truman');
+  if (dewey) S.truman = (s, A, V, api) => (A.hp >= 85 ? S.truman_nuke : dewey)(s, A, V, api);
   const hoover = FATAL.get('hoover');
   if (hoover) S.hoover = withMuir(hoover, "THAT'S FOR HETCH HETCHY.");
 
