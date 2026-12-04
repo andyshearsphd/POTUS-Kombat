@@ -1,0 +1,36 @@
+import asyncio, base64, sys
+from playwright.async_api import async_playwright
+JS = r"""
+(() => {
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  // night sky
+  const bg = g.createLinearGradient(0, 0, 0, S); bg.addColorStop(0, '#0b0820'); bg.addColorStop(0.6, '#2a0f24'); bg.addColorStop(1, '#5a1414'); g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.6})`; g.fillRect(rnd() * S, rnd() * S * 0.7, 1.6, 1.6); }
+  const gl = g.createRadialGradient(S / 2, S * 0.58, 10, S / 2, S * 0.58, S * 0.5); gl.addColorStop(0, 'rgba(255,170,60,0.35)'); gl.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = gl; g.fillRect(0, 0, S, S);
+  // Washington and Lincoln, hips up, squaring off
+  const pose = MK.PS.stance(0.3), SC = 3.3, FL = S + 150;
+  for (const [id, x, face] of [['washington', S * 0.25, 1], ['lincoln', S * 0.75, -1]]) {
+    const def = ROSTER.ALL[id], f = { def, d: def.dk, x: 0, y: 0, face, t: 0.3 };
+    g.save(); g.translate(x, FL); g.scale(SC, SC); RIG.draw(g, f, pose); g.restore();
+  }
+  const vg = g.createLinearGradient(0, S * 0.72, 0, S); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); g.fillStyle = vg; g.fillRect(0, S * 0.7, S, S * 0.3);
+  // title: POTUS on top, KOMBAT at the bottom, in the game's lettering
+  g.save(); g.scale(S / 240, S / 240);
+  TXT.draw(g, 'POTUS', 120, 0, { size: 44, align: 'center', fill: 'fire' });
+  TXT.draw(g, 'KOMBAT', 120, 40, { size: 36, align: 'center', fill: 'fire' });
+  g.restore();
+  return c.toDataURL('image/png');
+})()
+"""
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        pg = await b.new_page(viewport={'width': 844, 'height': 390})
+        pg.on('pageerror', lambda e: print('ERR', e))
+        await pg.goto('http://localhost:8765/index.html')
+        await pg.wait_for_timeout(2500)
+        d = await pg.evaluate(JS)
+        open(sys.argv[1], 'wb').write(base64.b64decode(d.split(',')[1]))
+        await b.close()
+asyncio.run(main())
