@@ -33,11 +33,11 @@ window.GAME = {
     WHITEHOUSE.scene(g, W, H, t, { cx: W / 2, base: 192, s: Math.min(0.97, W * 0.62 / 288) });
     const R = RIG, FL = STAGES.FLOOR;
     const stance = ph => R.P({ hy: 8 + Math.sin(t * 4.5 + ph) * 1.6, lean: 0.12 + Math.sin(t * 4.5 + ph) * 0.02, head: 0.05, aF: [1.0 + Math.sin(t * 4.5 + ph) * 0.05, 1.55], aB: [0.25, 2.45], fF: [17, 0], fB: [-17, 0] });
-    for (const [id, x, face, ph] of [['washington', W * 0.14, 1, 0], ['lincoln', W * 0.86, -1, 1.7]]) {
+    for (const [id, x, face, ph] of [['washington', W * 0.12, 1, 0], ['lincoln', W * 0.88, -1, 1.7]]) {
       const def = ROSTER.ALL[id]; if (!def) continue;
       const f = { def, d: def.dk, x, y: FL, face, t: t + ph };
-      g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.ellipse(x, FL + 1, 36, 5, 0, 0, Math.PI * 2); g.fill();
-      g.save(); g.translate(x, FL); g.scale(1.14, 1.14); g.translate(-x, -FL);
+      g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.ellipse(x, FL + 1, 48, 6, 0, 0, Math.PI * 2); g.fill();
+      g.save(); g.translate(x, FL); g.scale(1.5, 1.5); g.translate(-x, -FL);
       R.digi(g, x, FL, gg => R.draw(gg, f, stance(ph), {}), { phase: ph > 0 ? 1 : 0 });
       g.restore();
     }
