@@ -66,7 +66,7 @@ The Oval Office, Mount Rushmore (painted from a public-domain photograph on Wiki
 
 ### Endings
 
-Beating King George gives each fighter his own epilogue: his portrait and a few lines from history (`js/endings.js`).
+Beating King George gives each fighter his own epilogue: his portrait and a cheeky couple of lines built on a real bit of history, like Coolidge's pet raccoon or Nixon's White House bowling alley (`js/endings.js`). A few lean on famous stories historians doubt (Taft's bathtub, Lincoln's wrestling record, Jackson's parrot), and those lines say so.
 
 ### Cameos and calls
 
