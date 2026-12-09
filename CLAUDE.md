@@ -27,7 +27,7 @@ Andy Shears's Mortal Kombat homage with deceased US presidents: a landscape phon
 - Serve the repo (`python3 -m http.server`) and use Playwright Chromium at 844x390 (phone landscape). Watch for page errors.
 - `?auto&p=<fighter index>&o=<opponent id>&s=<arena id>` jumps into a fight.
 - Set before load: `window.MK_P1AI = 1` (computer plays you), `window.MK_NOAI = 1` (opponent stands still), `window.MK_SPEED = n` (fast forward).
-- Real-phone play can't be checked from here; say so.
+- Real-phone play can't be checked from here; say so. Andy can open the game once with `?perf=1` for the engine's speed meter (frames per second, slowest frame, digitizer time, sound memory) and read the numbers off his phone; `?perf=0` turns it off.
 
 ## Standing design decisions
 

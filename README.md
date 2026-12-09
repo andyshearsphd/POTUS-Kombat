@@ -1,6 +1,6 @@
 # POTUS Kombat
 
-Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.13.0 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.14.0 in `engine/`), with this game's content in `js/`.
 
 The title screen has Washington and Lincoln squaring off in front of the White House at night. Left alone for 20 seconds it plays a CPU vs CPU demo fight; tap to come back. The DIFFICULTY button in the bottom-right corner sets EASY, NORMAL or HARD (remembered between visits), and ABOUT lists the public-domain tunes, says why the game exists, with a Cash App name for anyone who wants to buy a coffee. The home screen icon shows the two of them under the POTUS KOMBAT logo.
 
@@ -89,3 +89,5 @@ Industrial fight remixes of public-domain tunes, one per arena: Hail to the Chie
 ## Testing
 
 Open `index.html?auto&p=<fighter index>&o=<opponent id>&s=<arena id>` to jump straight into a fight.
+
+Open the game once with `?perf=1` to show the engine's speed meter under the round timer (frames per second, slowest frame, digitizer time, announcer sound memory). It stays on for that phone until `?perf=0`.
