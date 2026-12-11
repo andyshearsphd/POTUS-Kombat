@@ -13,7 +13,7 @@ Andy Shears's Mortal Kombat homage with deceased US presidents: a landscape phon
 
 ## Layout
 
-- `js/fighters.js`, `js/bosses.js`, `js/stages.js`, `js/whitehouse.js`, `js/fatalities.js`, `js/matchups.js` (secret matchup fatalities), `js/endings.js`, `js/config.js`.
+- `js/fighters.js`, `js/bosses.js`, `js/stages.js`, `js/whitehouse.js`, `js/fatalities.js`, `js/matchups.js` (secret matchup fatalities), `js/endings.js`, `js/lore.js` (CHARACTERS guide text: real history, then the fighter in the game), `js/config.js`. A new president or boss needs a `js/lore.js` entry.
 - `engine/` is a pinned copy of Kombat Engine (version in `engine/VERSION`). Never edit it here. Change the engine in `andyshearsphd/kombat-engine`, then copy a release in with that repo's `tools/sync.sh <path to this repo>`, test, commit, and update the engine README's "Games on this engine" table.
 - `voice/` holds the announcer clips. `tools/make_voice.py "line" "line wins"` rebuilds only the named clips, so everything else stays byte for byte. Needs espeak-ng and ffmpeg.
 

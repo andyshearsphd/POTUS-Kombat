@@ -6,6 +6,8 @@ The title screen has Washington and Lincoln squaring off in front of the White H
 
 ## Progress
 
+**Character guide (engine 1.18):** the ABOUT page has a CHARACTERS button. It opens a scrolling list of every president and boss by last name; tap one to see their portrait, full body, a sentence of real history and a sentence about how they fight. The text lives in `js/lore.js`.
+
 Everything on the list is built: 24 fighters, 4 bosses, 16 arenas plus the boss stage, 8 matchup fatalities, a personal ending for every fighter.
 
 ### Fighters (24 of 24 playable)
@@ -83,6 +85,7 @@ Industrial fight remixes of public-domain tunes, one per arena: Hail to the Chie
 - `js/fatalities.js`: every fighter's fatalities
 - `js/matchups.js`: matchup fatalities, boss fatalities, Truman's bomb, John Muir in Yosemite
 - `js/stages.js`: arenas; `js/whitehouse.js`: the White House at night
+- `js/lore.js`: the two sentences per character for the CHARACTERS guide.
 - `js/endings.js`: the 24 endings; `js/config.js`: titles, music, projectiles, victory poses, pop-ins, endings screen
 - `voice/`: the recorded announcer, built by `tools/make_voice.py` (needs espeak-ng and ffmpeg)
 

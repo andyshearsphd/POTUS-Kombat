@@ -6,6 +6,8 @@ window.GAME = {
   titleStack: true,                                      // POTUS over KOMBAT
   titleSize: 50,
   // the ABOUT page off the title screen: what this is, and where the music comes from
+  bios: { sort: 'last' },    // engine 1.18: a CHARACTERS guide on the ABOUT page, by last name
+  lore: LORE,                // its two sentences per character, from js/lore.js
   about: {
     title: 'ABOUT',
     lines: [

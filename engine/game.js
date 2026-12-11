@@ -40,6 +40,8 @@
     closeWin: 15,             // 1.11: the CPU's health under which a CPU match win counts as close (the closeCpuWin pop-in)
     difficulty: false,        // 1.11: true puts an EASY / NORMAL / HARD setting on the title screen
     cpuSkipFatal: 0,          // 1.11: how often a CPU winner just knocks the loser down instead of doing a fatality
+    oneEye: false,
+    bios: false,              // 1.18: true (or { extras, title }) adds a CHARACTERS guide to the ABOUT page; fighters give def.lore or GAME.lore[id] = [real world, in game]            // 1.16: true draws every KIT.humanHead side profile with one eye instead of two (a head's own oneEye wins)
     cpuFumble: 0,             // 1.11: how often a CPU winner dithers until the FINISH moment passes (the cpuMissedFatality pop-in)
     demo: 0,                  // 1.11: seconds on the title screen before a CPU vs CPU demo fight starts (0 = never)
     winPoses: null,           // (kit) => { id: { fp, fx, draw } }: victory poses
@@ -244,6 +246,7 @@
     if (!p.rot && p.lean != null) q.lean = Math.max(-0.5, Math.min(0.42, p.lean));
     return q;
   }
+  const modPose = (f, p) => f.def && f.def.poseMod ? f.def.poseMod(p, f, 'idle') : p;
   function newFighter(def, side) {
     return { def, d: def.dk, side, x: 0, y: FLOOR, vx: 0, vy: 0, face: 1, hp: 100, state: 'idle', st: 0, t: 0, wins: 0, move: null, mt: 0, hitDone: false,
       pose: R.resolve(def.dk, STANCE), target: STANCE, ro: {}, st2: {}, juggle: 0, airAtk: null, spin: 0, wph: 0, hist: [], tok: 'N', bufP: -9, bufK: -9,
@@ -550,9 +553,12 @@
     if (game.demo && screen === 'play') { endDemo(); SFX.unlock(); return; }
     if ((e.code === 'KeyP' || e.code === 'Escape') && screen === 'play') { paused = !paused; }
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+    // 1.18: up and down step through the character guide, keeping the pick in view; Escape goes back
+    if (screen === 'bios') { const n = bioList().length; if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { bioPick = (bioPick + (e.code === 'ArrowUp' ? n - 1 : 1)) % n; bioScroll = Math.min(bioPick * BIO_ROW, Math.max(bioScroll, (bioPick + 1) * BIO_ROW - bioListH())); SFX.blip(); } if (e.code === 'Escape') screen = 'about'; SFX.unlock(); return; }
     if ((e.code === 'Enter' || e.code === 'Space') && screen !== 'play') uiKey();
     SFX.unlock();
   });
+  window.addEventListener('wheel', e => { if (screen === 'bios') { bioScroll += e.deltaY * 0.5; e.preventDefault(); } }, { passive: false });
   window.addEventListener('keyup', e => keys.delete(e.code));
 
   const elControls = document.getElementById('controls');
@@ -592,9 +598,11 @@
       for (const h of hits) { if (h === 'P') press.P = true; if (h === 'K') press.K = true; }
       if (hits.length) { elBtn[hits[0]].classList.add('down'); return; }
     }
+    if (screen === 'bios' && bioStart(id, x, y)) return;
     uiTap(x, y);
   }
   function pressMove(id, x, y) {
+    if (screen === 'bios' && bioMove(id, x, y)) return;
     if (id === stickId) { moveStick(x, y); return; }
     const t = touches.get(id);
     if (t) {
@@ -604,6 +612,7 @@
     }
   }
   function pressEnd(id) {
+    if (screen === 'bios' && bioEnd(id)) return;
     if (id === stickId) { stickId = null; stickVec = [0, 0]; setKnob(0, 0); placeStick(...defaultStickPos()); }
     touches.delete(id);
   }
@@ -692,6 +701,8 @@
     if (c.P) {
       if (!f.def.noMatrix && motion(f, ['F', 'F'], 0.6)) { f.hist = []; startMove(f, MV.brawl); f.flN = -1; f.matrix = 1.3; game.slow = Math.max(game.slow || 0, 0.45); SFX.gong(); return; }
       if (D) { startMove(f, MV.upper); return; }
+      // 1.17: def.kickOnly (no arms): the punch button kicks too, a roundhouse when pressed with a direction
+      if (f.def.kickOnly) { startMove(f, F || B ? MV.round : MV.kick); return; }
       if ((F || B) && Math.abs(o.x - f.x) < 44 * f.d.k && grounded(o) && !invuln(o) && o.state !== 'dizzy') { startMove(f, F ? MV.grab : MV.wad); return; }
       f.jabAlt = game.time - (f.lastJab || 0) < 0.5 ? 1 - f.jabAlt : 0; f.lastJab = game.time;
       startMove(f, f.jabAlt ? MV.jab2 : MV.jab); return;
@@ -1398,6 +1409,8 @@
   function updatePose(f, dt) {
     let tgt = targetPose(f);
     if (f.def.chair) tgt = chairPose(f, tgt);
+    // 1.17: def.poseMod(pose, f, state) rewrites any pose (four-legged fighters drop to all fours, for one)
+    if (f.def.poseMod) tgt = f.def.poseMod(tgt, f, f.state);
     const fast = f.state === 'air' || f.state === 'held' || f.state === 'script' || f.state === 'jump' || f.state === 'hit';
     const snap = f.snapPose || (f.state === 'attack' && f.move && (f.move.keys || f.move.kind === 'flurry' || f.move.kind === 'wallrun')) || f.state === 'air' || (f.state === 'jump' && f.airAtk === MV.hang);
     const rate = snap ? 1 : Math.min(1, dt * (fast ? 40 : 24));
@@ -1613,7 +1626,7 @@
     if (!gcv) { gcv = document.createElement('canvas'); gcv.width = 360; gcv.height = 320; gg2 = gcv.getContext('2d'); }
     gg2.setTransform(1, 0, 0, 1, 0, 0); gg2.globalCompositeOperation = 'source-over'; gg2.clearRect(0, 0, 360, 320);
     gg2.setTransform(1, 0, 0, 1, 180 - x, 250 - y);
-    R.draw(gg2, { def: f.def, d: f.d, x, y, face, t: f.t, st: f.st2 }, f.def.chair ? chairPose(f, pose) : pose, { noWounds: true });
+    R.draw(gg2, { def: f.def, d: f.d, x, y, face, t: f.t, st: f.st2 }, modPose(f, f.def.chair ? chairPose(f, pose) : pose), { noWounds: true });
     gg2.setTransform(1, 0, 0, 1, 0, 0); gg2.globalCompositeOperation = 'source-in'; gg2.fillStyle = col; gg2.fillRect(0, 0, 360, 320);
     g.globalAlpha = alpha; g.drawImage(gcv, x - 180, y - 250); g.globalAlpha = 1;
   }
@@ -1629,7 +1642,9 @@
     if (!f.ro.noShadow) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(f.x, FLOOR + 1, halfW(f) * 1.4 * (1 - Math.min(0.6, (FLOOR - f.y) / 200)), 3.5, 0, 0, PI * 2); g.fill(); }
     const ro = Object.assign({}, f.ro);
     if (f.ro.scale) ro.scale = f.ro.scale;
-    const fx = f.x + (f.ro.dx || 0), fy = f.y + (f.ro.dy || 0);
+    // 1.17: def.hover = px floats the drawn fighter above the floor with a slow bob (the shadow stays down)
+    const hov = f.def.hover && !f.ro.flat ? f.def.hover * f.d.k * (1 + Math.sin(f.t * 2.4) * 0.18) : 0;
+    const fx = f.x + (f.ro.dx || 0), fy = f.y + (f.ro.dy || 0) - hov;
     const spun = f.state === 'attack' && f.move === MV.round && f.mt > 0.05 && f.mt < 0.13;
     const wt = f.state === 'win' && f.def.front ? winT(f) : -1;
     // the turn: a little hop, a snap to face the camera, and a motion smear over the switch
@@ -1751,7 +1766,7 @@
       const def = P0.fighter && ROSTER.ALL[P0.fighter];
       if (P0.roll && def) {
         const x = -60 + 130 * u, y = H - 6;
-        R.digi(ctx, x, y, gg => { gg.save(); gg.translate(x, y); gg.scale(0.62, 0.62); gg.translate(-x, -y); const fk = { def, d: def.dk, x, y, face: 1, t: game.time, st: {} }; R.draw(gg, fk, def.chair ? chairPose(fk, PS.stance(game.time)) : PS.stance(game.time)); gg.restore(); }, { box: [60, 10, 160, 200] });
+        R.digi(ctx, x, y, gg => { gg.save(); gg.translate(x, y); gg.scale(0.62, 0.62); gg.translate(-x, -y); const fk = { def, d: def.dk, x, y, face: 1, t: game.time, st: {} }; R.draw(gg, fk, modPose(fk, def.chair ? chairPose(fk, PS.stance(game.time)) : PS.stance(game.time))); gg.restore(); }, { box: [60, 10, 160, 200] });
         TXT.draw(ctx, P0.text, x + 36, H - 112, { size: P0.size || 16, align: 'left', fill: P0.fill || 'gold' });
       } else if (!def && !P0.head) {
         // just the word, slammed across the middle of the screen
@@ -1894,9 +1909,84 @@
     const bw = Math.max(...L.ops.map(o => o.x + (o.w || 0))), bx = (W - bw) / 2, by = top + Math.max(0, (maxH - (L.h - L.size * 0.35)) / 2);
     for (const o of L.ops) TXT.draw(g, o.s, bx + o.x, by + o.y, { size: L.size, fill: o.em ? 'gold' : 'white', italic: false });
     uiButton('BACK', 4, H - 25, 52, 21, () => { screen = 'title'; }, 'gold', 11);
+    // 1.18: GAME.bios turns on a CHARACTERS button that opens the character guide
+    if (G.bios) uiButton('CHARACTERS', W - 104, H - 25, 100, 21, () => { SFX.gong(); bioPick = bioPick || 0; screen = 'bios'; }, 'gold', 11);
     // 1.12.6: GAME.about.link = { label, url }: a button at the bottom that opens the link in a new tab
     if (A.link) { const lw = Math.max(120, TXT.width(g, A.link.label, 11) + 24); uiButton(A.link.label, (W - lw) / 2, H - 25, lw, 21, () => { SFX.blip(); window.open(A.link.url, '_blank', 'noopener'); }, 'fire', 11); }
     grit();
+  }
+  // ---------- 1.18: the character guide (GAME.bios) ----------
+  // A scrolling list of every fighter and boss down the left, alphabetical; tap a name to see its portrait, its full
+  // body and two sentences: def.lore (or GAME.lore[id]) = [the real-world story, the fighter in this game]. GAME.bios = true, or
+  // { extras: true } to list the single-match extras too, { title } to rename the page, { sort: 'last' } for last names.
+  let bioPick = 0, bioScroll = 0, bioDrag = null;
+  const BIO_ROW = 17, BIO_LIST = { x: 4, y: 30, w: 128 };
+  function bioList() {
+    const o = typeof G.bios === 'object' ? G.bios : {};
+    const all = ROSTER.FIGHTERS.concat(ROSTER.BOSSES || [], o.extras ? ROSTER.EXTRAS || [] : []);
+    // o.sort = 'last' files people under their last name (suffixes like III and JR. skipped); def.sortName overrides
+    const key = d => d.sortName || (o.sort === 'last' ? (d.name.split(' ').filter(w => !/^(I+|IV|V|JR\.?|SR\.?)$/.test(w)).pop() || d.name) + ' ' + d.name : d.name);
+    return all.slice().sort((a, b) => key(a).localeCompare(key(b)));
+  }
+  const bioListH = () => H - BIO_LIST.y - 32;
+  function bioClamp(n) { return Math.max(0, Math.min(bioScroll, n * BIO_ROW - bioListH())); }
+  function bioWrap(g, str, size, maxW) { const out = []; let line = ''; for (const wd of (str || '').split(' ')) { const tr = line ? line + ' ' + wd : wd; if (line && TXT.width(g, tr, size) > maxW) { out.push(line); line = wd; } else line = tr; } if (line) out.push(line); return out; }
+  function renderBios() {
+    elControls.classList.remove('on'); elPause.classList.remove('on');
+    bgDark(); ui = [];
+    const g = ctx, t = game.time, list = bioList(), L = BIO_LIST, lh = bioListH();
+    if (bioPick >= list.length) bioPick = 0;
+    bioScroll = bioClamp(list.length);
+    const o = typeof G.bios === 'object' ? G.bios : {};
+    TXT.draw(g, o.title || 'CHARACTERS', W / 2, 6, { size: 20, align: 'center', fill: 'fire' });
+    // the list: a dark well with the names, the chosen one lit, clipped so it scrolls under its edges
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(L.x, L.y, L.w, lh); g.strokeStyle = '#6a4a20'; g.lineWidth = 1; g.strokeRect(L.x + 0.5, L.y + 0.5, L.w - 1, lh - 1);
+    g.save(); g.beginPath(); g.rect(L.x, L.y, L.w, lh); g.clip();
+    list.forEach((def, i) => {
+      const y = L.y + i * BIO_ROW - bioScroll; if (y < L.y - BIO_ROW || y > L.y + lh) return;
+      if (i === bioPick) { g.fillStyle = 'rgba(150,20,16,0.85)'; g.fillRect(L.x + 1, y + 1, L.w - 2, BIO_ROW - 2); }
+      let sz = 9; while (sz > 6 && TXT.width(g, def.name, sz) > L.w - 12) sz -= 0.5;
+      TXT.draw(g, def.name, L.x + 6, y + (BIO_ROW - sz) / 2 - 1, { size: sz, fill: i === bioPick ? 'gold' : def.boss ? 'blood' : 'white', italic: false, shadow: false });
+    });
+    g.restore();
+    // a scroll bar when the list is longer than the well
+    if (list.length * BIO_ROW > lh) { const th = Math.max(16, lh * lh / (list.length * BIO_ROW)), ty = L.y + (lh - th) * (bioScroll / (list.length * BIO_ROW - lh)); g.fillStyle = 'rgba(216,160,48,0.6)'; g.fillRect(L.x + L.w - 3, ty, 2, th); }
+    // the panel: name, the portrait, the full body, then the two sentences
+    const def = list[bioPick], px = L.x + L.w + 10, pw = W - px - 6;
+    if (def) {
+      TXT.draw(g, def.name, px, L.y - 1, { size: 13, fill: 'fire', italic: false });
+      const mw = 46, mh = 54, my = L.y + 17;
+      portrait(g, def, px, my, mw, mh, true, t);
+      const bx = W - 54, by = my + 108, f = { def, d: def.dk, x: bx, y: by, face: -1, t };
+      g.save(); const sp = g.createRadialGradient(bx, by - 50, 4, bx, by - 40, 70); sp.addColorStop(0, 'rgba(232,220,192,0.35)'); sp.addColorStop(1, 'rgba(40,10,10,0)'); g.fillStyle = sp; g.fillRect(bx - 70, by - 120, 140, 130);
+      g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.ellipse(bx, by + 1, 24, 4, 0, 0, PI * 2); g.fill();
+      // big fighters are shrunk to fit the panel; small ones stay their size
+      const fit = Math.min(1, 112 / Math.max(1, def.dk.thigh + def.dk.shin + def.dk.torso + def.dk.neck + 24) / (def.poseMod ? 1.2 : 1));
+      g.translate(bx, by); g.scale(fit, fit); g.translate(-bx, -by);
+      R.digi(g, f.x, f.y, gg => R.draw(gg, f, modPose(f, def.chair ? chairPose(f, PS.stance(t)) : PS.stance(t)), {}), { cache: MENU_DC.spot, key: 'bio_' + def.id + '_' + Math.round(fit * 100) });
+      g.restore();
+      if (def.term || def.boss) TXT.draw(g, def.term || 'BOSS', px + mw + 6, my + 2, { size: 7, fill: 'blood', italic: false, shadow: false });
+      // the two sentences, under the portrait, beside the full body; the type shrinks until both fit
+      const lore = def.lore || (G.lore && G.lore[def.id]) || [def.bio || ''], tx = px + mw + 6, tw = Math.max(80, W - 100 - tx), ty = my + 12, th = H - 30 - ty;
+      let size = 8.5, blocks;
+      for (; size >= 5.5; size -= 0.5) { blocks = lore.map((s, i) => bioWrap(g, s, size, i === 0 && size > 0 ? tw : tw)); const n = blocks.reduce((a, b) => a + b.length, 0); if (n * size * 1.32 + (blocks.length - 1) * size * 0.8 <= th) break; }
+      let y = ty; blocks.forEach((ls, i) => { ls.forEach(ln => { TXT.draw(g, ln, tx, y, { size, fill: i === 0 ? 'white' : 'gold', italic: false, shadow: false }); y += size * 1.32; }); y += size * 0.8; });
+    }
+    uiButton('BACK', 4, H - 25, 52, 21, () => { screen = 'about'; }, 'gold', 11);
+    grit();
+  }
+  // dragging the list scrolls it; a tap without a drag picks the name under the finger
+  function bioPoint(x, y) { const r = cv.getBoundingClientRect(); return [(x - r.left) / r.width * W, (y - r.top) / r.height * H]; }
+  function bioStart(id, x, y) {
+    const [cx, cy] = bioPoint(x, y), L = BIO_LIST;
+    if (cx < L.x || cx > L.x + L.w || cy < L.y || cy > L.y + bioListH()) return false;
+    bioDrag = { id, y0: cy, s0: bioScroll, moved: false }; return true;
+  }
+  function bioMove(id, x, y) { if (!bioDrag || bioDrag.id !== id) return false; const cy = bioPoint(x, y)[1]; if (Math.abs(cy - bioDrag.y0) > 4) bioDrag.moved = true; if (bioDrag.moved) bioScroll = bioDrag.s0 - (cy - bioDrag.y0); return true; }
+  function bioEnd(id) {
+    if (!bioDrag || bioDrag.id !== id) return false;
+    if (!bioDrag.moved) { const i = Math.floor((bioDrag.y0 - BIO_LIST.y + bioScroll) / BIO_ROW), n = bioList().length; if (i >= 0 && i < n && i !== bioPick) { bioPick = i; SFX.blip(); } }
+    bioDrag = null; return true;
   }
   // portraits are kept as small pictures: the highlighted one is repainted every frame, the rest every third
   // frame, staggered so only a third of the grid repaints at once (the heads still blink and sway). Screens with
@@ -1964,7 +2054,7 @@
     g.fillStyle = '#3a3028'; g.beginPath(); g.ellipse(PX, 201, 52, 9, 0, 0, PI * 2); g.fill();
     g.fillStyle = '#5a4a3a'; g.beginPath(); g.ellipse(PX, 199, 50, 7, 0, 0, PI * 2); g.fill();
     g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.ellipse(PX, 200, 28, 4, 0, 0, PI * 2); g.fill();
-    R.digi(g, f.x, f.y, gg => R.draw(gg, f, def.chair ? chairPose(f, PS.stance(t)) : PS.stance(t), {}), { cache: MENU_DC.spot, key: def.id });
+    R.digi(g, f.x, f.y, gg => R.draw(gg, f, modPose(f, def.chair ? chairPose(f, PS.stance(t)) : PS.stance(t)), {}), { cache: MENU_DC.spot, key: def.id });
     TXT.draw(g, def.name, L.cx, L.bottom + 1, { size: 13, align: 'center', fill: 'fire' });
     // the whole bio always shows. It gets the full width between BACK and the action buttons and
     // as many lines as fit above the bottom edge; the type shrinks a step at a time until all of it fits.
@@ -2147,7 +2237,7 @@
       ladderBack(); grit(); return;
     }
     const me = ROSTER.FIGHTERS[ladder.pick], op = ladder.opps[r], mt = (ladder.meta && ladder.meta[r]) || {};
-    const sp = (def, t2) => def.chair ? chairPose({ d: def.dk }, PS.stance(t2)) : PS.stance(t2);
+    const sp = (def, t2) => modPose({ def, d: def.dk }, def.chair ? chairPose({ d: def.dk }, PS.stance(t2)) : PS.stance(t2));
     const f1 = { def: me, d: me.dk, x: cx - 68, y: 196, face: 1, t }, f2 = { def: op, d: op.dk, x: cx + (mt.pair ? 52 : 68), y: 196, face: -1, t: t + 1 };
     if (mt.pair) { const f3 = { def: mt.pair, d: mt.pair.dk, x: cx + 96, y: 192, face: -1, t: t + 2 }; R.digi(g, f3.x, f3.y, gg => R.draw(gg, f3, sp(mt.pair, t + 2)), { tint: [0.7, 0.7, 0.7], cache: MENU_DC.c, key: mt.pair.id }); }
     R.digi(g, f1.x, f1.y, gg => R.draw(gg, f1, sp(me, t)), { cache: MENU_DC.a, key: me.id });
@@ -2226,6 +2316,7 @@
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     if (screen === 'title') return renderTitle();
     if (screen === 'about') return renderAbout();
+    if (screen === 'bios') return renderBios();
     if (screen === 'select') { game.time += 0; return renderSelect(); }
     if (screen === 'moves') return renderMoves();
     if (screen === 'ladder') return renderLadder();
