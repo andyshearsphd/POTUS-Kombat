@@ -6,7 +6,7 @@ The title screen has Washington and Lincoln squaring off in front of the White H
 
 ## Progress
 
-**Character guide (engine 1.18):** the ABOUT page has a CHARACTERS button. It opens a scrolling list of every president and boss by last name; tap one to see them standing full size beside a sentence of real history and a sentence about how they fight. The text lives in `js/lore.js`. Since engine 1.19 the list keeps clear of a phone notch, and Booth's derringer shows in his hand when he fires.
+**Character guide (engine 1.18):** the ABOUT page has a CHARACTERS button. It opens a scrolling list of every president and boss by last name; tap one to see them standing full size beside a sentence of real history and a sentence about how they fight. The text lives in `js/lore.js`. Since engine 1.20 every playable president has SINGLE MATCH and ARCADE LADDER buttons there. Since 1.19 the list keeps clear of a phone notch, and Booth's derringer shows in his hand when he fires.
 
 Everything on the list is built: 24 fighters, 4 bosses, 16 arenas plus the boss stage, 8 matchup fatalities, a personal ending for every fighter.
 
