@@ -86,6 +86,7 @@ window.GAME = {
   wordsAtFighter: true,  // move words over the fighter, not off on their half of the screen (engine 1.12.2)
   flawlessFull: true,    // a LANDSLIDE: winning at full health, even after losing some and winning it back (engine 1.12.2)
   spacing: 1.0,          // firm spacing between bodies, and point-blank hits when jammed together (engine 1.11)
+  autoAim: true,         // engine 1.21: a punch or kick that would pass over or under a shorter or taller foe turns toward their body
   difficulty: true,      // EASY / NORMAL / HARD on the title screen
   demo: 20,              // a CPU vs CPU demo fight after 20 seconds on the title screen
   muteKey: 'potus_muted',
