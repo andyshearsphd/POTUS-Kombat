@@ -27,7 +27,6 @@ window.GAME = {
   ladderGoal: 'BE THE GOATest POTUS',
   ladderScale: 1.2, ladderShift: 40,
   gongVol: 0.7,          // the select gong 30% lighter (engine 1.12.5)
-  ladderKeep: true,      // BACK on the ladder goes to fighter select and keeps your step (engine 1.12.4)
   endingLine: 'The Republic stands. Its enemies do not.',
   mascot: 'lincoln',                                     // head on the title emblem
   // the title screen: the White House at night (js/whitehouse.js), Washington and Lincoln squaring off on either side
@@ -83,12 +82,8 @@ window.GAME = {
   },
   cpuSkipFatal: 0.08,    // now and then the CPU just knocks you down (NORMALCY!)
   cpuFumble: 0.08,       // now and then it dithers until the moment passes (MALARKEY!)
-  wordsAtFighter: true,  // move words over the fighter, not off on their half of the screen (engine 1.12.2)
-  flawlessFull: true,    // a LANDSLIDE: winning at full health, even after losing some and winning it back (engine 1.12.2)
-  spacing: 1.0,          // firm spacing between bodies, and point-blank hits when jammed together (engine 1.11)
-  autoAim: true,         // engine 1.21: a punch or kick that would pass over or under a shorter or taller foe turns toward their body
-  difficulty: true,      // EASY / NORMAL / HARD on the title screen
-  demo: 20,              // a CPU vs CPU demo fight after 20 seconds on the title screen
+  projScale: 1.25,       // engine 1.21: thrown things drawn (and hit) a quarter bigger
+  cloudScale: 1.5,       // engine 1.24: Grant's Cigar Cloud spreads and reaches farther
   muteKey: 'potus_muted',
   ladder: { mirror: true, endurance: 2, opponents: 15 },   // 15 random opponents, so the ladder stays 21 matches as the roster grows
   comboDamage: { from: 3, scale: 0.85, cap: 25, healCap: 6 },   // no single combo takes more than a quarter of the bar
@@ -270,7 +265,7 @@ window.GAME = {
     // Jefferson: a sepia double of himself, like the copy his polygraph machine wrote, charges ahead
     polygraph: { speed: 360, ghost: '#d8c08a', dmg: 10, w: 16, h: 60, fx: 'knock', launch: [240, -300], cool: 1.6, hitSfx: 'punch', word: 'COPIED' },
     // Grant: Vicksburg Barrage. Big mortar shells whistle in from offscreen with their fuses burning, and blow up.
-    mortar: { sky: { count: 3, spread: 54, delay: 0.5, gap: 0.26, speed: 560 }, dmg: 7, w: 18, h: 18, fx: 'knock', launch: [180, -420], fire: true, boom: 2.4, cool: 2.0, hitSfx: 'big', sfx: 'horn', word: 'VICKSBURG!',
+    mortar: { track: true, sky: { count: 3, spread: 54, delay: 0.5, gap: 0.26, speed: 560 }, dmg: 7, w: 18, h: 18, fx: 'knock', launch: [180, -420], fire: true, boom: 2.4, cool: 2.0, hitSfx: 'big', sfx: 'horn', word: 'VICKSBURG!',
       draw(g, p, s, t) { const r = 13; g.fillStyle = '#1c1c20'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.arc(-3, -3.4, 3.4, 0, Math.PI * 2); g.fill(); g.fillStyle = '#3a3a40'; g.fillRect(-2.4, -r - 3, 4.8, 4);
         const fl = 4 + Math.random() * 4; g.fillStyle = '#ffd060'; g.beginPath(); g.moveTo(-2, -r - 3); g.lineTo(0, -r - 3 - fl); g.lineTo(2, -r - 3); g.fill(); g.fillStyle = 'rgba(255,120,40,0.6)'; g.beginPath(); g.arc(0, -r - 4, 3, 0, Math.PI * 2); g.fill();
         for (let i = 1; i < 6; i++) { g.fillStyle = `rgba(150,140,130,${0.35 - i * 0.06})`; g.beginPath(); g.arc(Math.sin(t * 20 + i) * 1.5, -r - 6 - i * 7, 2 + i, 0, Math.PI * 2); g.fill(); } } },
@@ -310,7 +305,7 @@ window.GAME = {
       draw(g, p, s, t) { g.rotate(t * 14 * s); g.fillStyle = '#16161c'; g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(120,130,200,0.35)'; g.beginPath(); g.arc(-2, -2.6, 3, 0, Math.PI * 2); g.fill(); g.fillStyle = '#050508'; for (const [x, y] of [[1.6, -2], [3.4, -0.4], [2, 1.8]]) { g.beginPath(); g.arc(x, y, 0.9, 0, Math.PI * 2); g.fill(); } } },
     // Reagan: Star Wars.
     // He points at the sky, and the beam comes straight down out of orbit onto you: pew pew.
-    laser: { point: true, sky: { count: 1, spread: 0, delay: 0.35, speed: 640 }, warn: true, linger: 0.35, dmg: 13, w: 14, h: 40, fx: 'launch', launch: [140, -620], fire: true, boom: 0.6, boomSfx: 'pew', cool: 2.2, sfx: 'blip', sfx2: 'pew', hitSfx: 'big', word: 'STAR WARS',
+    laser: { point: true, track: true, sky: { count: 1, spread: 0, delay: 0.35, speed: 640 }, warn: true, linger: 0.35, dmg: 13, w: 14, h: 40, fx: 'launch', launch: [140, -620], fire: true, boom: 0.6, boomSfx: 'pew', cool: 2.2, sfx: 'blip', sfx2: 'pew', hitSfx: 'big', word: 'STAR WARS',
       draw(g, p, s, t) { const gr = g.createLinearGradient(-6, 0, 6, 0); gr.addColorStop(0, 'rgba(255,40,40,0)'); gr.addColorStop(0.5, 'rgba(255,240,240,1)'); gr.addColorStop(1, 'rgba(255,40,40,0)'); g.fillStyle = 'rgba(255,40,60,0.22)'; g.fillRect(-16, -500, 32, 504); g.fillStyle = 'rgba(255,40,60,0.5)'; g.fillRect(-9, -500, 18, 504); g.scale(1.5, 1); g.fillStyle = gr; g.fillRect(-4, -500, 8, 506); g.scale(1 / 1.5, 1); g.fillStyle = 'rgba(255,200,200,0.8)'; g.beginPath(); g.arc(0, 4, 8, 0, Math.PI * 2); g.fill(); } },
     // Reagan: a short-range shotgun blast of jelly beans
     jellybeans: { speed: 420, spread: [-90, -45, 0, 45, 90], life: 0.4, dmg: 2.8, w: 5, h: 4, fx: 'stun', cool: 1.2, sfx: 'shot', hitSfx: 'punch',
