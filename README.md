@@ -1,12 +1,14 @@
 # POTUS Kombat
 
-Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned to 1.28.1 in `engine/`), with this game's content in `js/`.
+Purple Hippo Arcade's early-90s arcade fighting game for phones in landscape, starring deceased US presidents. Built on the [Kombat Engine](https://github.com/andyshearsphd/kombat-engine) (pinned copy in `engine/`, version in `engine/VERSION`), with this game's content in `js/`.
 
-The title screen has Washington and Lincoln squaring off in front of the White House at night. Left alone for 20 seconds it plays a CPU vs CPU demo fight; tap to come back. The DIFFICULTY button in the bottom-right corner sets EASY, NORMAL or HARD (remembered between visits), and ABOUT lists the public-domain tunes, says why the game exists, with a Cash App name for anyone who wants to buy a coffee. The home screen icon shows the two of them under the POTUS KOMBAT logo.
+The title screen has Washington and Lincoln squaring off in front of the White House at night. Left alone for 20 seconds it plays a CPU vs CPU demo fight; tap to come back. The DIFFICULTY button in the bottom-right corner sets EASY, NORMAL or HARD (remembered between visits), the small number over ABOUT is the version you're playing, and ABOUT lists the public-domain tunes, says why the game exists, with a Cash App name for anyone who wants to buy a coffee. The home screen icon shows the two of them under the POTUS KOMBAT logo.
 
 ## Progress
 
-**Character guide (engine 1.18):** the ABOUT page has a CHARACTERS button. It opens a scrolling list of every president and boss by last name; tap one to see them standing full size beside a sentence of real history and a sentence about how they fight. The text lives in `js/lore.js`. Engine 1.22 (new wing and aim options left off). Since engine 1.20 every playable president has SINGLE MATCH and ARCADE LADDER buttons there. Since 1.19 the list keeps clear of a phone notch, and Booth's derringer shows in his hand when he fires.
+**Saved climb (engine 1.29):** the arcade ladder is saved after every win, so closing or reloading the game doesn't lose it. The title screen offers RESUME until you win the ladder or let the CONTINUE countdown run out. An error in one frame no longer freezes the game, and the music stops when you leave the page.
+
+**Character guide (engine 1.18):** the ABOUT page has a CHARACTERS button. It opens a scrolling list of every president and boss by last name; tap one to see them standing full size beside a sentence of real history and a sentence about how they fight. The text lives in `js/lore.js`. Since engine 1.20 every playable president has SINGLE MATCH and ARCADE LADDER buttons there. Since 1.19 the list keeps clear of a phone notch, and Booth's derringer shows in his hand when he fires.
 
 **Aimed strikes (engine 1.21, standard since 1.26):** presidents come in real heights, so a punch or kick that would pass over a short president or under a tall one turns toward their body instead. Since Dec 14, 2026 thrown things are drawn a quarter bigger (`projScale: 1.25`), Grant's Cigar Cloud spreads farther (`cloudScale: 1.5`), and the Star Wars Laser and Vicksburg Barrage track the foe as they fall.
 
