@@ -422,16 +422,22 @@
       }
     }
   }
-  // the carving itself is painted from a public-domain photograph of Mount Rushmore (Wikimedia Commons):
-  // sky cut out, edges feathered into the drawn granite, posterized to sit with the rest of the arenas
-  const RUSHMORE_IMG = new Image(); RUSHMORE_IMG.src = 'img/rushmore.png?v=1';
+  // The mountain ships as a finished picture, img/rushmore-scene.jpg: sky, drawn granite and the carving, which is
+  // painted from a public-domain photograph of Mount Rushmore (Wikimedia Commons, img/rushmore.png: sky cut out, edges
+  // feathered into the granite, posterized to sit with the rest of the arenas). Working the granite out from its
+  // height map took two seconds or more on a slow phone. tools/bake_rushmore.py makes the picture again after a change.
+  const RUSHMORE_IMG = new Image(); RUSHMORE_IMG.src = 'img/rushmore-scene.jpg?v=1';
+  const rushSky = B => vg(B, 0, 0, BW, FY, ['#0a3a9e', '#1656c0', '#2a74d4', '#5a9ae0']);   // a cloudless deep blue morning
+  // the whole picture worked out from scratch, for tools/bake_rushmore.py; photo is the cut-out carving, already loaded
+  function bakeRushmore(photo) {
+    const c = document.createElement('canvas'); c.width = BW; c.height = FY; const B = c.getContext('2d');
+    rushSky(B); rushmoreRelief(B, false, true); B.drawImage(photo, CX - photo.naturalWidth / 2, -58);
+    return c;
+  }
   function rushmore(B, F) {
     setSeed(31);
-    // a cloudless deep blue morning sky
-    vg(B, 0, 0, BW, FY, ['#0a3a9e', '#1656c0', '#2a74d4', '#5a9ae0']);
-    const photo = RUSHMORE_IMG.complete && RUSHMORE_IMG.naturalWidth;
-    rushmoreRelief(B, false, photo);   // the drawn granite around it; the carved heads only if the photo isn't there
-    if (photo && RUSHMORE_IMG.naturalWidth) B.drawImage(RUSHMORE_IMG, CX - RUSHMORE_IMG.naturalWidth / 2, -58);
+    if (RUSHMORE_IMG.complete && RUSHMORE_IMG.naturalWidth) B.drawImage(RUSHMORE_IMG, 0, 0);
+    else { rushSky(B); rushmoreRelief(B, false, false); }   // picture not there yet: worked out on the spot, drawn heads and all
     // ponderosa pines on the rubble and along the foot of the mountain
     for (const [x, y, h] of [[598, 168, 22], [640, 150, 18], [690, 160, 24], [726, 172, 28], [770, 176, 26], [812, 166, 30], [852, 178, 24], [560, 182, 20], [300, 176, 28], [340, 182, 24], [930, 178, 30], [980, 172, 26], [1060, 180, 34], [160, 178, 30], [220, 170, 22], [1160, 176, 30]]) ponderosa(B, x, y, h);
     for (let i = 0; i < 70; i++) ponderosa(B, rr(0, BW), FY - rr(-2, 8), rr(14, 30));
@@ -1392,7 +1398,7 @@
   };
   const ROTATION = ['oval', 'rushmore', 'valleyforge', 'gettysburg', 'pressroom', 'sitroom', 'rotunda', 'house', 'smithsonian', 'tidal', 'ferry', 'yosemite', 'lincolnmem', 'campdavid'];
   // single match offers the Debate Stage too, but only when the two picked ran against each other
-  STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION.concat('debate'), live });
+  STAGES.define({ defs: DEFS, fallback: 'oval', rotation: ROTATION, single: ROTATION.concat('debate'), live, extra: { bakeRushmore } });
   // Rushmore is sculpted and lit pixel by pixel (about a second); build it while the title screen is up, not at the bell
   setTimeout(() => STAGES.get('rushmore'), 2500);
 })();

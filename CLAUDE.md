@@ -17,6 +17,8 @@ Andy Shears's Mortal Kombat homage with deceased US presidents: a landscape phon
 - `engine/` is a pinned copy of Kombat Engine (version in `engine/VERSION`). Never edit it here. Change the engine in `andyshearsphd/kombat-engine`, then copy a release in with that repo's `tools/sync.sh <path to this repo>`, test, commit, and update the engine README's "Games on this engine" table.
 - `voice/` holds the announcer clips. `tools/make_voice.py "line" "line wins"` rebuilds only the named clips, so everything else stays byte for byte. Needs espeak-ng and ffmpeg.
 
+- `img/rushmore-scene.jpg` is the Mount Rushmore arena painted ahead of time (working it out in the game froze the ladder for 2 to 3 seconds). After changing `rushmoreRelief` or `img/rushmore.png`, run `tools/bake_rushmore.py` and raise the picture's own `?v=` in `js/stages.js`.
+
 ## Every change
 
 - Bump the cache stamp on the script and css tags in `index.html` (`?v=` numbers, all the same) so phones fetch the new files. It is also the version number on the title screen, so tell Andy the new one.

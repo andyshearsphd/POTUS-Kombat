@@ -91,6 +91,7 @@ Industrial fight remixes of public-domain tunes, one per arena: Hail to the Chie
 - `js/stages.js`: arenas; `js/whitehouse.js`: the White House at night
 - `js/lore.js`: the two sentences per character for the CHARACTERS guide.
 - `js/endings.js`: the 24 endings; `js/config.js`: titles, music, projectiles, victory poses, pop-ins, endings screen
+- `img/rushmore-scene.jpg`: the Mount Rushmore arena's finished sky, granite and carving. `tools/bake_rushmore.py` makes it again from the code in `js/stages.js` and the public-domain photo in `img/rushmore.png`
 - `voice/`: the recorded announcer, built by `tools/make_voice.py` (needs espeak-ng and ffmpeg)
 
 ## Testing
