@@ -96,6 +96,8 @@ Industrial fight remixes of public-domain tunes, one per arena: Hail to the Chie
 
 ## Testing
 
+Open the game with `?lab=1` at the end of the address for the Playtest Lab: any fighter, foe and arena, and a button for every special, fatality, matchup fatality, boss death and win pose. `?lab=1&p=lincoln` opens on a fighter. It shows only on that link.
+
 Open `index.html?auto&p=<fighter index>&o=<opponent id>&s=<arena id>` to jump straight into a fight.
 
 Open the game with `?perf=1` at the end of the address to show the engine's speed meter under the round timer (frames per second, slowest frame, digitizer time, announcer sound memory). It shows only on that link; a normal visit never shows it.
