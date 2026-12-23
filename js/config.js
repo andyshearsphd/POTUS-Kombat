@@ -389,6 +389,29 @@ window.GAME = {
           const px = cx + Math.cos(a) * rx, py = cy + Math.sin(a) * ry; RIG.line(g, h[0], h[1], px, py, '#e0c088', 2);
           RIG.line(g, h[0], h[1] + 2, h[0] + 6, h[1] + 26, '#c8a870', 1.2);
         } },
+      // Lee throws his sabre up in triumph and out unrolls the truce flag from Appomattox, a white dish towel with a fringe and
+      // three thin red stripes (half of the real one is in the Smithsonian). He looks up, sees it, and wilts.
+      lee: { fp: t => { const up = K.ease(Math.min(1, t / 0.4)), see = K.ease(Math.max(0, Math.min(1, (t - 0.95) / 0.25))), sag = K.ease(Math.max(0, Math.min(1, (t - 1.45) / 0.45)));
+          return { aR: [lerp(0.5, 2.85, up) - sag * 0.75, lerp(0.9, 0.08, up) + sag * 0.5], aL: [lerp(0.35, 0.75, up) - sag * 0.5, lerp(0.2, -1.7, up) + sag * 1.6], head: -0.12 * up + 0.3 * see - 0.12 * sag, jaw: see * (1 - sag) * 0.5, squat: sag * 3, spread: 6 }; },
+        fx(f, t) { if (once(f, 'up', t, 0.1)) SFX.slash(); if (once(f, 'flag', t, 0.45)) SFX.whoosh(); if (once(f, 'habit', t, 1.7)) { bubble(f, 'FORCE OF HABIT.', 'white'); SFX.thud(); } },
+        draw(g, f, t) {
+          const h = fj(f, 'handR'), sag = K.ease(Math.max(0, Math.min(1, (t - 1.45) / 0.45))), out = K.ease(Math.max(0, Math.min(1, (t - 0.45) / 0.4)));
+          g.save(); g.translate(h[0], h[1] - 1); g.rotate(0.12 + sag * 0.75);
+          // the sabre: grip, brass guard, a curved blade straight up out of his fist
+          R.line(g, 0, 4, 0, -4, '#3a2410', 2.6); g.strokeStyle = '#c8a040'; g.lineWidth = 1.3; g.beginPath(); g.arc(-2.4, 0, 3.8, -PI * 0.5, PI * 0.5, true); g.stroke();
+          g.strokeStyle = '#d8dce4'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -4); g.quadraticCurveTo(-1, -24, 4, -42); g.stroke();
+          g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(0.6, -4); g.quadraticCurveTo(-0.4, -24, 4.6, -42); g.stroke();
+          if (out > 0) {
+            // the towel, tied along the top of the blade. u runs out from the blade, v from the tip down; it droops as he does
+            const LW = 39 * out, TH = 24, N = 9, pt = (u, v) => { const w = Math.sin(t * 9 - u * 5) * 2.4 * u * (1 - sag * 0.7); return [3.6 - v * 2.4 + LW * u * (1 - sag * 0.5), -41 + v * TH + w + (6 * u * u + sag * 24 * u)]; };
+            const edge = (v, back) => { for (let i = 0; i <= N; i++) { const p = pt((back ? N - i : i) / N, v); g.lineTo(p[0], p[1]); } };
+            g.fillStyle = '#f6f2e6'; g.strokeStyle = 'rgba(60,50,40,0.6)'; g.lineWidth = 0.7; g.beginPath(); edge(0); edge(1, true); g.closePath(); g.fill(); g.stroke();
+            for (let i = 1; i < N; i++) { const a = pt(i / N, 0.04), b = pt(i / N, 0.96), c = Math.sin(t * 9 - i / N * 5 + 1); g.strokeStyle = c > 0 ? `rgba(120,110,100,${0.2 * c})` : 'rgba(255,255,255,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+            g.strokeStyle = '#b8202a'; g.lineWidth = 0.9; for (const u of [0.8, 0.86, 0.92]) { const a = pt(u, 0.02), b = pt(u, 0.98); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+            g.strokeStyle = '#e8e2d2'; g.lineWidth = 0.7; for (let i = 0; i <= 10; i++) { const a = pt(1, i / 10); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[0] + 2.4 * (1 - sag * 0.6), a[1] + sag * 2.2); g.stroke(); }
+          }
+          g.restore();
+        } },
       // both arms up in the double V, jowls shaking: "Sock it to me?"
       nixon: { fp: t => ({ aL: [2.55, 0.12], aR: [2.55, 0.12], head: -0.05 }),
         fx(f, t) { f.st2.jowl = Math.sin(t * 22) * 1.4; if (once(f, 'v', t, 0.5)) bubble(f, 'SOCK IT TO ME?'); },
